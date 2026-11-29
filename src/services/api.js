@@ -34,10 +34,10 @@ const getRelativeDateString = (daysFromToday = 1) => {
 const initialZoomLinks = [
   {
     id: 'zoom-1',
-    title: 'Grade 11 O/L Mathematics: Algebra & Quadratic Equations',
+    title: 'Grade 11 O/L Mathematics: 01. වර්ගජ සමීකරණ හා වීජීය ප්‍රකාශන',
     subject: 'Mathematics',
     grade: 'Grade 11',
-    topic: 'Quadratic Equations',
+    topic: 'වර්ගජ සමීකරණ හා වීජීය ප්‍රකාශන',
     teacher: 'Sir Parakum Bandara',
     date: getRelativeDateString(1), // Tomorrow
     time: '18:00 - 20:00',
@@ -106,116 +106,209 @@ const initialTopics = [
     progress: 15
   },
 
-  // Grade 10 Topics
+  // Grade 10 Topics - සිංහල මාධ්‍යය
   {
     id: 'top-7',
     grade: 'Grade 10',
     subject: 'Mathematics',
-    name: 'Algebraic Fractions & Formulae',
-    description: 'Simplification of complex fractions, subject change, and simultaneous linear equations.',
+    name: '01. වීජීය භාග සහ සූත්‍ර',
+    description: 'සංකීර්ණ වීජීය භාග සුළු කිරීම, සූත්‍රවල උක්තය වෙනස් කිරීම සහ සමගාමී සමීකරණ විසඳීම.',
     lessonsCount: 10,
-    progress: 55
+    progress: 55,
+    modules: [
+      'වීජීය භාග හඳුනාගැනීම හා සරල කිරීම',
+      'වීජීය භාග එකතු කිරීම සහ අඩු කිරීම',
+      'වීජීය භාග ගුණ කිරීම හා බෙදීම',
+      'සූත්‍රවල උක්තය වෙනස් කිරීම',
+      'සමගාමී රේඛීය සමීකරණ විසඳීම',
+      'සමගාමී සමීකරණ ආශ්‍රිත ව්‍යවහාරික ගැටලු'
+    ]
   },
   {
     id: 'top-8',
     grade: 'Grade 10',
     subject: 'Mathematics',
-    name: 'Pythagoras Theorem & Triangles',
-    description: 'Right-angled triangles, geometric proofs, and congruent triangle problems.',
+    name: '02. පයිතගරස් ප්‍රමේයය සහ ත්‍රිකෝණ',
+    description: 'සෘජුකෝණී ත්‍රිකෝණ, පයිතගරස් ත්‍රික, ජ්‍යාමිතික සාධන සහ අංගසම ත්‍රිකෝණ ගැටලු.',
     lessonsCount: 8,
-    progress: 70
+    progress: 70,
+    modules: [
+      'පයිතගරස් සම්බන්ධතාව හඳුනාගැනීම',
+      'පයිතගරස් ප්‍රමේයය භාවිතයෙන් පාදයක දිග සෙවීම',
+      'පයිතගරස් ත්‍රික හඳුනාගැනීම',
+      'ත්‍රිකෝණ අංගසාම්‍යය (පා.කෝ.පා, කෝ.කෝ.පා, පා.පා.පා, කර්ණ.පා)',
+      'ජ්‍යාමිතික සාධන ගැටලු විසඳීම'
+    ]
   },
   {
     id: 'top-9',
     grade: 'Grade 10',
     subject: 'Mathematics',
-    name: 'Logarithms & Scientific Indices',
-    description: 'Laws of indices, logarithmic conversions, characteristic, and mantissa application.',
+    name: '03. ලඝුගණක සහ දර්ශක',
+    description: 'දර්ශක නීති, ලඝුගණක බවට පත් කිරීම, විශේෂ ලක්ෂණය සහ දශමාංශය භාවිතය.',
     lessonsCount: 7,
-    progress: 30
+    progress: 30,
+    modules: [
+      'දර්ශක නීති පුනරීක්ෂණය',
+      'දර්ශක ආකාරය ලඝුගණක ආකාරයට පත් කිරීම',
+      'ලඝුගණක නීති භාවිතය',
+      'ලඝුගණක වගු භාවිතය (විශේෂ ලක්ෂණය හා දශමාංශය)',
+      'ලඝුගණක මඟින් සංඛ්‍යා ගුණ කිරීම හා බෙදීම'
+    ]
   },
   {
     id: 'top-10',
     grade: 'Grade 10',
     subject: 'Mathematics',
-    name: 'Sets & Venn Diagrams',
-    description: 'Universal sets, subsets, intersections, unions, and shaded region problems.',
+    name: '04. කුලක සහ වෙන් රූප',
+    description: 'සර්වත්‍ර කුලකය, උපකුලක, ඡේදනය, මේලය සහ අඳුරු කළ ප්‍රදේශ ආශ්‍රිත ගැටලු.',
     lessonsCount: 6,
-    progress: 85
+    progress: 85,
+    modules: [
+      'කුලක අංකනය හා නිරූපණය',
+      'සර්වත්‍ර කුලකය සහ උපකුලක',
+      'කුලක ඡේදනය, මේලය හා අනුපූරකය',
+      'වෙන් රූප සටහන් ඇඳීම හා අඳුරු කිරීම',
+      'කුලක ගැටලු විසඳීම සඳහා වෙන් රූප භාවිතය'
+    ]
   },
   {
     id: 'top-11',
     grade: 'Grade 10',
     subject: 'Mathematics',
-    name: 'Surface Area & Prisms',
-    description: 'Cross-sectional area calculations, surface areas, and cylinder mensuration.',
+    name: '05. ප්‍රිස්මවල පෘෂ්ඨ වර්ගඵලය හා පරිමාව',
+    description: 'හරස්කඩ වර්ගඵලය, ප්‍රිස්ම සහ සිලින්ඩරවල පෘෂ්ඨ වර්ගඵලය හා පරිමාව සෙවීම.',
     lessonsCount: 9,
-    progress: 20
+    progress: 20,
+    modules: [
+      'ඒකාකාර හරස්කඩ සහිත ඝන වස්තු හඳුනාගැනීම',
+      'සෘජු ප්‍රිස්මයක පෘෂ්ඨ වර්ගඵලය',
+      'සෘජු ප්‍රිස්මයක පරිමාව ගණනය කිරීම',
+      'සිලින්ඩරයක වක්‍ර පෘෂ්ඨ වර්ගඵලය හා සම්පූර්ණ පෘෂ්ඨ වර්ගඵලය',
+      'සිලින්ඩරයක පරිමාව ගණනය කිරීම'
+    ]
   },
   {
     id: 'top-12',
     grade: 'Grade 10',
     subject: 'Mathematics',
-    name: 'Linear Graphs & Gradients',
-    description: 'Plotting lines, finding gradient m and intercept c from coordinates and equations.',
+    name: '06. සරල රේඛීය ප්‍රස්තාර සහ අනුක්‍රමණය',
+    description: 'y = mx + c ආකාරයේ ප්‍රස්තාර ඇඳීම, අනුක්‍රමණය m සහ අන්තඃඛණ්ඩය c සෙවීම.',
     lessonsCount: 8,
-    progress: 45
+    progress: 45,
+    modules: [
+      'කාටිසීය තලයේ ලක්ෂ්‍ය පිහිටුවීම',
+      'සරල රේඛීය ප්‍රස්තාර ඇඳීම',
+      'සරල රේඛාවක අනුක්‍රමණය (m) සෙවීම',
+      'අන්තඃඛණ්ඩය (c) හඳුනාගැනීම',
+      'y = mx + c ආකාරයෙන් සමීකරණය ලිවීම'
+    ]
   },
 
-  // Grade 9 Topics
+  // Grade 9 Topics - සිංහල මාධ්‍යය
   {
     id: 'top-13',
     grade: 'Grade 9',
     subject: 'Mathematics',
-    name: 'Linear Equations & Graphs',
-    description: 'Single-variable equations, coordinate axes, and plotting straight lines on Cartesian plane.',
+    name: '01. රේඛීය සමීකරණ හා ප්‍රස්තාර',
+    description: 'එක් අඥාතයක් සහිත සරල සමීකරණ සහ ඛණ්ඩාංක තලයේ සරල රේඛා ප්‍රස්තාර ඇඳීම.',
     lessonsCount: 8,
-    progress: 60
+    progress: 60,
+    modules: [
+      'සරල රේඛීය සමීකරණ හඳුනාගැනීම හා විසඳීම',
+      'වරහන් සහිත සමීකරණ විසඳීම',
+      'කාටිසීය තලය හා ඛණ්ඩාංක ලක්ෂ්‍ය ලකුණු කිරීම',
+      'y = mx + c ආකාරයේ සරල රේඛා ප්‍රස්තාර ඇඳීම',
+      'ප්‍රස්තාරයක අනුක්‍රමණය හා අන්තඃඛණ්ඩය සෙවීම',
+      'රේඛීය ප්‍රස්තාර ආශ්‍රිත ප්‍රායෝගික ගැටලු',
+      'අභ්‍යාස හා ගැටලු විසඳීම'
+    ]
   },
   {
     id: 'top-14',
     grade: 'Grade 9',
     subject: 'Mathematics',
-    name: 'Financial Mathematics & Profit',
-    description: 'Calculating percentage profit, loss, discounts, and simple annual interest.',
+    name: '02. මූල්‍ය ගණිතය සහ ලාභය',
+    description: 'ප්‍රතිශත, ලාභය, අලාභය, වට්ටම් සහ සරල පොලිය ගණනය කිරීම.',
     lessonsCount: 6,
-    progress: 75
+    progress: 75,
+    modules: [
+      'ප්‍රතිශත ගණනය කිරීම හා සංශෝධනය',
+      'ලාභය හා අලාභය ප්‍රතිශතයක් ලෙස සෙවීම',
+      'වෙළඳ වට්ටම් ගණනය කිරීම',
+      'සරල වාර්ෂික පොලිය ගණනය කිරීම',
+      'බදු වර්ග සහ තක්සේරු බදු හඳුනාගැනීම',
+      'මූල්‍ය ගණිතය ආශ්‍රිත ප්‍රායෝගික ගැටලු'
+    ]
   },
   {
     id: 'top-15',
     grade: 'Grade 9',
     subject: 'Mathematics',
-    name: 'Angles & Parallel Lines',
-    description: 'Parallel line properties, alternate angles, corresponding angles, and triangle theorems.',
+    name: '03. කෝණ සහ සමාන්තර රේඛා',
+    description: 'සමාන්තර රේඛා ආශ්‍රිත ඒකාන්තර කෝණ, මිත්‍ර කෝණ, අනුරූප කෝණ සහ ත්‍රිකෝණ ප්‍රමේය.',
     lessonsCount: 7,
-    progress: 40
+    progress: 40,
+    modules: [
+      'සමාන්තර රේඛා සහ තිරස් ඡේදක හඳුනාගැනීම',
+      'ඒකාන්තර කෝණ සහ ඒවායේ ලක්ෂණ',
+      'අනුරූප කෝණ හඳුනාගැනීම',
+      'මිත්‍ර කෝණවල ඓක්‍යය ආශ්‍රිත ගණනය කිරීම්',
+      'ත්‍රිකෝණයක අභ්‍යන්තර කෝණවල ඓක්‍යය',
+      'ත්‍රිකෝණයක බාහිර කෝණ ප්‍රමේයය',
+      'ජ්‍යාමිතික කෝණ ආශ්‍රිත ගැටලු විසඳීම'
+    ]
   },
   {
     id: 'top-16',
     grade: 'Grade 9',
     subject: 'Mathematics',
-    name: 'Fractions & Decimal Operations',
-    description: 'Order of operations, reciprocal multiplication, and rational number conversions.',
+    name: '04. භාග සහ දශම සංඛ්‍යා මත ගණිත කර්ම',
+    description: 'භාග ගුණ කිරීම, බෙදීම, BODMAS නීතිය සහ දශම සංඛ්‍යා ආශ්‍රිත ගණනය කිරීම්.',
     lessonsCount: 6,
-    progress: 90
+    progress: 90,
+    modules: [
+      'භාග එකතු කිරීම සහ අඩු කිරීම පුනරීක්ෂණය',
+      'භාග ගුණ කිරීම සහ පරස්පරය හඳුනාගැනීම',
+      'භාග බෙදීම ආශ්‍රිත ගැටලු',
+      'BODMAS නීතිය භාවිතයෙන් භාග සුළු කිරීම',
+      'දශම සංඛ්‍යා භාග බවට පරිවර්තනය',
+      'භාග සහ දශම ආශ්‍රිත ව්‍යවහාරික ගැටලු'
+    ]
   },
   {
     id: 'top-17',
     grade: 'Grade 9',
     subject: 'Mathematics',
-    name: 'Perimeter & Area of Plane Figures',
-    description: 'Composite figures, parallelograms, trapeziums, and triangular boundary areas.',
+    name: '05. තල රූපවල පරිමිතිය සහ වර්ගඵලය',
+    description: 'සංයුක්ත තල රූප, සමාන්තරාස්‍ර, ත්‍රපීසියම් සහ ත්‍රිකෝණවල පරිමිතිය හා වර්ගඵලය සෙවීම.',
     lessonsCount: 8,
-    progress: 35
+    progress: 35,
+    modules: [
+      'ත්‍රිකෝණයක වර්ගඵලය සෙවීම',
+      'සමාන්තරාස්‍රයක වර්ගඵලය සෙවීම',
+      'ත්‍රපීසියමක වර්ගඵලය සෙවීම',
+      'සංයුක්ත තල රූපවල පරිමිතිය සෙවීම',
+      'සංයුක්ත තල රූපවල වර්ගඵලය සෙවීම',
+      'ප්‍රායෝගික මිනුම් ගැටලු විසඳීම'
+    ]
   },
   {
     id: 'top-18',
     grade: 'Grade 9',
     subject: 'Mathematics',
-    name: 'Ratio, Rate & Proportion',
-    description: 'Dividing quantities in ratio and calculating speed, distance, and time relationships.',
+    name: '06. අනුපාතය, අනුපාතිකය සහ සීඝ්‍රතාව',
+    description: 'රාශි අනුපාතයකට බෙදීම, අනුලෝම සමානුපාතය, වේගය සහ ඒකීය මිල ගණනය කිරීම්.',
     lessonsCount: 5,
-    progress: 50
+    progress: 50,
+    modules: [
+      'අනුපාත සරලම ආකාරයෙන් දැක්වීම',
+      'දී ඇති අනුපාතයකට රාශි බෙදා වෙන් කිරීම',
+      'අනුලෝම සහ ප්‍රතිලෝම සමානුපාතය',
+      'සීඝ්‍රතාව හඳුනාගැනීම (වේගය, ඝනත්වය, ඒකීය මිල)',
+      'දුර, කාලය සහ වේගය අතර සම්බන්ධතා',
+      'අනුපාත හා සීඝ්‍රතා ආශ්‍රිත ගැටලු විසඳීම'
+    ]
   }
 ,
 
@@ -506,16 +599,20 @@ const initMockDB = () => {
     setStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
   }
 
-  // Ensure zoom links have single class schedule
+  // Ensure zoom links have single class schedule with Sinhala title
   const storedZoom = getStorageItem(STORAGE_KEYS.ZOOM, null);
-  if (!storedZoom || storedZoom.length !== 1 || storedZoom[0]?.id !== 'zoom-1') {
+  const hasSinhalaZoom = storedZoom?.some(z => /[\u0D80-\u0DFF]/.test(z.topic || z.title));
+  if (!storedZoom || storedZoom.length !== 1 || !hasSinhalaZoom) {
     setStorageItem(STORAGE_KEYS.ZOOM, initialZoomLinks);
   }
 
-  // Ensure topics are initialized and refreshed
+  // Ensure topics are initialized and refreshed with Grade 11, 10, 9 & 6 Sinhala curriculum
   const storedTopics = getStorageItem(STORAGE_KEYS.TOPICS, null);
+  const hasGrade9Sinhala = storedTopics?.some(t => t.grade && t.grade.includes('9') && /[\u0D80-\u0DFF]/.test(t.name) && Array.isArray(t.modules) && t.modules.length > 0);
+  const hasGrade10Sinhala = storedTopics?.some(t => t.grade && t.grade.includes('10') && /[\u0D80-\u0DFF]/.test(t.name) && Array.isArray(t.modules) && t.modules.length > 0);
+  const hasGrade11Sinhala = storedTopics?.some(t => t.grade && t.grade.includes('11') && /[\u0D80-\u0DFF]/.test(t.name) && Array.isArray(t.modules) && t.modules.length > 0);
   const hasGrade6WithModules = storedTopics?.some(t => t.grade === 'Grade 6' && Array.isArray(t.modules) && t.modules.length > 0);
-  if (!storedTopics || storedTopics.length === 0 || storedTopics[0]?.lessonsCount !== 10 || !hasGrade6WithModules) {
+  if (!storedTopics || storedTopics.length === 0 || !hasGrade9Sinhala || !hasGrade10Sinhala || !hasGrade11Sinhala || !hasGrade6WithModules) {
     setStorageItem(STORAGE_KEYS.TOPICS, initialTopics);
   }
 
