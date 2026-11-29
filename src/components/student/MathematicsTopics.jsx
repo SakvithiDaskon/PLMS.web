@@ -309,6 +309,100 @@ const ALL_FALLBACK_MODULES = {
   ...GRADE_11_FALLBACK_MODULES
 };
 
+const TOPIC_TRANSLATIONS = {
+  // Grade 11
+  'Algebra & Quadratic Equations': {
+    name: '01. වර්ගජ සමීකරණ හා වීජීය ප්‍රකාශන',
+    description: 'වර්ගජ සමීකරණ විසඳීම, වර්ග පූර්ණ ක්‍රමය, වර්ගජ සූත්‍රය භාවිතය සහ වීජීය ප්‍රකාශන සුළු කිරීම.'
+  },
+  'Geometry & Circle Theorems': {
+    name: '02. ජ්‍යාමිතිය සහ වෘත්ත ප්‍රමේය',
+    description: 'වෘත්ත ප්‍රමේය, ජ්‍යාය, කේන්ද්‍රික කෝණ, චක්‍රීය චතුරස්‍ර සහ ජ්‍යාමිතික සාධන.'
+  },
+  'Trigonometry & Bearings': {
+    name: '03. ත්‍රිකෝණමිතිය හා කෝණ',
+    description: 'සෘජුකෝණී ත්‍රිකෝණ, sin, cos, tan අනුපාත, ආරෝහණ හා අවරෝහණ කෝණ ගැටලු විසඳීම.'
+  },
+  'Matrices & Transformations': {
+    name: '04. න්‍යාස සහ පරිවර්තන',
+    description: 'න්‍යාස එකතු කිරීම, ගුණ කිරීම, නිශ්චයකය, ප්‍රතිලෝමය සහ කාටිසීය තලයේ පරිවර්තන.'
+  },
+  'Probability & Statistics': {
+    name: '05. සම්භාවිතාව සහ සංඛ්‍යානය',
+    description: 'රුක් සටහන්, ස්වාධීන සිදුවීම්, සංඛ්‍යාත ව්‍යාප්ති, මධ්‍යන්‍යය, මාතය සහ හිස්ටෝග්‍රෑම්.'
+  },
+  'Perimeter, Area & Volumes': {
+    name: '06. පරිමිතිය, වර්ගඵලය සහ පරිමාව',
+    description: 'ප්‍රිස්ම, සිලින්ඩර, පිරමිඩ, කේතු සහ ගෝලවල පෘෂ්ඨ වර්ගඵලය හා පරිමාව ගණනය.'
+  },
+
+  // Grade 10
+  'Algebraic Fractions & Formulae': {
+    name: '01. වීජීය භාග සහ සූත්‍ර',
+    description: 'සංකීර්ණ වීජීය භාග සුළු කිරීම, සූත්‍රවල උක්තය වෙනස් කිරීම සහ සමගාමී සමීකරණ විසඳීම.'
+  },
+  'Pythagoras Theorem & Triangles': {
+    name: '02. පයිතගරස් ප්‍රමේයය සහ ත්‍රිකෝණ',
+    description: 'සෘජුකෝණී ත්‍රිකෝණ, පයිතගරස් ත්‍රික, ජ්‍යාමිතික සාධන සහ අංගසම ත්‍රිකෝණ ගැටලු.'
+  },
+  'Logarithms & Scientific Indices': {
+    name: '03. ලඝුගණක සහ දර්ශක',
+    description: 'දර්ශක නීති, ලඝුගණක බවට පත් කිරීම, විශේෂ ලක්ෂණය සහ දශමාංශය භාවිතය.'
+  },
+  'Sets & Venn Diagrams': {
+    name: '04. කුලක සහ වෙන් රූප',
+    description: 'සර්වත්‍ර කුලකය, උපකුලක, ඡේදනය, මේලය සහ අඳුරු කළ ප්‍රදේශ ආශ්‍රිත ගැටලු.'
+  },
+  'Surface Area & Prisms': {
+    name: '05. ප්‍රිස්මවල පෘෂ්ඨ වර්ගඵලය හා පරිමාව',
+    description: 'හරස්කඩ වර්ගඵලය, ප්‍රිස්ම සහ සිලින්ඩරවල පෘෂ්ඨ වර්ගඵලය හා පරිමාව සෙවීම.'
+  },
+  'Linear Graphs & Gradients': {
+    name: '06. සරල රේඛීය ප්‍රස්තාර සහ අනුක්‍රමණය',
+    description: 'y = mx + c ආකාරයේ ප්‍රස්තාර ඇඳීම, අනුක්‍රමණය m සහ අන්තඃඛණ්ඩය c සෙවීම.'
+  },
+
+  // Grade 9
+  'Linear Equations & Graphs': {
+    name: '01. රේඛීය සමීකරණ හා ප්‍රස්තාර',
+    description: 'එක් අඥාතයක් සහිත සරල සමීකරණ සහ ඛණ්ඩාංක තලයේ සරල රේඛා ප්‍රස්තාර ඇඳීම.'
+  },
+  'Financial Mathematics & Profit': {
+    name: '02. මූල්‍ය ගණිතය සහ ලාභය',
+    description: 'ප්‍රතිශත, ලාභය, අලාභය, වට්ටම් සහ සරල පොලිය ගණනය කිරීම.'
+  },
+  'Angles & Parallel Lines': {
+    name: '03. කෝණ සහ සමාන්තර රේඛා',
+    description: 'සමාන්තර රේඛා ආශ්‍රිත ඒකාන්තර කෝණ, මිත්‍ර කෝණ, අනුරූප කෝණ සහ ත්‍රිකෝණ ප්‍රමේය.'
+  },
+  'Fractions & Decimal Operations': {
+    name: '04. භාග සහ දශම සංඛ්‍යා මත ගණිත කර්ම',
+    description: 'භාග ගුණ කිරීම, බෙදීම, BODMAS නීතිය සහ දශම සංඛ්‍යා ආශ්‍රිත ගණනය කිරීම්.'
+  },
+  'Perimeter & Area of Plane Figures': {
+    name: '05. තල රූපවල පරිමිතිය සහ වර්ගඵලය',
+    description: 'සංයුක්ත තල රූප, සමාන්තරාස්‍ර, ත්‍රපීසියම් සහ ත්‍රිකෝණවල පරිමිතිය හා වර්ගඵලය සෙවීම.'
+  },
+  'Ratio, Rate & Proportion': {
+    name: '06. අනුපාතය, අනුපාතිකය සහ සීඝ්‍රතාව',
+    description: 'රාශි අනුපාතයකට බෙදීම, අනුලෝම සමානුපාතය, වේගය සහ ඒකීය මිල ගණනය කිරීම්.'
+  }
+};
+
+const getTranslatedTopic = (topic) => {
+  if (!topic) return topic;
+  const translation = TOPIC_TRANSLATIONS[topic.name] || 
+    Object.entries(TOPIC_TRANSLATIONS).find(([k]) => topic.name && topic.name.toLowerCase().includes(k.toLowerCase()))?.[1];
+  if (translation) {
+    return {
+      ...topic,
+      name: translation.name,
+      description: translation.description || topic.description
+    };
+  }
+  return topic;
+};
+
 // ============================================================
 // Mathematics Topics Component
 // ============================================================
@@ -316,6 +410,9 @@ const ALL_FALLBACK_MODULES = {
 export const MathematicsTopics = ({ topics = [], studentGrade = '' }) => {
 
   const [activeTopic, setActiveTopic] = useState(null);
+
+  // Automatically ensure all topic titles and descriptions are in Sinhala
+  const displayTopics = topics.map(t => getTranslatedTopic(t));
 
   // Get lesson modules for each topic
   const getTopicModules = (topic) => {
@@ -387,7 +484,7 @@ export const MathematicsTopics = ({ topics = [], studentGrade = '' }) => {
       </div>
 
       {/* Topics Content */}
-      {topics.length === 0 ? (
+      {displayTopics.length === 0 ? (
 
         <div className="p-12 text-center rounded-2xl bg-white border border-dashed border-[#c0d9ec] space-y-3">
 
@@ -409,7 +506,7 @@ export const MathematicsTopics = ({ topics = [], studentGrade = '' }) => {
         /* Unit Topic Cards Grid */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
 
-          {topics.map((topic, index) => {
+          {displayTopics.map((topic, index) => {
 
             const progress = getProgress(topic.progress);
             const lessonsCount = topic.lessonsCount || 0;

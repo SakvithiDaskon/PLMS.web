@@ -18,6 +18,9 @@ const initialUsers = [
   { id: 'std-2', name: 'Nipuni Silva', email: 'nipuni@plms.com', password: 'password123', role: 'student', phone: '+94 71 987 6543', grade: 'Grade 10 Mathematics', studentId: 'STU-2027-902', indexNo: 'STU-2027-902', parentId: null, enrollmentStatus: 'Currently Enrolled', paymentStatus: 'Pending', nextPaymentDue: '2026-10-15' },
   { id: 'std-3', name: 'Dilshan Fernando', email: 'dilshan@plms.com', password: 'password123', role: 'student', phone: '+94 76 555 4321', grade: 'Grade 9 Mathematics', studentId: 'STU-2028-104', indexNo: 'STU-2028-104', parentId: null, enrollmentStatus: 'Currently Enrolled', paymentStatus: 'Unpaid', nextPaymentDue: '2026-10-10' },
   { id: 'std-4', name: 'Amali Fernando', email: 'amali@plms.com', password: 'password123', role: 'student', phone: '+94 77 888 9900', grade: 'Grade 11 (O/L Mathematics)', studentId: 'STU-7846', indexNo: 'STU-7846', parentId: null, enrollmentStatus: 'Currently Enrolled', paymentStatus: 'Paid', nextPaymentDue: '-' },
+  { id: 'std-5', name: 'Kavindu Jayawardena', email: 'kavindu@plms.com', password: 'password123', role: 'student', phone: '+94 75 444 3322', grade: 'Grade 8 Mathematics', studentId: 'STU-2029-305', indexNo: 'STU-2029-305', parentId: null, enrollmentStatus: 'Currently Enrolled', paymentStatus: 'Paid', nextPaymentDue: '-' },
+  { id: 'std-6', name: 'Dinithi Senarath', email: 'dinithi@plms.com', password: 'password123', role: 'student', phone: '+94 72 111 8899', grade: 'Grade 7 Mathematics', studentId: 'STU-2030-412', indexNo: 'STU-2030-412', parentId: null, enrollmentStatus: 'Currently Enrolled', paymentStatus: 'Paid', nextPaymentDue: '-' },
+  { id: 'std-7', name: 'Rashmika Wickramasinghe', email: 'rashmika@plms.com', password: 'password123', role: 'student', phone: '+94 78 999 0011', grade: 'Grade 6 Mathematics', studentId: 'STU-2031-523', indexNo: 'STU-2031-523', parentId: null, enrollmentStatus: 'Currently Enrolled', paymentStatus: 'Paid', nextPaymentDue: '-' },
   { id: 'prn-1', name: 'Sunil Perera', email: 'parent@plms.com', password: 'password123', role: 'parent', phone: '+94 70 333 2211', occupation: 'Civil Engineer', linkedStudentIds: ['std-1'] },
   { id: 'adm-1', name: 'Sir Parakum Bandara (Admin)', email: 'admin@plms.com', password: 'password123', role: 'admin', phone: '+94 77 000 1122', designation: 'Head Educator & Admin' }
 ];
@@ -558,7 +561,14 @@ const initialQuizzes = [
 ];
 
 const initialGrades = [
-  { id: 'grd-1', studentId: 'std-1', studentName: 'Kasun Perera', subject: 'Grade 11 (O/L Mathematics)', score: 88, maxScore: 100, grade: 'A', evaluationTag: 'High Achiever', date: '2026-09-30' }
+  { id: 'grd-1', studentId: 'std-1', studentName: 'Kasun Perera', subject: 'Grade 11 (O/L Mathematics)', examName: 'Term 1 Evaluation', score: 88, maxScore: 100, grade: 'A', evaluationTag: 'High Achiever', remarks: 'Exceptional problem solving in Geometry and Quadratics.', date: '2026-09-30' },
+  { id: 'grd-2', studentId: 'std-4', studentName: 'Amali Fernando', subject: 'Grade 11 (O/L Mathematics)', examName: 'Term 1 Evaluation', score: 94, maxScore: 100, grade: 'A', evaluationTag: 'Top Performer', remarks: 'Outstanding marks. Perfect answers on trigonometric calculations.', date: '2026-09-30' },
+  { id: 'grd-3', studentId: 'std-1', studentName: 'Kasun Perera', subject: 'Grade 11 (O/L Mathematics)', examName: 'Monthly Test - Quadratics & Graphs', score: 92, maxScore: 100, grade: 'A', evaluationTag: 'High Achiever', remarks: 'Mastered factorization and completing square methods.', date: '2026-10-15' },
+  { id: 'grd-4', studentId: 'std-2', studentName: 'Nipuni Silva', subject: 'Grade 10 Mathematics', examName: 'Mid-Term Assessment - Algebra', score: 78, maxScore: 100, grade: 'A', evaluationTag: 'Consistent', remarks: 'Good grasp of linear graphs, needs minor practice on index laws.', date: '2026-10-04' },
+  { id: 'grd-5', studentId: 'std-3', studentName: 'Dilshan Fernando', subject: 'Grade 9 Mathematics', examName: 'Unit Test - Fractions & Decimals', score: 64, maxScore: 100, grade: 'C', evaluationTag: 'Needs Revision', remarks: 'Revise fraction operations and practice ratio word problems.', date: '2026-10-12' },
+  { id: 'grd-6', studentId: 'std-5', studentName: 'Kavindu Jayawardena', subject: 'Grade 8 Mathematics', examName: 'Monthly Evaluation - Angles & Polygons', score: 82, maxScore: 100, grade: 'A', evaluationTag: 'Consistent', remarks: 'Very clear geometric constructions and angle calculations.', date: '2026-10-18' },
+  { id: 'grd-7', studentId: 'std-6', studentName: 'Dinithi Senarath', subject: 'Grade 7 Mathematics', examName: 'Term Test - Number Patterns', score: 71, maxScore: 100, grade: 'B', evaluationTag: 'On Track', remarks: 'Good understanding of arithmetic series and prime factors.', date: '2026-10-22' },
+  { id: 'grd-8', studentId: 'std-7', studentName: 'Rashmika Wickramasinghe', subject: 'Grade 6 Mathematics', examName: 'Diagnostic Assessment - Whole Numbers', score: 85, maxScore: 100, grade: 'A', evaluationTag: 'High Achiever', remarks: 'Excellent mental arithmetic and place value comprehension.', date: '2026-10-25' }
 ];
 
 // ===== ADDED TODAY: Payment Records Seed Data =====
@@ -581,21 +591,20 @@ const setStorageItem = (key, val) => {
   } catch (e) { }
 };
 
-// ===== UPDATED TODAY: Mock DB Initialization & Sync for Real Student Records =====
+// ===== UPDATED: Mock DB Initialization & Sync for Real Student Records =====
 const initMockDB = () => {
-  // Filter out extra sample students so only Kasun Perera (and manually added new students) exist
   const storedUsers = getStorageItem(STORAGE_KEYS.USERS, null);
-  if (!storedUsers || storedUsers.some(u => u.name === 'Nipuni Silva' || u.name === 'Dilshan Fernando' || u.name === 'Amali Fernando' || u.studentId === 'STU-2026-889')) {
+  if (!storedUsers || !Array.isArray(storedUsers) || storedUsers.length < 5) {
     setStorageItem(STORAGE_KEYS.USERS, initialUsers);
   }
 
   const storedGrades = getStorageItem(STORAGE_KEYS.GRADES, null);
-  if (!storedGrades || storedGrades.some(g => g.studentName === 'Nipuni Silva' || g.studentName === 'Dilshan Fernando' || g.remarks)) {
+  if (!storedGrades || !Array.isArray(storedGrades) || storedGrades.length < 5 || !storedGrades.some(g => g.examName)) {
     setStorageItem(STORAGE_KEYS.GRADES, initialGrades);
   }
 
   const storedPayments = getStorageItem(STORAGE_KEYS.PAYMENTS, null);
-  if (!storedPayments || storedPayments.some(p => p.studentName === 'Nipuni Silva' || p.studentName === 'Dilshan Fernando')) {
+  if (!storedPayments || !Array.isArray(storedPayments) || storedPayments.length === 0) {
     setStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
   }
 
@@ -608,11 +617,18 @@ const initMockDB = () => {
 
   // Ensure topics are initialized and refreshed with Grade 11, 10, 9 & 6 Sinhala curriculum
   const storedTopics = getStorageItem(STORAGE_KEYS.TOPICS, null);
+  const hasEnglishTopic = storedTopics?.some(t => t.name && (
+    t.name.includes('Linear Equations') ||
+    t.name.includes('Financial Mathematics') ||
+    t.name.includes('Circle Theorems') ||
+    t.name.includes('Algebra & Quadratic')
+  ));
   const hasGrade9Sinhala = storedTopics?.some(t => t.grade && t.grade.includes('9') && /[\u0D80-\u0DFF]/.test(t.name) && Array.isArray(t.modules) && t.modules.length > 0);
   const hasGrade10Sinhala = storedTopics?.some(t => t.grade && t.grade.includes('10') && /[\u0D80-\u0DFF]/.test(t.name) && Array.isArray(t.modules) && t.modules.length > 0);
   const hasGrade11Sinhala = storedTopics?.some(t => t.grade && t.grade.includes('11') && /[\u0D80-\u0DFF]/.test(t.name) && Array.isArray(t.modules) && t.modules.length > 0);
   const hasGrade6WithModules = storedTopics?.some(t => t.grade === 'Grade 6' && Array.isArray(t.modules) && t.modules.length > 0);
-  if (!storedTopics || storedTopics.length === 0 || !hasGrade9Sinhala || !hasGrade10Sinhala || !hasGrade11Sinhala || !hasGrade6WithModules) {
+
+  if (!storedTopics || storedTopics.length === 0 || hasEnglishTopic || !hasGrade9Sinhala || !hasGrade10Sinhala || !hasGrade11Sinhala || !hasGrade6WithModules) {
     setStorageItem(STORAGE_KEYS.TOPICS, initialTopics);
   }
 
@@ -1014,6 +1030,20 @@ export const apiService = {
 
   async getStudentGrades(studentId = 'std-1') {
     await delay();
+    const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
+    if (!studentId) return grades;
+    return grades.filter(g => g.studentId === studentId);
+  },
+
+  async getChildGrades(studentId = 'std-1') {
+    await delay();
+    const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
+    if (!studentId) return grades;
+    return grades.filter(g => g.studentId === studentId);
+  },
+
+  async getAllGrades() {
+    await delay();
     return getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
   },
 
@@ -1178,17 +1208,39 @@ export const apiService = {
     const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
     const newGrade = {
       id: 'grd-' + Date.now(),
-      studentId: gradeData.studentId,
+      studentId: gradeData.studentId || 'std-1',
       studentName: gradeData.studentName || 'Student',
-      subject: gradeData.subject,
-      score: Number(gradeData.score),
+      subject: gradeData.subject || 'Grade 11 (O/L Mathematics)',
+      examName: gradeData.examName || 'Assessment Evaluation',
+      score: Number(gradeData.score) || 0,
       maxScore: Number(gradeData.maxScore) || 100,
       grade: gradeData.grade || 'A',
       evaluationTag: gradeData.evaluationTag || 'On Track',
-      date: new Date().toISOString().split('T')[0]
+      remarks: gradeData.remarks || 'Good effort and consistent work.',
+      date: gradeData.date || new Date().toISOString().split('T')[0]
     };
     grades.unshift(newGrade);
     setStorageItem(STORAGE_KEYS.GRADES, grades);
     return { success: true, grade: newGrade };
+  },
+
+  async updateGrade(gradeId, gradeData) {
+    await delay();
+    const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
+    const index = grades.findIndex(g => g.id === gradeId);
+    if (index !== -1) {
+      grades[index] = { ...grades[index], ...gradeData };
+      setStorageItem(STORAGE_KEYS.GRADES, grades);
+      return { success: true, grade: grades[index] };
+    }
+    return { success: false, message: 'Grade record not found' };
+  },
+
+  async deleteGrade(gradeId) {
+    await delay();
+    let grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
+    grades = grades.filter(g => g.id !== gradeId);
+    setStorageItem(STORAGE_KEYS.GRADES, grades);
+    return { success: true };
   }
 };
