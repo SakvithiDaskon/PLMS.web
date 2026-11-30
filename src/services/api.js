@@ -14,9 +14,14 @@ const STORAGE_KEYS = {
 
 
 const initialUsers = [
-  { id: 'adm-1', name: 'Sir Parakum Bandara (Admin)', email: 'admin@plms.com', password: 'password123', role: 'admin', phone: '+94 77 000 1122', designation: 'Head Educator & Admin' }
-];
-const deprecatedMockUsers = [
+  { id: 'std-1', name: 'Kasun Perera', email: 'student@plms.com', password: 'password123', role: 'student', phone: '+94 77 123 4567', grade: 'Grade 11 (O/L Mathematics)', studentId: '0001', indexNo: '0001', parentId: 'prn-1', enrollmentStatus: 'Currently Enrolled', enrollmentDate: '2024-01-10', subject: 'Mathematics', paymentStatus: 'Paid', nextPaymentDue: '-' },
+  { id: 'std-2', name: 'Nipuni Silva', email: 'nipuni@plms.com', password: 'password123', role: 'student', phone: '+94 71 987 6543', grade: 'Grade 10 Mathematics', studentId: 'STU-2027-902', indexNo: 'STU-2027-902', parentId: null, enrollmentStatus: 'Currently Enrolled', paymentStatus: 'Pending', nextPaymentDue: '2026-10-15' },
+  { id: 'std-3', name: 'Dilshan Fernando', email: 'dilshan@plms.com', password: 'password123', role: 'student', phone: '+94 76 555 4321', grade: 'Grade 9 Mathematics', studentId: 'STU-2028-104', indexNo: 'STU-2028-104', parentId: null, enrollmentStatus: 'Currently Enrolled', paymentStatus: 'Unpaid', nextPaymentDue: '2026-10-10' },
+  { id: 'std-4', name: 'Amali Fernando', email: 'amali@plms.com', password: 'password123', role: 'student', phone: '+94 77 888 9900', grade: 'Grade 11 (O/L Mathematics)', studentId: 'STU-7846', indexNo: 'STU-7846', parentId: null, enrollmentStatus: 'Currently Enrolled', paymentStatus: 'Paid', nextPaymentDue: '-' },
+  { id: 'std-5', name: 'Kavindu Jayawardena', email: 'kavindu@plms.com', password: 'password123', role: 'student', phone: '+94 75 444 3322', grade: 'Grade 8 Mathematics', studentId: 'STU-2029-305', indexNo: 'STU-2029-305', parentId: null, enrollmentStatus: 'Currently Enrolled', paymentStatus: 'Paid', nextPaymentDue: '-' },
+  { id: 'std-6', name: 'Dinithi Senarath', email: 'dinithi@plms.com', password: 'password123', role: 'student', phone: '+94 72 111 8899', grade: 'Grade 7 Mathematics', studentId: 'STU-2030-412', indexNo: 'STU-2030-412', parentId: null, enrollmentStatus: 'Currently Enrolled', paymentStatus: 'Paid', nextPaymentDue: '-' },
+  { id: 'std-7', name: 'Rashmika Wickramasinghe', email: 'rashmika@plms.com', password: 'password123', role: 'student', phone: '+94 78 999 0011', grade: 'Grade 6 Mathematics', studentId: 'STU-2031-523', indexNo: 'STU-2031-523', parentId: null, enrollmentStatus: 'Currently Enrolled', paymentStatus: 'Paid', nextPaymentDue: '-' },
+  { id: 'prn-1', name: 'Sunil Perera', email: 'parent@plms.com', password: 'password123', role: 'parent', phone: '+94 70 333 2211', occupation: 'Civil Engineer', linkedStudentIds: ['std-1'] },
   { id: 'adm-1', name: 'Sir Parakum Bandara (Admin)', email: 'admin@plms.com', password: 'password123', role: 'admin', phone: '+94 77 000 1122', designation: 'Head Educator & Admin' }
 ];
 
@@ -32,10 +37,10 @@ const getRelativeDateString = (daysFromToday = 1) => {
 const initialZoomLinks = [
   {
     id: 'zoom-1',
-    title: 'Grade 11 O/L Mathematics: Algebra & Quadratic Equations',
+    title: 'Grade 11 O/L Mathematics: 01. වර්ගජ සමීකරණ හා වීජීය ප්‍රකාශන',
     subject: 'Mathematics',
     grade: 'Grade 11',
-    topic: 'Quadratic Equations',
+    topic: 'වර්ගජ සමීකරණ හා වීජීය ප්‍රකාශන',
     teacher: 'Sir Parakum Bandara',
     date: getRelativeDateString(1), // Tomorrow
     time: '18:00 - 20:00',
@@ -104,116 +109,209 @@ const initialTopics = [
     progress: 15
   },
 
-  // Grade 10 Topics
+  // Grade 10 Topics - සිංහල මාධ්‍යය
   {
     id: 'top-7',
     grade: 'Grade 10',
     subject: 'Mathematics',
-    name: 'Algebraic Fractions & Formulae',
-    description: 'Simplification of complex fractions, subject change, and simultaneous linear equations.',
+    name: '01. වීජීය භාග සහ සූත්‍ර',
+    description: 'සංකීර්ණ වීජීය භාග සුළු කිරීම, සූත්‍රවල උක්තය වෙනස් කිරීම සහ සමගාමී සමීකරණ විසඳීම.',
     lessonsCount: 10,
-    progress: 55
+    progress: 55,
+    modules: [
+      'වීජීය භාග හඳුනාගැනීම හා සරල කිරීම',
+      'වීජීය භාග එකතු කිරීම සහ අඩු කිරීම',
+      'වීජීය භාග ගුණ කිරීම හා බෙදීම',
+      'සූත්‍රවල උක්තය වෙනස් කිරීම',
+      'සමගාමී රේඛීය සමීකරණ විසඳීම',
+      'සමගාමී සමීකරණ ආශ්‍රිත ව්‍යවහාරික ගැටලු'
+    ]
   },
   {
     id: 'top-8',
     grade: 'Grade 10',
     subject: 'Mathematics',
-    name: 'Pythagoras Theorem & Triangles',
-    description: 'Right-angled triangles, geometric proofs, and congruent triangle problems.',
+    name: '02. පයිතගරස් ප්‍රමේයය සහ ත්‍රිකෝණ',
+    description: 'සෘජුකෝණී ත්‍රිකෝණ, පයිතගරස් ත්‍රික, ජ්‍යාමිතික සාධන සහ අංගසම ත්‍රිකෝණ ගැටලු.',
     lessonsCount: 8,
-    progress: 70
+    progress: 70,
+    modules: [
+      'පයිතගරස් සම්බන්ධතාව හඳුනාගැනීම',
+      'පයිතගරස් ප්‍රමේයය භාවිතයෙන් පාදයක දිග සෙවීම',
+      'පයිතගරස් ත්‍රික හඳුනාගැනීම',
+      'ත්‍රිකෝණ අංගසාම්‍යය (පා.කෝ.පා, කෝ.කෝ.පා, පා.පා.පා, කර්ණ.පා)',
+      'ජ්‍යාමිතික සාධන ගැටලු විසඳීම'
+    ]
   },
   {
     id: 'top-9',
     grade: 'Grade 10',
     subject: 'Mathematics',
-    name: 'Logarithms & Scientific Indices',
-    description: 'Laws of indices, logarithmic conversions, characteristic, and mantissa application.',
+    name: '03. ලඝුගණක සහ දර්ශක',
+    description: 'දර්ශක නීති, ලඝුගණක බවට පත් කිරීම, විශේෂ ලක්ෂණය සහ දශමාංශය භාවිතය.',
     lessonsCount: 7,
-    progress: 30
+    progress: 30,
+    modules: [
+      'දර්ශක නීති පුනරීක්ෂණය',
+      'දර්ශක ආකාරය ලඝුගණක ආකාරයට පත් කිරීම',
+      'ලඝුගණක නීති භාවිතය',
+      'ලඝුගණක වගු භාවිතය (විශේෂ ලක්ෂණය හා දශමාංශය)',
+      'ලඝුගණක මඟින් සංඛ්‍යා ගුණ කිරීම හා බෙදීම'
+    ]
   },
   {
     id: 'top-10',
     grade: 'Grade 10',
     subject: 'Mathematics',
-    name: 'Sets & Venn Diagrams',
-    description: 'Universal sets, subsets, intersections, unions, and shaded region problems.',
+    name: '04. කුලක සහ වෙන් රූප',
+    description: 'සර්වත්‍ර කුලකය, උපකුලක, ඡේදනය, මේලය සහ අඳුරු කළ ප්‍රදේශ ආශ්‍රිත ගැටලු.',
     lessonsCount: 6,
-    progress: 85
+    progress: 85,
+    modules: [
+      'කුලක අංකනය හා නිරූපණය',
+      'සර්වත්‍ර කුලකය සහ උපකුලක',
+      'කුලක ඡේදනය, මේලය හා අනුපූරකය',
+      'වෙන් රූප සටහන් ඇඳීම හා අඳුරු කිරීම',
+      'කුලක ගැටලු විසඳීම සඳහා වෙන් රූප භාවිතය'
+    ]
   },
   {
     id: 'top-11',
     grade: 'Grade 10',
     subject: 'Mathematics',
-    name: 'Surface Area & Prisms',
-    description: 'Cross-sectional area calculations, surface areas, and cylinder mensuration.',
+    name: '05. ප්‍රිස්මවල පෘෂ්ඨ වර්ගඵලය හා පරිමාව',
+    description: 'හරස්කඩ වර්ගඵලය, ප්‍රිස්ම සහ සිලින්ඩරවල පෘෂ්ඨ වර්ගඵලය හා පරිමාව සෙවීම.',
     lessonsCount: 9,
-    progress: 20
+    progress: 20,
+    modules: [
+      'ඒකාකාර හරස්කඩ සහිත ඝන වස්තු හඳුනාගැනීම',
+      'සෘජු ප්‍රිස්මයක පෘෂ්ඨ වර්ගඵලය',
+      'සෘජු ප්‍රිස්මයක පරිමාව ගණනය කිරීම',
+      'සිලින්ඩරයක වක්‍ර පෘෂ්ඨ වර්ගඵලය හා සම්පූර්ණ පෘෂ්ඨ වර්ගඵලය',
+      'සිලින්ඩරයක පරිමාව ගණනය කිරීම'
+    ]
   },
   {
     id: 'top-12',
     grade: 'Grade 10',
     subject: 'Mathematics',
-    name: 'Linear Graphs & Gradients',
-    description: 'Plotting lines, finding gradient m and intercept c from coordinates and equations.',
+    name: '06. සරල රේඛීය ප්‍රස්තාර සහ අනුක්‍රමණය',
+    description: 'y = mx + c ආකාරයේ ප්‍රස්තාර ඇඳීම, අනුක්‍රමණය m සහ අන්තඃඛණ්ඩය c සෙවීම.',
     lessonsCount: 8,
-    progress: 45
+    progress: 45,
+    modules: [
+      'කාටිසීය තලයේ ලක්ෂ්‍ය පිහිටුවීම',
+      'සරල රේඛීය ප්‍රස්තාර ඇඳීම',
+      'සරල රේඛාවක අනුක්‍රමණය (m) සෙවීම',
+      'අන්තඃඛණ්ඩය (c) හඳුනාගැනීම',
+      'y = mx + c ආකාරයෙන් සමීකරණය ලිවීම'
+    ]
   },
 
-  // Grade 9 Topics
+  // Grade 9 Topics - සිංහල මාධ්‍යය
   {
     id: 'top-13',
     grade: 'Grade 9',
     subject: 'Mathematics',
-    name: 'Linear Equations & Graphs',
-    description: 'Single-variable equations, coordinate axes, and plotting straight lines on Cartesian plane.',
+    name: '01. රේඛීය සමීකරණ හා ප්‍රස්තාර',
+    description: 'එක් අඥාතයක් සහිත සරල සමීකරණ සහ ඛණ්ඩාංක තලයේ සරල රේඛා ප්‍රස්තාර ඇඳීම.',
     lessonsCount: 8,
-    progress: 60
+    progress: 60,
+    modules: [
+      'සරල රේඛීය සමීකරණ හඳුනාගැනීම හා විසඳීම',
+      'වරහන් සහිත සමීකරණ විසඳීම',
+      'කාටිසීය තලය හා ඛණ්ඩාංක ලක්ෂ්‍ය ලකුණු කිරීම',
+      'y = mx + c ආකාරයේ සරල රේඛා ප්‍රස්තාර ඇඳීම',
+      'ප්‍රස්තාරයක අනුක්‍රමණය හා අන්තඃඛණ්ඩය සෙවීම',
+      'රේඛීය ප්‍රස්තාර ආශ්‍රිත ප්‍රායෝගික ගැටලු',
+      'අභ්‍යාස හා ගැටලු විසඳීම'
+    ]
   },
   {
     id: 'top-14',
     grade: 'Grade 9',
     subject: 'Mathematics',
-    name: 'Financial Mathematics & Profit',
-    description: 'Calculating percentage profit, loss, discounts, and simple annual interest.',
+    name: '02. මූල්‍ය ගණිතය සහ ලාභය',
+    description: 'ප්‍රතිශත, ලාභය, අලාභය, වට්ටම් සහ සරල පොලිය ගණනය කිරීම.',
     lessonsCount: 6,
-    progress: 75
+    progress: 75,
+    modules: [
+      'ප්‍රතිශත ගණනය කිරීම හා සංශෝධනය',
+      'ලාභය හා අලාභය ප්‍රතිශතයක් ලෙස සෙවීම',
+      'වෙළඳ වට්ටම් ගණනය කිරීම',
+      'සරල වාර්ෂික පොලිය ගණනය කිරීම',
+      'බදු වර්ග සහ තක්සේරු බදු හඳුනාගැනීම',
+      'මූල්‍ය ගණිතය ආශ්‍රිත ප්‍රායෝගික ගැටලු'
+    ]
   },
   {
     id: 'top-15',
     grade: 'Grade 9',
     subject: 'Mathematics',
-    name: 'Angles & Parallel Lines',
-    description: 'Parallel line properties, alternate angles, corresponding angles, and triangle theorems.',
+    name: '03. කෝණ සහ සමාන්තර රේඛා',
+    description: 'සමාන්තර රේඛා ආශ්‍රිත ඒකාන්තර කෝණ, මිත්‍ර කෝණ, අනුරූප කෝණ සහ ත්‍රිකෝණ ප්‍රමේය.',
     lessonsCount: 7,
-    progress: 40
+    progress: 40,
+    modules: [
+      'සමාන්තර රේඛා සහ තිරස් ඡේදක හඳුනාගැනීම',
+      'ඒකාන්තර කෝණ සහ ඒවායේ ලක්ෂණ',
+      'අනුරූප කෝණ හඳුනාගැනීම',
+      'මිත්‍ර කෝණවල ඓක්‍යය ආශ්‍රිත ගණනය කිරීම්',
+      'ත්‍රිකෝණයක අභ්‍යන්තර කෝණවල ඓක්‍යය',
+      'ත්‍රිකෝණයක බාහිර කෝණ ප්‍රමේයය',
+      'ජ්‍යාමිතික කෝණ ආශ්‍රිත ගැටලු විසඳීම'
+    ]
   },
   {
     id: 'top-16',
     grade: 'Grade 9',
     subject: 'Mathematics',
-    name: 'Fractions & Decimal Operations',
-    description: 'Order of operations, reciprocal multiplication, and rational number conversions.',
+    name: '04. භාග සහ දශම සංඛ්‍යා මත ගණිත කර්ම',
+    description: 'භාග ගුණ කිරීම, බෙදීම, BODMAS නීතිය සහ දශම සංඛ්‍යා ආශ්‍රිත ගණනය කිරීම්.',
     lessonsCount: 6,
-    progress: 90
+    progress: 90,
+    modules: [
+      'භාග එකතු කිරීම සහ අඩු කිරීම පුනරීක්ෂණය',
+      'භාග ගුණ කිරීම සහ පරස්පරය හඳුනාගැනීම',
+      'භාග බෙදීම ආශ්‍රිත ගැටලු',
+      'BODMAS නීතිය භාවිතයෙන් භාග සුළු කිරීම',
+      'දශම සංඛ්‍යා භාග බවට පරිවර්තනය',
+      'භාග සහ දශම ආශ්‍රිත ව්‍යවහාරික ගැටලු'
+    ]
   },
   {
     id: 'top-17',
     grade: 'Grade 9',
     subject: 'Mathematics',
-    name: 'Perimeter & Area of Plane Figures',
-    description: 'Composite figures, parallelograms, trapeziums, and triangular boundary areas.',
+    name: '05. තල රූපවල පරිමිතිය සහ වර්ගඵලය',
+    description: 'සංයුක්ත තල රූප, සමාන්තරාස්‍ර, ත්‍රපීසියම් සහ ත්‍රිකෝණවල පරිමිතිය හා වර්ගඵලය සෙවීම.',
     lessonsCount: 8,
-    progress: 35
+    progress: 35,
+    modules: [
+      'ත්‍රිකෝණයක වර්ගඵලය සෙවීම',
+      'සමාන්තරාස්‍රයක වර්ගඵලය සෙවීම',
+      'ත්‍රපීසියමක වර්ගඵලය සෙවීම',
+      'සංයුක්ත තල රූපවල පරිමිතිය සෙවීම',
+      'සංයුක්ත තල රූපවල වර්ගඵලය සෙවීම',
+      'ප්‍රායෝගික මිනුම් ගැටලු විසඳීම'
+    ]
   },
   {
     id: 'top-18',
     grade: 'Grade 9',
     subject: 'Mathematics',
-    name: 'Ratio, Rate & Proportion',
-    description: 'Dividing quantities in ratio and calculating speed, distance, and time relationships.',
+    name: '06. අනුපාතය, අනුපාතිකය සහ සීඝ්‍රතාව',
+    description: 'රාශි අනුපාතයකට බෙදීම, අනුලෝම සමානුපාතය, වේගය සහ ඒකීය මිල ගණනය කිරීම්.',
     lessonsCount: 5,
-    progress: 50
+    progress: 50,
+    modules: [
+      'අනුපාත සරලම ආකාරයෙන් දැක්වීම',
+      'දී ඇති අනුපාතයකට රාශි බෙදා වෙන් කිරීම',
+      'අනුලෝම සහ ප්‍රතිලෝම සමානුපාතය',
+      'සීඝ්‍රතාව හඳුනාගැනීම (වේගය, ඝනත්වය, ඒකීය මිල)',
+      'දුර, කාලය සහ වේගය අතර සම්බන්ධතා',
+      'අනුපාත හා සීඝ්‍රතා ආශ්‍රිත ගැටලු විසඳීම'
+    ]
   }
 ,
 
@@ -1139,7 +1237,14 @@ const initialQuizzes = [
 ];
 
 const initialGrades = [
-  { id: 'grd-1', studentId: 'std-1', studentName: 'Kasun Perera', subject: 'Grade 11 (O/L Mathematics)', score: 88, maxScore: 100, grade: 'A', evaluationTag: 'High Achiever', date: '2026-09-30' }
+  { id: 'grd-1', studentId: 'std-1', studentName: 'Kasun Perera', subject: 'Grade 11 (O/L Mathematics)', examName: 'Term 1 Evaluation', score: 88, maxScore: 100, grade: 'A', evaluationTag: 'High Achiever', remarks: 'Exceptional problem solving in Geometry and Quadratics.', date: '2026-09-30' },
+  { id: 'grd-2', studentId: 'std-4', studentName: 'Amali Fernando', subject: 'Grade 11 (O/L Mathematics)', examName: 'Term 1 Evaluation', score: 94, maxScore: 100, grade: 'A', evaluationTag: 'Top Performer', remarks: 'Outstanding marks. Perfect answers on trigonometric calculations.', date: '2026-09-30' },
+  { id: 'grd-3', studentId: 'std-1', studentName: 'Kasun Perera', subject: 'Grade 11 (O/L Mathematics)', examName: 'Monthly Test - Quadratics & Graphs', score: 92, maxScore: 100, grade: 'A', evaluationTag: 'High Achiever', remarks: 'Mastered factorization and completing square methods.', date: '2026-10-15' },
+  { id: 'grd-4', studentId: 'std-2', studentName: 'Nipuni Silva', subject: 'Grade 10 Mathematics', examName: 'Mid-Term Assessment - Algebra', score: 78, maxScore: 100, grade: 'A', evaluationTag: 'Consistent', remarks: 'Good grasp of linear graphs, needs minor practice on index laws.', date: '2026-10-04' },
+  { id: 'grd-5', studentId: 'std-3', studentName: 'Dilshan Fernando', subject: 'Grade 9 Mathematics', examName: 'Unit Test - Fractions & Decimals', score: 64, maxScore: 100, grade: 'C', evaluationTag: 'Needs Revision', remarks: 'Revise fraction operations and practice ratio word problems.', date: '2026-10-12' },
+  { id: 'grd-6', studentId: 'std-5', studentName: 'Kavindu Jayawardena', subject: 'Grade 8 Mathematics', examName: 'Monthly Evaluation - Angles & Polygons', score: 82, maxScore: 100, grade: 'A', evaluationTag: 'Consistent', remarks: 'Very clear geometric constructions and angle calculations.', date: '2026-10-18' },
+  { id: 'grd-7', studentId: 'std-6', studentName: 'Dinithi Senarath', subject: 'Grade 7 Mathematics', examName: 'Term Test - Number Patterns', score: 71, maxScore: 100, grade: 'B', evaluationTag: 'On Track', remarks: 'Good understanding of arithmetic series and prime factors.', date: '2026-10-22' },
+  { id: 'grd-8', studentId: 'std-7', studentName: 'Rashmika Wickramasinghe', subject: 'Grade 6 Mathematics', examName: 'Diagnostic Assessment - Whole Numbers', score: 85, maxScore: 100, grade: 'A', evaluationTag: 'High Achiever', remarks: 'Excellent mental arithmetic and place value comprehension.', date: '2026-10-25' }
 ];
 
 // ===== ADDED TODAY: Payment Records Seed Data =====
@@ -1162,34 +1267,44 @@ const setStorageItem = (key, val) => {
   } catch (e) { }
 };
 
-// ===== UPDATED TODAY: Mock DB Initialization & Sync for Real Student Records =====
+// ===== UPDATED: Mock DB Initialization & Sync for Real Student Records =====
 const initMockDB = () => {
-  // Filter out extra sample students so only Kasun Perera (and manually added new students) exist
   const storedUsers = getStorageItem(STORAGE_KEYS.USERS, null);
-  if (!storedUsers || storedUsers.some(u => u.name === 'Nipuni Silva' || u.name === 'Dilshan Fernando' || u.name === 'Amali Fernando' || u.studentId === 'STU-2026-889')) {
+  if (!storedUsers || !Array.isArray(storedUsers) || storedUsers.length < 5) {
     setStorageItem(STORAGE_KEYS.USERS, initialUsers);
   }
 
   const storedGrades = getStorageItem(STORAGE_KEYS.GRADES, null);
-  if (!storedGrades || storedGrades.some(g => g.studentName === 'Nipuni Silva' || g.studentName === 'Dilshan Fernando' || g.remarks)) {
+  if (!storedGrades || !Array.isArray(storedGrades) || storedGrades.length < 5 || !storedGrades.some(g => g.examName)) {
     setStorageItem(STORAGE_KEYS.GRADES, initialGrades);
   }
 
   const storedPayments = getStorageItem(STORAGE_KEYS.PAYMENTS, null);
-  if (!storedPayments || storedPayments.some(p => p.studentName === 'Nipuni Silva' || p.studentName === 'Dilshan Fernando')) {
+  if (!storedPayments || !Array.isArray(storedPayments) || storedPayments.length === 0) {
     setStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
   }
 
-  // Ensure zoom links have single class schedule
+  // Ensure zoom links have single class schedule with Sinhala title
   const storedZoom = getStorageItem(STORAGE_KEYS.ZOOM, null);
-  if (!storedZoom || storedZoom.length !== 1 || storedZoom[0]?.id !== 'zoom-1') {
+  const hasSinhalaZoom = storedZoom?.some(z => /[\u0D80-\u0DFF]/.test(z.topic || z.title));
+  if (!storedZoom || storedZoom.length !== 1 || !hasSinhalaZoom) {
     setStorageItem(STORAGE_KEYS.ZOOM, initialZoomLinks);
   }
 
-  // Ensure topics are initialized and refreshed
+  // Ensure topics are initialized and refreshed with Grade 11, 10, 9 & 6 Sinhala curriculum
   const storedTopics = getStorageItem(STORAGE_KEYS.TOPICS, null);
-  const hasGrade6AllUnits = storedTopics?.some(t => t.grade === 'Grade 6' && t.term === 'Unit 2');
-  if (!storedTopics || storedTopics.length === 0 || storedTopics[0]?.lessonsCount !== 10 || !hasGrade6AllUnits) {
+  const hasEnglishTopic = storedTopics?.some(t => t.name && (
+    t.name.includes('Linear Equations') ||
+    t.name.includes('Financial Mathematics') ||
+    t.name.includes('Circle Theorems') ||
+    t.name.includes('Algebra & Quadratic')
+  ));
+  const hasGrade9Sinhala = storedTopics?.some(t => t.grade && t.grade.includes('9') && /[\u0D80-\u0DFF]/.test(t.name) && Array.isArray(t.modules) && t.modules.length > 0);
+  const hasGrade10Sinhala = storedTopics?.some(t => t.grade && t.grade.includes('10') && /[\u0D80-\u0DFF]/.test(t.name) && Array.isArray(t.modules) && t.modules.length > 0);
+  const hasGrade11Sinhala = storedTopics?.some(t => t.grade && t.grade.includes('11') && /[\u0D80-\u0DFF]/.test(t.name) && Array.isArray(t.modules) && t.modules.length > 0);
+  const hasGrade6WithModules = storedTopics?.some(t => t.grade === 'Grade 6' && Array.isArray(t.modules) && t.modules.length > 0);
+
+  if (!storedTopics || storedTopics.length === 0 || hasEnglishTopic || !hasGrade9Sinhala || !hasGrade10Sinhala || !hasGrade11Sinhala || !hasGrade6WithModules) {
     setStorageItem(STORAGE_KEYS.TOPICS, initialTopics);
   }
 
@@ -1485,6 +1600,20 @@ export const apiService = {
 
   async getStudentGrades(studentId = 'std-1') {
     await delay();
+    const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
+    if (!studentId) return grades;
+    return grades.filter(g => g.studentId === studentId);
+  },
+
+  async getChildGrades(studentId = 'std-1') {
+    await delay();
+    const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
+    if (!studentId) return grades;
+    return grades.filter(g => g.studentId === studentId);
+  },
+
+  async getAllGrades() {
+    await delay();
     return getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
   },
 
@@ -1649,20 +1778,40 @@ export const apiService = {
     const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
     const newGrade = {
       id: 'grd-' + Date.now(),
-      studentId: gradeData.studentId,
+      studentId: gradeData.studentId || 'std-1',
       studentName: gradeData.studentName || 'Student',
-      subject: gradeData.subject,
-      score: Number(gradeData.score),
+      subject: gradeData.subject || 'Grade 11 (O/L Mathematics)',
+      examName: gradeData.examName || 'Assessment Evaluation',
+      score: Number(gradeData.score) || 0,
       maxScore: Number(gradeData.maxScore) || 100,
       grade: gradeData.grade || 'A',
       evaluationTag: gradeData.evaluationTag || 'On Track',
-      date: new Date().toISOString().split('T')[0]
+      remarks: gradeData.remarks || 'Good effort and consistent work.',
+      date: gradeData.date || new Date().toISOString().split('T')[0]
     };
     grades.unshift(newGrade);
     setStorageItem(STORAGE_KEYS.GRADES, grades);
     return { success: true, grade: newGrade };
   },
 
+  async updateGrade(gradeId, gradeData) {
+    await delay();
+    const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
+    const index = grades.findIndex(g => g.id === gradeId);
+    if (index !== -1) {
+      grades[index] = { ...grades[index], ...gradeData };
+      setStorageItem(STORAGE_KEYS.GRADES, grades);
+      return { success: true, grade: grades[index] };
+    }
+    return { success: false, message: 'Grade record not found' };
+  },
+
+  async deleteGrade(gradeId) {
+    await delay();
+    let grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
+    grades = grades.filter(g => g.id !== gradeId);
+    setStorageItem(STORAGE_KEYS.GRADES, grades);
+    return { success: true };
   // ============================================================
   // LESSON RESOURCES & CURRICULUM (Connected directly to MySQL backend)
   // ============================================================
