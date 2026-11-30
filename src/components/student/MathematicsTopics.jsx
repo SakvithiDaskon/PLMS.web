@@ -1,6 +1,15 @@
 
 import React, { useState } from 'react';
-import { BookOpen, Layers, ChevronRight, X, Check } from 'lucide-react';
+import {
+  BookOpen,
+  Layers,
+  ChevronRight,
+  X,
+  Check,
+  PlayCircle,
+  Circle
+} from 'lucide-react';
+import { GRADE_7_FALLBACK_MODULES } from '../../data/grade7CurriculumData';
 
 // ============================================================
 // Unit Topics
@@ -88,7 +97,9 @@ const GRADE_11_FALLBACK_MODULES = {
 // Grade 6 Mathematics Lesson Outlines
 // ============================================================
 
+// Grade 6 Mathematics Lesson Outlines (Modules) for all 3 Units
 const GRADE_6_FALLBACK_MODULES = {
+  // --- Unit 1 (1 වන වාරය) ---
   '01. වෘත්ත': [
     'වෘත්තාකාර හැඩ ඇති ද්‍රව්‍ය හඳුනාගැනීම',
     'ද්‍රව්‍ය භාවිතයෙන් වෘත්ත ඇඳීම',
@@ -108,8 +119,7 @@ const GRADE_6_FALLBACK_MODULES = {
     'සංඛ්‍යා කලාප හඳුනාගැනීම',
     'විශාල සංඛ්‍යා කියවීම හා ලිවීම'
   ],
-
-  '03. පූර්ණ සංඛ්යා මත ගණිත කර්ම': [
+  '03. පූර්ණ සංඛ්‍යා මත ගණිත කර්ම': [
     'පූර්ණ සංඛ්‍යා එකතු කිරීම',
     'එකතු කිරීමේ ක්‍රම හා ගැටලු',
     'පූර්ණ සංඛ්‍යා අඩු කිරීම',
@@ -128,8 +138,7 @@ const GRADE_6_FALLBACK_MODULES = {
     'කාලය අඩු කිරීම',
     'කාලය සම්බන්ධ ගැටලු විසඳීම'
   ],
-
-  '05. සංඛ්යා රේඛාව': [
+  '05. සංඛ්‍යා රේඛාව': [
     'සංඛ්‍යා රේඛාව හඳුනාගැනීම',
     'සංඛ්‍යා රේඛාවේ පූර්ණ සංඛ්‍යා සලකුණු කිරීම',
     'ඍණ සංඛ්‍යා හඳුනාගැනීම',
@@ -409,7 +418,158 @@ const getTranslatedTopic = (topic) => {
 
 export const MathematicsTopics = ({ topics = [], studentGrade = '' }) => {
 
+  ],
+
+  // --- Unit 2 (2 වන වාරය) ---
+  '12. සරල රේඛීය තල රූප': [
+    'සරල රේඛීය තල රූප හඳුනාගැනීම',
+    'ත්‍රිකෝණ වර්ග සහ ලක්ෂණ',
+    'චතුරස්‍ර වර්ග සහ ලක්ෂණ',
+    'සමමිතික රූප හඳුනාගැනීම',
+    'සරල රේඛීය තල රූප ආශ්‍රිත අභ්‍යාස'
+  ],
+  '13. දශම': [
+    'දශම සංඛ්‍යා හඳුනාගැනීම',
+    'දශමවල ස්ථානීය අගය',
+    'දශම සංඛ්‍යා සංසන්දනය',
+    'දශම සංඛ්‍යා එකතු කිරීම',
+    'දශම සංඛ්‍යා අඩු කිරීම',
+    'දශම ආශ්‍රිත ගැටලු විසඳීම'
+  ],
+  '14. සංඛ්‍යා වර්ග හා සංඛ්‍යා රටා': [
+    'ඔත්තේ හා ඉරට්ට සංඛ්‍යා',
+    'ත්‍රිකෝණික සංඛ්‍යා හඳුනාගැනීම',
+    'සමචතුරස්‍ර සංඛ්‍යා හඳුනාගැනීම',
+    'සංඛ්‍යා රටාවල ඊළඟ පද සෙවීම',
+    'සංඛ්‍යා රටා ආශ්‍රිත ගැටලු'
+  ],
+  '15. දිග': [
+    'දිග මැනීමේ සම්මත ඒකක',
+    'මිලිමීටර හා සෙන්ටිමීටර',
+    'මීටර හා කිලෝමීටර',
+    'දිග මිනුම් එකතු කිරීම',
+    'දිග මිනුම් අඩු කිරීම',
+    'දිග ආශ්‍රිත ප්‍රායෝගික ගැටලු'
+  ],
+  '16. ද්‍රව මිනුම්': [
+    'ධාරිතාව හා ද්‍රව මිනුම් ඒකක',
+    'මිලිලීටර හා ලීටර අතර සම්බන්ධතාව',
+    'ද්‍රව මිනුම් එකතු කිරීම',
+    'ද්‍රව මිනුම් අඩු කිරීම',
+    'ධාරිතාව ආශ්‍රිත ගැටලු විසඳීම'
+  ],
+  '17. ඝන වස්තු': [
+    'ඝන වස්තු හඳුනාගැනීම',
+    'ඝනක හා ඝනකාභ',
+    'මුහුණත්, දාර හා ශීර්ෂ',
+    'ඝන වස්තුවල දැල නිර්මාණය',
+    'ඝන වස්තු ආශ්‍රිත ක්‍රියාකාරකම්'
+  ],
+  'පුනරීක්ෂණ අභ්‍යාසය 2 වාරය': [
+    '01-11 ඒකක පුනරීක්ෂණය',
+    '12-14 ඒකක පුනරීක්ෂණය',
+    '15-17 ඒකක පුනරීක්ෂණය',
+    'දෙවන වාර විභාග ආදර්ශ ප්‍රශ්න පත්‍රය 1',
+    'දෙවන වාර විභාග ආදර්ශ ප්‍රශ්න පත්‍රය 2'
+  ],
+
+  // --- Unit 3 (3 වන වාරය) ---
+  '18. වීජීය සංකේත': [
+    'වීජීය සංකේත හැඳින්වීම',
+    'සංකේත භාවිතයෙන් ප්‍රකාශන ලිවීම',
+    'සංකේතවල අගයන් ආදේශය',
+    'වීජීය සංකේත ආශ්‍රිත ගැටලු',
+    'අභ්‍යාස හා ක්‍රියාකාරකම්'
+  ],
+  '19. වීජීය ප්‍රකාශන ගොඩනැගීම හා ආදේශය': [
+    'වීජීය ප්‍රකාශන ගොඩනැගීම',
+    'ප්‍රකාශනයක පද හා සංගුණක',
+    'සංකේත සඳහා ධන සංඛ්‍යා ආදේශය',
+    'ප්‍රකාශනවල අගය සෙවීම',
+    'ප්‍රායෝගික ගැටලු විසඳීම'
+  ],
+  '20. ස්කන්ධය': [
+    'ස්කන්ධය මැනීමේ සම්මත ඒකක',
+    'ග්‍රෑම් හා කිලෝග්‍රෑම් අතර සම්බන්ධතාව',
+    'ස්කන්ධ මිනුම් එකතු කිරීම',
+    'ස්කන්ධ මිනුම් අඩු කිරීම',
+    'ස්කන්ධය ආශ්‍රිත ගැටලු විසඳීම'
+  ],
+  '21. අනුපාත': [
+    'අනුපාත පිළිබඳ මූලික සංකල්පය',
+    'අනුපාතයක් සරලතම ආකාරයෙන් ලිවීම',
+    'සමාන අනුපාත සෙවීම',
+    'ප්‍රමාණ අනුපාතයකට බෙදීම',
+    'අනුපාත ආශ්‍රිත ගැටලු විසඳීම'
+  ],
+  '22. දත්ත රැස් කිරීම හා නිරූපණය': [
+    'දත්ත රැස් කිරීමේ ක්‍රම',
+    'ප්‍රමාණාත්මක හා ගුණාත්මක දත්ත',
+    'සංඛ්‍යාත වගු සැකසීම',
+    'චිත්‍ර ප්‍රස්ථාර මඟින් දත්ත දැක්වීම',
+    'දත්ත නිරූපණය ආශ්‍රිත අභ්‍යාස'
+  ],
+  '23. දත්ත අර්ථකථනය': [
+    'ප්‍රස්ථාර කියවීම හා තොරතුරු ලබාගැනීම',
+    'චිත්‍ර ප්‍රස්ථාර අර්ථකථනය',
+    'උපරිම හා අවම අගයන් හඳුනාගැනීම',
+    'ප්‍රස්ථාර ආශ්‍රිත ප්‍රශ්න විසඳීම',
+    'නිගමනවලට එළඹීම'
+  ],
+  '24. දර්ශක': [
+    'දර්ශක හා පාදය හඳුනාගැනීම',
+    'සංඛ්‍යාවක් බලයක් ලෙස ලිවීම',
+    '10 හි බල',
+    'දර්ශක සහිත සංඛ්‍යාවල අගය සෙවීම',
+    'දර්ශක ආශ්‍රිත ගැටලු'
+  ],
+  '25. වර්ගඵලය': [
+    'වර්ගඵලය පිළිබඳ සංකල්පය',
+    'වර්ග සෙන්ටිමීටර හා වර්ග මීටර',
+    'සමචතුරස්‍රයක වර්ගඵලය සෙවීම',
+    'සෘජුකෝණාස්‍රයක වර්ගඵලය සෙවීම',
+    'වර්ගඵලය ආශ්‍රිත ගැටලු විසඳීම'
+  ],
+  'පුනරීක්ෂණ අභ්‍යාසය 3 වාරය': [
+    '18-21 ඒකක පුනරීක්ෂණය',
+    '22-25 ඒකක පුනරීක්ෂණය',
+    'වාර්ෂික විභාග ආදර්ශ ප්‍රශ්න පත්‍රය 1',
+    'වාර්ෂික විභාග ආදර්ශ ප්‍රශ්න පත්‍රය 2'
+  ]
+};
+
+// Helper to determine term of topic
+const getTopicTerm = (topic) => {
+  if (topic.term) {
+    const t = topic.term.trim();
+    if (/term\s*1|unit\s*1/i.test(t)) return t.includes('Term') ? 'Term 1' : 'Unit 1';
+    if (/term\s*2|unit\s*2/i.test(t)) return t.includes('Term') ? 'Term 2' : 'Unit 2';
+    if (/term\s*3|unit\s*3/i.test(t)) return t.includes('Term') ? 'Term 3' : 'Unit 3';
+    return t;
+  }
+  const name = topic.name || '';
+  const numMatch = name.match(/^(\d+)\./);
+  if (numMatch) {
+    const num = parseInt(numMatch[1], 10);
+    if (num >= 1 && num <= 11) return 'Unit 1';
+    if (num >= 12 && num <= 17) return 'Unit 2';
+    if (num >= 18 && num <= 25) return 'Unit 3';
+  }
+  if (name.includes('2 වාරය')) return 'Unit 2';
+  if (name.includes('3 වාරය')) return 'Unit 3';
+  return 'Unit 1';
+};
+
+// Unit Topics component
+export const MathematicsTopics = ({
+  topics = [],
+  studentGrade = '',
+  onOpenCourseOverview = null,
+  onOpenLesson = null,
+  onUpdateTopicProgress = null
+}) => {
   const [activeTopic, setActiveTopic] = useState(null);
+  const [selectedTerm, setSelectedTerm] = useState('ALL');
 
   // Automatically ensure all topic titles and descriptions are in Sinhala
   const displayTopics = topics.map(t => getTranslatedTopic(t));
@@ -439,6 +599,24 @@ export const MathematicsTopics = ({ topics = [], studentGrade = '' }) => {
       }
 
       // Match topic numbers (01, 02, 03...)
+    if (GRADE_7_FALLBACK_MODULES[topic.name]) {
+      return GRADE_7_FALLBACK_MODULES[topic.name];
+    }
+    if (GRADE_6_FALLBACK_MODULES[topic.name]) {
+      return GRADE_6_FALLBACK_MODULES[topic.name];
+    }
+    const cleanName = (topic.name || '').trim().replace(/^\d+\.\s*/, '');
+    if (GRADE_7_FALLBACK_MODULES[cleanName]) {
+      return GRADE_7_FALLBACK_MODULES[cleanName];
+    }
+    if (GRADE_6_FALLBACK_MODULES[cleanName]) {
+      return GRADE_6_FALLBACK_MODULES[cleanName];
+    }
+    for (const [key, list] of Object.entries(GRADE_7_FALLBACK_MODULES)) {
+      if (cleanName.includes(key) || key.includes(cleanName)) return list;
+    }
+    for (const [key, list] of Object.entries(GRADE_6_FALLBACK_MODULES)) {
+      if (cleanName.includes(key) || key.includes(cleanName)) return list;
       const numA = cleanName.match(/^\s*(\d+)/);
       const numB = key.match(/^\s*(\d+)/);
 
@@ -453,6 +631,46 @@ export const MathematicsTopics = ({ topics = [], studentGrade = '' }) => {
   // Keep progress between 0 and 100
   const getProgress = (progress) => {
     return Math.min(Math.max(Number(progress) || 0, 0), 100);
+  // Check if topics have multiple terms available
+  const availableTerms = Array.from(new Set(topics.map(t => getTopicTerm(t)).filter(Boolean)));
+  const hasMultipleTerms = availableTerms.length > 1;
+
+  // Filter topics by selected term
+  const filteredTopics = selectedTerm === 'ALL'
+    ? topics
+    : topics.filter(t => getTopicTerm(t) === selectedTerm);
+
+  // Toggle module complete in chapter modal
+  const handleToggleModuleInModal = (topic, moduleIdx) => {
+    const modules = getTopicModules(topic);
+    let completed = Array.isArray(topic.completedModules) ? [...topic.completedModules] : [];
+
+    if (topic.progress === 100 && completed.length === 0) {
+      completed = modules.map((_, i) => i);
+    }
+
+    const idxPos = completed.indexOf(moduleIdx);
+    if (idxPos >= 0) {
+      completed.splice(idxPos, 1);
+    } else {
+      completed.push(moduleIdx);
+    }
+
+    const newProgress = modules.length > 0
+      ? Math.round((completed.length / modules.length) * 100)
+      : 0;
+
+    const updatedTopic = {
+      ...topic,
+      progress: newProgress,
+      completedModules: completed
+    };
+
+    setActiveTopic(updatedTopic);
+
+    if (onUpdateTopicProgress) {
+      onUpdateTopicProgress(topic.id, newProgress, completed);
+    }
   };
 
   return (
@@ -461,6 +679,7 @@ export const MathematicsTopics = ({ topics = [], studentGrade = '' }) => {
       {/* Unit Topics Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[#c0d9ec]">
 
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[#c0d9ec]">
         <div className="flex items-center gap-2.5">
 
           <div className="p-2.5 rounded-xl bg-[#003153] text-white shadow-xs">
@@ -477,15 +696,66 @@ export const MathematicsTopics = ({ topics = [], studentGrade = '' }) => {
               <span className="font-bold text-[#003153]">
                 {studentGrade || 'Enrolled Grade'}
               </span>
+              Explore the curriculum for <span className="font-bold text-[#003153]">{studentGrade || 'Enrolled Grade'}</span>
             </p>
           </div>
 
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Course Overview Quick Button */}
+          {onOpenCourseOverview && (
+            <button
+              type="button"
+              onClick={onOpenCourseOverview}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-[#003153] bg-[#e6f0f7] hover:bg-[#d8e8f5] border border-[#b0d1e8] transition-all cursor-pointer shadow-2xs"
+            >
+              <Layers className="w-3.5 h-3.5 text-[#003153]" />
+              <span>Course Overview</span>
+            </button>
+          )}
+
+          {/* Term / Unit Switcher Tabs */}
+          {hasMultipleTerms && (
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-[#f0f6fa] border border-[#c0d9ec]/70 overflow-x-auto max-w-full">
+              <button
+                type="button"
+                onClick={() => setSelectedTerm('ALL')}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                  selectedTerm === 'ALL'
+                    ? 'bg-[#003153] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                }`}
+              >
+                All ({topics.length})
+              </button>
+              {availableTerms.map((termKey) => (
+                <button
+                  key={termKey}
+                  type="button"
+                  onClick={() => setSelectedTerm(termKey)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                    selectedTerm === termKey
+                      ? 'bg-[#003153] text-white shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                  }`}
+                >
+                  {termKey === 'Unit 1' ? 'Unit I (1 වන වාරය)' :
+                   termKey === 'Unit 2' ? 'Unit II (2 වන වාරය)' :
+                   termKey === 'Unit 3' ? 'Unit III (3 වන වාරය)' :
+                   termKey === 'Term 1' ? 'Term 1 (1 වන වාරය)' :
+                   termKey === 'Term 2' ? 'Term 2 (2 වන වාරය)' :
+                   termKey === 'Term 3' ? 'Term 3 (3 වන වාරය)' :
+                   termKey}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
       {/* Topics Content */}
       {displayTopics.length === 0 ? (
 
+      {filteredTopics.length === 0 ? (
         <div className="p-12 text-center rounded-2xl bg-white border border-dashed border-[#c0d9ec] space-y-3">
 
           <BookOpen className="w-12 h-12 text-slate-400 mx-auto" />
@@ -497,6 +767,9 @@ export const MathematicsTopics = ({ topics = [], studentGrade = '' }) => {
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
             Topics for your grade are being scheduled by Sir Parakum Bandara.
             Please check back shortly.
+          <h3 className="text-base font-bold text-slate-800">No Mathematics topics available for this unit yet.</h3>
+          <p className="text-xs text-slate-500 max-w-sm mx-auto">
+            Topics are being scheduled by Sir Parakum Bandara. Please check back shortly.
           </p>
 
         </div>
@@ -509,8 +782,11 @@ export const MathematicsTopics = ({ topics = [], studentGrade = '' }) => {
           {displayTopics.map((topic, index) => {
 
             const progress = getProgress(topic.progress);
+          {filteredTopics.map((topic, index) => {
+            const progress = topic.progress || 0;
             const lessonsCount = topic.lessonsCount || 0;
             const theme = topicThemes[index % topicThemes.length];
+            const termLabel = getTopicTerm(topic);
 
             return (
 
@@ -535,11 +811,21 @@ export const MathematicsTopics = ({ topics = [], studentGrade = '' }) => {
                   <div>
 
                     <h3 className="text-base font-extrabold text-slate-900 group-hover:text-[#003153] transition-colors leading-snug">
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-[#e6f0f7] text-[#003153] border border-[#b0d1e8]">
+                        {termLabel === 'Unit 1' ? 'Unit I' : termLabel === 'Unit 2' ? 'Unit II' : termLabel === 'Unit 3' ? 'Unit III' : termLabel}
+                      </span>
+                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-slate-700 transition-colors" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#003153] transition-colors leading-snug">
                       {topic.name}
                     </h3>
 
                     {topic.description ? (
-                      <p className="text-xs text-slate-600 mt-1.5 line-clamp-2 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-slate-600 mt-2 line-clamp-2 leading-relaxed">
                         {topic.description}
                       </p>
                     ) : null}
@@ -563,6 +849,9 @@ export const MathematicsTopics = ({ topics = [], studentGrade = '' }) => {
                         {progress}%
                       </span>
 
+                      <span className={`text-[11px] font-extrabold ${progress === 100 ? 'text-emerald-600' : 'text-slate-600'}`}>
+                        {progress}%
+                      </span>
                     </div>
 
                     {/* Progress Bar */}
@@ -571,6 +860,8 @@ export const MathematicsTopics = ({ topics = [], studentGrade = '' }) => {
                       <div
                         className="h-full rounded-full bg-[#003153] transition-all duration-500"
                         style={{ width: `${progress}%` }}
+                        className={`h-full rounded-full transition-all duration-500 ${progress === 100 ? 'bg-emerald-600' : 'bg-[#003153]'}`}
+                        style={{ width: `${Math.min(Math.max(progress, 0), 100)}%` }}
                       />
 
                     </div>
@@ -609,6 +900,9 @@ export const MathematicsTopics = ({ topics = [], studentGrade = '' }) => {
           : (activeTopic.lessonsCount || 0);
 
         const activeProgress = getProgress(activeTopic.progress);
+        const moduleCount = activeModules.length > 0 ? activeModules.length : (activeTopic.lessonsCount || 0);
+        const isTopicCompleted = activeTopic.progress === 100;
+        const completedList = Array.isArray(activeTopic.completedModules) ? activeTopic.completedModules : [];
 
         return (
 
@@ -634,7 +928,7 @@ export const MathematicsTopics = ({ topics = [], studentGrade = '' }) => {
                 <button
                   type="button"
                   onClick={() => setActiveTopic(null)}
-                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors"
+                  className="p-1 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
                   aria-label="Close dialog"
                 >
                   <X className="w-5 h-5" />
@@ -644,7 +938,7 @@ export const MathematicsTopics = ({ topics = [], studentGrade = '' }) => {
 
               {/* Topic Description */}
               {activeTopic.description ? (
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed shrink-0">
                   {activeTopic.description}
                 </p>
               ) : null}
@@ -707,7 +1001,7 @@ export const MathematicsTopics = ({ topics = [], studentGrade = '' }) => {
 
                         <div
                           key={i}
-                          className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 hover:border-[#b0d1e8] hover:bg-[#f8fafc] transition-colors text-xs text-slate-800"
+                          className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 hover:border-[#b0d1e8] hover:bg-[#f8fafc] transition-colors text-xs text-slate-800 gap-2"
                         >
 
                           <div className="flex items-center gap-2.5 min-w-0 pr-2">
@@ -793,7 +1087,7 @@ export const MathematicsTopics = ({ topics = [], studentGrade = '' }) => {
                 <button
                   type="button"
                   onClick={() => setActiveTopic(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#003153] hover:bg-[#00223d] transition-colors cursor-pointer"
+                  className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#003153] hover:bg-[#00223d] transition-colors cursor-pointer ml-auto"
                 >
                   Close Overview
                 </button>

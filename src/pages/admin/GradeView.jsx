@@ -5,13 +5,14 @@ import { apiService } from '../../services/api';
 
 export const GradeView = () => {
   const { gradeId } = useParams();
+  const [activeTab, setActiveTab] = useState('overview');
 
   // Extract grade number (e.g., 'grade-6' -> '6', '11' -> '11')
   const rawNum = (gradeId || '6').replace(/[^0-9]/g, '') || '6';
   const currentGradeNumber = rawNum;
   const currentGradeTitle = `GRADE ${currentGradeNumber}`;
-  const fullGradeLabel = currentGradeNumber === '11' 
-    ? 'Grade 11 (O/L Mathematics)' 
+  const fullGradeLabel = currentGradeNumber === '11'
+    ? 'Grade 11 (O/L Mathematics)'
     : `Grade ${currentGradeNumber} Mathematics`;
 
   const [grades, setGrades] = useState([]);
@@ -71,7 +72,7 @@ export const GradeView = () => {
         </Link>
       </div>
 
-      {/* BIG PROMINENT GRADE TITLE HEADER AT THE TOP */}
+      {/* BIG GRADE TITLE HEADER */}
       <div className="relative overflow-hidden p-8 sm:p-14 rounded-3xl bg-gradient-to-r from-[#003153] via-[#00223d] to-[#00192e] text-white shadow-2xl border border-[#004575]">
         {/* Background ambient icon */}
         <div className="absolute right-8 top-1/2 -translate-y-1/2 opacity-10 pointer-events-none select-none">
@@ -84,7 +85,6 @@ export const GradeView = () => {
             <span>Dedicated Grade Portal</span>
           </div>
 
-          {/* BIG GRADE TITLE AT TOP */}
           <h1 className="text-6xl sm:text-8xl font-black text-white tracking-tight leading-none uppercase drop-shadow-md">
             {currentGradeTitle}
           </h1>
