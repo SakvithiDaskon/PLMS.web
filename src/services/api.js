@@ -1812,6 +1812,8 @@ export const apiService = {
     grades = grades.filter(g => g.id !== gradeId);
     setStorageItem(STORAGE_KEYS.GRADES, grades);
     return { success: true };
+  },
+
   // ============================================================
   // LESSON RESOURCES & CURRICULUM (Connected directly to MySQL backend)
   // ============================================================
