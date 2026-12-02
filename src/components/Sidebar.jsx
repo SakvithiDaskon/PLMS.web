@@ -51,6 +51,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
     { label: 'Admin Dashboard', path: '/admin', icon: LayoutDashboard },
     { label: 'Zoom Schedules', path: '/admin/zoom', icon: Video },
     { label: 'Student Management', path: '/admin/students', icon: Users },
+    { label: 'Parent Management', path: '/admin/parents', icon: UserPlus },
     { label: 'Grade Manager', path: '/admin/grades', icon: Award },
     { label: 'Learning Content', path: '/admin/learning', icon: BookOpen },
     { label: 'Messages', path: '/admin/messages', icon: MessageSquare },

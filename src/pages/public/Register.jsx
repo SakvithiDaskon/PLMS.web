@@ -28,9 +28,10 @@ export const Register = () => {
   const [registeredStudent, setRegisteredStudent] = useState(null);
 
   const handleChange = (e) => {
+    const { name, value } = e.target;
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [name]: name === 'phone' ? value.replace(/\D/g, '').slice(0, 10) : value
     });
   };
 
@@ -201,9 +202,11 @@ export const Register = () => {
                 type="tel"
                 name="phone"
                 required
+                maxLength={10}
+                inputMode="numeric"
                 value={formData.phone}
                 onChange={handleChange}
-                placeholder="+94 77 123 4567"
+                placeholder="0771234567"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] text-slate-900 text-xs focus:outline-none focus:border-[#003153]"
               />
             </div>

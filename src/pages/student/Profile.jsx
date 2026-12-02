@@ -1195,11 +1195,13 @@ export const Profile = () => {
                   WhatsApp Contact Number <span className="text-rose-500">*</span>
                 </label>
                 <input
-                  type="text"
+                  type="tel"
                   required
+                  maxLength={10}
+                  inputMode="numeric"
                   value={editFormData.phone}
-                  onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value })}
-                  placeholder="e.g. +94 77 123 4567"
+                  onChange={(e) => setEditFormData({ ...editFormData, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
+                  placeholder="e.g. 0771234567"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:border-blue-600 focus:bg-white transition-colors"
                 />
               </div>

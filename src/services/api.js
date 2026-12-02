@@ -1686,6 +1686,179 @@ export const apiService = {
     return { success: true, student: newStudent };
   },
 
+  async getAllParents() {
+    try {
+      const response = await fetch('/api/parents', {
+        headers: getAuthHeaders()
+      });
+      const data = await response.json();
+      if (response.ok && data && data.success && Array.isArray(data.parents)) {
+        return data.parents;
+      }
+    } catch (e) {
+      console.warn('API getAllParents fallback:', e.message);
+    }
+
+    await delay();
+    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
+    return users.filter(u => u.role === 'parent');
+  },
+
+  async addParent(parentData) {
+    try {
+      const response = await fetch('/api/parents', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeaders()
+        },
+        body: JSON.stringify(parentData)
+      });
+      const data = await response.json();
+      if (response.ok && data && data.success) {
+        return data;
+      }
+      if (data && data.message) {
+        return { success: false, message: data.message };
+      }
+    } catch (e) {
+      console.warn('API addParent fallback:', e.message);
+    }
+
+    await delay();
+    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
+    const trimmedEmail = (parentData.email || '').trim();
+    if (trimmedEmail && users.some(u => u.email?.toLowerCase() === trimmedEmail.toLowerCase())) {
+      return { success: false, message: 'An account with this email already exists.' };
+    }
+
+    const linkedStudentIds = [];
+    if (parentData.studentId) {
+      const query = String(parentData.studentId).trim().toLowerCase();
+      const matched = users.find(
+        u =>
+          u.role === 'student' &&
+          (String(u.id).toLowerCase() === query ||
+            String(u.studentId || '').toLowerCase() === query ||
+            String(u.indexNo || '').toLowerCase() === query)
+      );
+      if (matched) linkedStudentIds.push(matched.id);
+    }
+
+    const newParent = {
+      id: 'prn-' + Date.now(),
+      role: 'parent',
+      name: parentData.name,
+      email: parentData.email,
+      phone: parentData.phone || '',
+      occupation: parentData.occupation || '',
+      linkedStudentIds
+    };
+    users.push(newParent);
+    setStorageItem(STORAGE_KEYS.USERS, users);
+    return { success: true, parent: newParent };
+  },
+
+  async linkParentToStudent(parentId, studentId) {
+    try {
+      const response = await fetch('/api/parents/link', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeaders()
+        },
+        body: JSON.stringify({ parentId, studentId })
+      });
+      const data = await response.json();
+      if (response.ok && data && data.success) {
+        return data;
+      }
+      if (data && data.message) {
+        return { success: false, message: data.message };
+      }
+    } catch (e) {
+      console.warn('API linkParentToStudent fallback:', e.message);
+    }
+
+    await delay();
+    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
+    const parentIdx = users.findIndex(u => u.id === parentId && u.role === 'parent');
+    if (parentIdx === -1) {
+      return { success: false, message: 'Parent account not found' };
+    }
+
+    const existingLinks = Array.isArray(users[parentIdx].linkedStudentIds)
+      ? users[parentIdx].linkedStudentIds
+      : [];
+    if (!existingLinks.includes(studentId)) {
+      users[parentIdx].linkedStudentIds = [...existingLinks, studentId];
+      setStorageItem(STORAGE_KEYS.USERS, users);
+    }
+    return { success: true };
+  },
+
+  async updateParent(parentId, parentData) {
+    try {
+      const response = await fetch(`/api/parents/${encodeURIComponent(parentId)}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeaders()
+        },
+        body: JSON.stringify(parentData)
+      });
+      const data = await response.json();
+      if (response.ok && data && data.success) {
+        return data;
+      }
+      if (data && data.message) {
+        return { success: false, message: data.message };
+      }
+    } catch (e) {
+      console.warn('API updateParent fallback:', e.message);
+    }
+
+    await delay();
+    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
+    const idx = users.findIndex(u => u.id === parentId && u.role === 'parent');
+    if (idx === -1) {
+      return { success: false, message: 'Parent account not found' };
+    }
+    users[idx] = {
+      ...users[idx],
+      name: parentData.name,
+      email: (parentData.email || '').trim(),
+      phone: parentData.phone,
+      occupation: parentData.occupation || ''
+    };
+    setStorageItem(STORAGE_KEYS.USERS, users);
+    return { success: true, parent: users[idx] };
+  },
+
+  async deleteParent(parentId) {
+    try {
+      const response = await fetch(`/api/parents/${encodeURIComponent(parentId)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+      const data = await response.json();
+      if (response.ok && data && data.success) {
+        return data;
+      }
+      if (data && data.message) {
+        return { success: false, message: data.message };
+      }
+    } catch (e) {
+      console.warn('API deleteParent fallback:', e.message);
+    }
+
+    await delay();
+    let users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
+    users = users.filter(u => !(u.id === parentId && u.role === 'parent'));
+    setStorageItem(STORAGE_KEYS.USERS, users);
+    return { success: true };
+  },
+
   async createZoomLink(data) {
     try {
       const response = await fetch('/api/zoom', {

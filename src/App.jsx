@@ -27,6 +27,7 @@ import ChildPayments from './pages/parent/ChildPayments';
 // Admin Pages
 import AdminDashboard from './pages/admin/AdminDashboard';
 import StudentManagement from './pages/admin/StudentManagement';
+import ParentManagement from './pages/admin/ParentManagement';
 import ZoomManagement from './pages/admin/ZoomManagement';
 import GradeManagement from './pages/admin/GradeManagement';
 import GradeView from './pages/admin/GradeView';
@@ -86,6 +87,7 @@ export const AppContent = () => {
               <Route path="/admin" element={<AdminDashboard />} />
               <Route path="/admin/zoom" element={<ZoomManagement />} />
               <Route path="/admin/students" element={<StudentManagement />} />
+              <Route path="/admin/parents" element={<ParentManagement />} />
               <Route path="/admin/grades" element={<GradeManagement />} />
               <Route path="/admin/grade/:gradeId" element={<GradeView />} />
               <Route path="/admin/learning" element={<LearningContentManager />} />

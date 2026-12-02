@@ -8,7 +8,7 @@ export const AuthProvider = ({ children }) => {
     if (typeof localStorage === 'undefined') return null;
     const saved = localStorage.getItem('plms_auth_user');
     if (saved) {
-      try { return JSON.parse(saved); } catch (e) {}
+      try { return JSON.parse(saved); } catch (e) { }
     }
     return null;
   });

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Users,
+  UserPlus,
   Award,
   Video,
   ArrowRight,
@@ -176,6 +177,23 @@ export const AdminDashboard = () => {
             <div>
               <h3 className="text-sm font-bold text-slate-900">Student Management</h3>
               <p className="text-xs text-slate-600 mt-1">Add, edit & view enrolled Grade 6-11 students.</p>
+            </div>
+          </Link>
+
+          {/* Parent Management */}
+          <Link
+            to="/admin/parents"
+            className="p-5 rounded-2xl bg-[#f4f8fb] hover:bg-[#e6f0f7] border border-[#c0d9ec] transition-all space-y-3 group shadow-xs hover:shadow-md"
+          >
+            <div className="flex items-center justify-between">
+              <div className="p-2.5 rounded-xl bg-[#003153] text-white shadow-sm">
+                <UserPlus className="w-5 h-5 text-blue-200" />
+              </div>
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#003153] transition-colors" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">Parent Management</h3>
+              <p className="text-xs text-slate-600 mt-1">Register parents and link them to student accounts.</p>
             </div>
           </Link>
 

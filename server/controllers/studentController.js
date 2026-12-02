@@ -154,8 +154,12 @@ export async function updateStudentProfile(req, res, next) {
       queryParams.push(data.name.trim());
     }
     if (data.phone !== undefined) {
+      const cleanPhone = String(data.phone).trim();
+      if (cleanPhone && !/^\d{1,10}$/.test(cleanPhone)) {
+        return res.status(400).json({ success: false, message: 'Phone number must be at most 10 digits without +94.' });
+      }
       updateFields.push('phone_number = ?');
-      queryParams.push(data.phone.trim());
+      queryParams.push(cleanPhone);
     }
     if (data.grade !== undefined) {
       updateFields.push('grade = ?');
