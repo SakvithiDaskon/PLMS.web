@@ -9,7 +9,8 @@ import {
   ChevronDown,
   GraduationCap,
   BookOpen,
-  MessageSquare
+  MessageSquare,
+  CreditCard
 } from 'lucide-react';
 
 export const AdminDashboard = () => {
@@ -245,6 +246,23 @@ export const AdminDashboard = () => {
             <div>
               <h3 className="text-sm font-bold text-slate-900">Student Messages</h3>
               <p className="text-xs text-slate-600 mt-1">View & reply to questions from students across all grades.</p>
+            </div>
+          </Link>
+
+          {/* Student Payments */}
+          <Link
+            to="/admin/payments"
+            className="p-5 rounded-2xl bg-[#f4f8fb] hover:bg-[#e6f0f7] border border-[#c0d9ec] transition-all space-y-3 group shadow-xs hover:shadow-md"
+          >
+            <div className="flex items-center justify-between">
+              <div className="p-2.5 rounded-xl bg-[#003153] text-white shadow-sm">
+                <CreditCard className="w-5 h-5 text-blue-200" />
+              </div>
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#003153] transition-colors" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">Student Payments</h3>
+              <p className="text-xs text-slate-600 mt-1">Accept or decline fee slips and view payment history.</p>
             </div>
           </Link>
         </div>

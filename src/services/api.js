@@ -518,7 +518,8 @@ const initialTopics = [
     ]
   },
 
-  // --- Unit 2 (2 වන වාරය) ---
+  
+  
   {
     id: 'top-g6-12',
     grade: 'Grade 6',
@@ -1247,9 +1248,61 @@ const initialGrades = [
   { id: 'grd-8', studentId: 'std-7', studentName: 'Rashmika Wickramasinghe', subject: 'Grade 6 Mathematics', examName: 'Diagnostic Assessment - Whole Numbers', score: 85, maxScore: 100, grade: 'A', evaluationTag: 'High Achiever', remarks: 'Excellent mental arithmetic and place value comprehension.', date: '2026-10-25' }
 ];
 
-// ===== ADDED TODAY: Payment Records Seed Data =====
+// ===== Payment Records Seed Data =====
 const initialPayments = [
-  { id: 'pay-1', studentId: 'std-1', studentName: 'Kasun Perera', month: 'October 2026', amount: 3500, status: 'Paid', nextDue: '-', slipUrl: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=600&q=80', submittedAt: '2026-10-01 10:30 AM', notes: 'Bank transfer receipt attached.' }
+  {
+    id: 'pay-101',
+    studentId: 'std-2',
+    studentName: 'Nipuni Silva',
+    studentIndexNo: 'STU-2027-902',
+    grade: 'Grade 10 Mathematics',
+    month: 'December 2026',
+    amount: 3500,
+    method: 'Bank Transfer',
+    referenceNo: 'BOC-8841209',
+    status: 'Pending',
+    nextDue: '2026-12-10',
+    slipUrl: '',
+    submittedAt: '2026-12-02T16:45:00.000Z',
+    notes: 'Transferred monthly tuition fee via Bank of Ceylon online banking.'
+  },
+  {
+    id: 'pay-102',
+    studentId: 'std-1',
+    studentName: 'Kasun Perera',
+    studentIndexNo: '0001',
+    grade: 'Grade 11 (O/L Mathematics)',
+    month: 'December 2026',
+    amount: 3500,
+    method: 'Bank Transfer',
+    referenceNo: 'SAM-992310',
+    status: 'Approved',
+    nextDue: '-',
+    slipUrl: '',
+    submittedAt: '2026-12-01T10:30:00.000Z',
+    reviewedAt: '2026-12-01T11:15:00.000Z',
+    reviewedBy: 'Sir Parakum Bandara (Admin)',
+    notes: 'Sampath Vishwa online transfer receipt.'
+  },
+  {
+    id: 'pay-103',
+    studentId: 'std-4',
+    studentName: 'Amali Fernando',
+    studentIndexNo: 'STU-7846',
+    grade: 'Grade 11 (O/L Mathematics)',
+    month: 'December 2026',
+    amount: 2500,
+    method: 'ATM Deposit Slip',
+    referenceNo: 'HNB-110234',
+    status: 'Declined',
+    declineReason: 'Deposited amount (LKR 2,500) is less than the Grade 11 monthly fee (LKR 3,500).',
+    nextDue: '2026-12-10',
+    slipUrl: '',
+    submittedAt: '2026-12-02T11:40:00.000Z',
+    reviewedAt: '2026-12-02T13:05:00.000Z',
+    reviewedBy: 'Sir Parakum Bandara (Admin)',
+    notes: 'HNB deposit slip.'
+  }
 ];
 
 const getStorageItem = (key, defaultVal) => {
@@ -1280,7 +1333,9 @@ const initMockDB = () => {
   }
 
   const storedPayments = getStorageItem(STORAGE_KEYS.PAYMENTS, null);
-  if (!storedPayments || !Array.isArray(storedPayments) || storedPayments.length === 0) {
+  const hasMockUnsplash = storedPayments?.some(p => typeof p.slipUrl === 'string' && p.slipUrl.includes('images.unsplash.com'));
+  const hasOldAmali = storedPayments?.some(p => p.id === 'pay-103' && p.month === 'November 2026');
+  if (!storedPayments || !Array.isArray(storedPayments) || storedPayments.length === 0 || hasMockUnsplash || hasOldAmali) {
     setStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
   }
 
@@ -1486,30 +1541,27 @@ export const apiService = {
   // Payment status
   // Get student payment status from database
   async getStudentPaymentStatus(studentId) {
-    await delay();
-    if (!studentId) return { status: 'Paid', nextDue: '-', amount: 3500, month: 'October 2026' };
-    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+    if (!studentId) return { status: 'Paid', nextDue: '-', amount: 3500, month: 'December 2026' };
+
+    const studentPayments = await this.getStudentPayments(studentId);
     const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
     const user = users.find(u => u.id === studentId || u.studentId === studentId || (u.email && u.email.toLowerCase() === String(studentId).toLowerCase()));
 
-    const studentPayment = payments.find(p =>
-      p.studentId === studentId ||
-      (user && (p.studentName === user.name || p.studentId === user.studentId || p.studentId === user.id))
-    );
-
-    if (studentPayment) {
+    const latestPayment = studentPayments[0];
+    if (latestPayment) {
       return {
-        status: studentPayment.status,
-        month: studentPayment.month || 'October 2026',
-        amount: studentPayment.amount || 3500,
-        nextDue: studentPayment.nextDue || '-'
+        status: latestPayment.status === 'Approved' ? 'Paid' : latestPayment.status,
+        month: latestPayment.month || 'December 2026',
+        amount: latestPayment.amount || 3500,
+        nextDue: latestPayment.nextDue || '-',
+        declineReason: latestPayment.declineReason || ''
       };
     }
 
     if (user?.paymentStatus) {
       return {
         status: user.paymentStatus,
-        month: 'October 2026',
+        month: 'December 2026',
         amount: 3500,
         nextDue: user.nextPaymentDue || '-'
       };
@@ -1517,7 +1569,7 @@ export const apiService = {
 
     return {
       status: 'Paid',
-      month: 'October 2026',
+      month: 'December 2026',
       amount: 3500,
       nextDue: '-'
     };
@@ -2254,5 +2306,188 @@ export const apiService = {
     } catch (e) {
       return { success: false, message: e.message };
     }
+  },
+
+  // ============================================================
+  // PAYMENTS MANAGEMENT (Student Submissions + Admin Accept / Decline)
+  // ============================================================
+  async getAllPayments() {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const res = await fetch('/api/payments', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (res.ok && data && data.success && Array.isArray(data.payments)) {
+          // Merge with localStorage mock items if backend table is empty on first boot
+          const localPayments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+          if (data.payments.length > 0) {
+            return data.payments;
+          }
+          return localPayments;
+        }
+      }
+    } catch (e) {
+      console.warn('getAllPayments fallback:', e.message);
+    }
+    await delay();
+    return getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+  },
+
+  async getStudentPayments(studentId) {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const query = studentId ? `?studentId=${encodeURIComponent(studentId)}` : '';
+        const res = await fetch(`/api/payments${query}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (res.ok && data && data.success && Array.isArray(data.payments) && data.payments.length > 0) {
+          return data.payments;
+        }
+      }
+    } catch (e) {
+      console.warn('getStudentPayments fallback:', e.message);
+    }
+
+    await delay();
+    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+    if (!studentId) return payments;
+    const target = String(studentId).toLowerCase();
+    return payments.filter(p =>
+      String(p.studentId || '').toLowerCase() === target ||
+      String(p.studentIndexNo || '').toLowerCase() === target
+    );
+  },
+
+  async getChildPayments(studentId = 'std-1') {
+    return this.getStudentPayments(studentId);
+  },
+
+  async submitPayment(paymentData) {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const res = await fetch('/api/payments', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(paymentData)
+        });
+        const data = await res.json();
+        if (res.ok && data && data.success && data.payment) {
+          return data;
+        }
+      }
+    } catch (e) {
+      console.warn('submitPayment fallback:', e.message);
+    }
+
+    await delay();
+    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+    const newPayment = {
+      id: 'pay-' + Date.now(),
+      studentId: paymentData.studentId || 'std-1',
+      studentName: paymentData.studentName || 'Student',
+      studentIndexNo: paymentData.studentIndexNo || '',
+      grade: paymentData.grade || '',
+      month: paymentData.month,
+      amount: Number(paymentData.amount) || 3500,
+      method: paymentData.method || 'Bank Transfer',
+      referenceNo: paymentData.referenceNo || '',
+      slipUrl: paymentData.slipUrl || '',
+      notes: paymentData.notes || '',
+      status: 'Pending',
+      declineReason: '',
+      submittedAt: new Date().toISOString()
+    };
+    payments.unshift(newPayment);
+    setStorageItem(STORAGE_KEYS.PAYMENTS, payments);
+    return { success: true, payment: newPayment };
+  },
+
+  async approvePayment(paymentId) {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const res = await fetch(`/api/payments/${encodeURIComponent(paymentId)}/review`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ status: 'Approved' })
+        });
+        const data = await res.json();
+        if (res.ok && data && data.success) {
+          return data;
+        }
+      }
+    } catch (e) {
+      console.warn('approvePayment fallback:', e.message);
+    }
+
+    await delay();
+    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+    const idx = payments.findIndex(p => p.id === paymentId);
+    if (idx !== -1) {
+      payments[idx] = {
+        ...payments[idx],
+        status: 'Approved',
+        declineReason: '',
+        nextDue: '-',
+        reviewedAt: new Date().toISOString(),
+        reviewedBy: 'Sir Parakum Bandara (Admin)'
+      };
+      setStorageItem(STORAGE_KEYS.PAYMENTS, payments);
+      return { success: true, payment: payments[idx] };
+    }
+    return { success: false, message: 'Payment record not found' };
+  },
+
+  async declinePayment(paymentId, declineReason) {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const res = await fetch(`/api/payments/${encodeURIComponent(paymentId)}/review`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ status: 'Declined', declineReason })
+        });
+        const data = await res.json();
+        if (res.ok && data && data.success) {
+          return data;
+        }
+      }
+    } catch (e) {
+      console.warn('declinePayment fallback:', e.message);
+    }
+
+    await delay();
+    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+    const idx = payments.findIndex(p => p.id === paymentId);
+    if (idx !== -1) {
+      payments[idx] = {
+        ...payments[idx],
+        status: 'Declined',
+        declineReason: declineReason || 'Declined by administrator',
+        reviewedAt: new Date().toISOString(),
+        reviewedBy: 'Sir Parakum Bandara (Admin)'
+      };
+      setStorageItem(STORAGE_KEYS.PAYMENTS, payments);
+      return { success: true, payment: payments[idx] };
+    }
+    return { success: false, message: 'Payment record not found' };
+  },
+
+  async rejectPayment(paymentId, reason) {
+    return this.declinePayment(paymentId, reason);
   }
 };
