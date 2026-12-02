@@ -270,20 +270,18 @@ export async function getTopics(req, res, next) {
         ? parsedModules
         : (sinhalaMapping ? sinhalaMapping.modules : []);
 
-      return {
-        ...r,
-        name: finalName,
-        description: finalDesc,
-        modules: finalModules
       let parsedCompleted = [];
       try {
         parsedCompleted = typeof r.completedModules === 'string' ? JSON.parse(r.completedModules) : (r.completedModules || []);
       } catch {
         parsedCompleted = [];
       }
+
       return {
         ...r,
-        modules: parsedModules,
+        name: finalName,
+        description: finalDesc,
+        modules: finalModules,
         completedModules: parsedCompleted
       };
     });
