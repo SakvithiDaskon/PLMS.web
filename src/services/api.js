@@ -1,5 +1,7 @@
 
 
+import { UPPER_GRADE_CHAPTERS } from '../data/grades8to11CurriculumData';
+
 const STORAGE_KEYS = {
   USERS: 'plms_mock_users',
   ZOOM: 'plms_mock_zoom',
@@ -14,14 +16,9 @@ const STORAGE_KEYS = {
 
 
 const initialUsers = [
-  { id: 'std-1', name: 'Kasun Perera', email: 'student@plms.com', password: 'password123', role: 'student', phone: '+94 77 123 4567', grade: 'Grade 11 (O/L Mathematics)', studentId: '0001', indexNo: '0001', parentId: 'prn-1', enrollmentStatus: 'Currently Enrolled', enrollmentDate: '2024-01-10', subject: 'Mathematics', paymentStatus: 'Paid', nextPaymentDue: '-' },
-  { id: 'std-2', name: 'Nipuni Silva', email: 'nipuni@plms.com', password: 'password123', role: 'student', phone: '+94 71 987 6543', grade: 'Grade 10 Mathematics', studentId: 'STU-2027-902', indexNo: 'STU-2027-902', parentId: null, enrollmentStatus: 'Currently Enrolled', paymentStatus: 'Pending', nextPaymentDue: '2026-10-15' },
-  { id: 'std-3', name: 'Dilshan Fernando', email: 'dilshan@plms.com', password: 'password123', role: 'student', phone: '+94 76 555 4321', grade: 'Grade 9 Mathematics', studentId: 'STU-2028-104', indexNo: 'STU-2028-104', parentId: null, enrollmentStatus: 'Currently Enrolled', paymentStatus: 'Unpaid', nextPaymentDue: '2026-10-10' },
-  { id: 'std-4', name: 'Amali Fernando', email: 'amali@plms.com', password: 'password123', role: 'student', phone: '+94 77 888 9900', grade: 'Grade 11 (O/L Mathematics)', studentId: 'STU-7846', indexNo: 'STU-7846', parentId: null, enrollmentStatus: 'Currently Enrolled', paymentStatus: 'Paid', nextPaymentDue: '-' },
-  { id: 'std-5', name: 'Kavindu Jayawardena', email: 'kavindu@plms.com', password: 'password123', role: 'student', phone: '+94 75 444 3322', grade: 'Grade 8 Mathematics', studentId: 'STU-2029-305', indexNo: 'STU-2029-305', parentId: null, enrollmentStatus: 'Currently Enrolled', paymentStatus: 'Paid', nextPaymentDue: '-' },
-  { id: 'std-6', name: 'Dinithi Senarath', email: 'dinithi@plms.com', password: 'password123', role: 'student', phone: '+94 72 111 8899', grade: 'Grade 7 Mathematics', studentId: 'STU-2030-412', indexNo: 'STU-2030-412', parentId: null, enrollmentStatus: 'Currently Enrolled', paymentStatus: 'Paid', nextPaymentDue: '-' },
-  { id: 'std-7', name: 'Rashmika Wickramasinghe', email: 'rashmika@plms.com', password: 'password123', role: 'student', phone: '+94 78 999 0011', grade: 'Grade 6 Mathematics', studentId: 'STU-2031-523', indexNo: 'STU-2031-523', parentId: null, enrollmentStatus: 'Currently Enrolled', paymentStatus: 'Paid', nextPaymentDue: '-' },
-  { id: 'prn-1', name: 'Sunil Perera', email: 'parent@plms.com', password: 'password123', role: 'parent', phone: '+94 70 333 2211', occupation: 'Civil Engineer', linkedStudentIds: ['std-1'] },
+  { id: 'adm-1', name: 'Sir Parakum Bandara (Admin)', email: 'admin@plms.com', password: 'password123', role: 'admin', phone: '+94 77 000 1122', designation: 'Head Educator & Admin' }
+];
+const deprecatedMockUsers = [
   { id: 'adm-1', name: 'Sir Parakum Bandara (Admin)', email: 'admin@plms.com', password: 'password123', role: 'admin', phone: '+94 77 000 1122', designation: 'Head Educator & Admin' }
 ];
 
@@ -37,10 +34,10 @@ const getRelativeDateString = (daysFromToday = 1) => {
 const initialZoomLinks = [
   {
     id: 'zoom-1',
-    title: 'Grade 11 O/L Mathematics: 01. වර්ගජ සමීකරණ හා වීජීය ප්‍රකාශන',
+    title: 'Grade 11 O/L Mathematics: Algebra & Quadratic Equations',
     subject: 'Mathematics',
     grade: 'Grade 11',
-    topic: 'වර්ගජ සමීකරණ හා වීජීය ප්‍රකාශන',
+    topic: 'Quadratic Equations',
     teacher: 'Sir Parakum Bandara',
     date: getRelativeDateString(1), // Tomorrow
     time: '18:00 - 20:00',
@@ -53,267 +50,7 @@ const initialZoomLinks = [
 
 // ===== UPDATED TODAY: Mathematics Curriculum Seed Data (10 Lessons per Topic) =====
 const initialTopics = [
-  // Grade 11 Topics
-  {
-    id: 'top-1',
-    grade: 'Grade 11',
-    subject: 'Mathematics',
-    name: 'Algebra & Quadratic Equations',
-    description: 'Linear equations, quadratic formula, and algebraic expressions.',
-    lessonsCount: 10,
-    progress: 60
-  },
-  {
-    id: 'top-2',
-    grade: 'Grade 11',
-    subject: 'Mathematics',
-    name: 'Geometry & Circle Theorems',
-    description: 'Circle properties, angles, cyclic quadrilaterals, and theorems.',
-    lessonsCount: 10,
-    progress: 30
-  },
-  {
-    id: 'top-3',
-    grade: 'Grade 11',
-    subject: 'Mathematics',
-    name: 'Trigonometry & Angles of Elevation',
-    description: 'Trigonometric ratios (sin, cos, tan), angles of elevation and depression.',
-    lessonsCount: 10,
-    progress: 15
-  },
-  {
-    id: 'top-4',
-    grade: 'Grade 11',
-    subject: 'Mathematics',
-    name: 'Matrices & Transformations',
-    description: 'Matrix multiplication, inverse calculations, determinants, and coordinate transformations.',
-    lessonsCount: 6,
-    progress: 25
-  },
-  {
-    id: 'top-5',
-    grade: 'Grade 11',
-    subject: 'Mathematics',
-    name: 'Probability & Statistics',
-    description: 'Tree diagrams, independent events, frequency distributions, mean, median, and histograms.',
-    lessonsCount: 9,
-    progress: 50
-  },
-  {
-    id: 'top-6',
-    grade: 'Grade 11',
-    subject: 'Mathematics',
-    name: 'Perimeter, Area & Volumes',
-    description: 'Mensuration formulas for prisms, cylinders, pyramids, cones, and composite solids.',
-    lessonsCount: 7,
-    progress: 15
-  },
-
-  // Grade 10 Topics - සිංහල මාධ්‍යය
-  {
-    id: 'top-7',
-    grade: 'Grade 10',
-    subject: 'Mathematics',
-    name: '01. වීජීය භාග සහ සූත්‍ර',
-    description: 'සංකීර්ණ වීජීය භාග සුළු කිරීම, සූත්‍රවල උක්තය වෙනස් කිරීම සහ සමගාමී සමීකරණ විසඳීම.',
-    lessonsCount: 10,
-    progress: 55,
-    modules: [
-      'වීජීය භාග හඳුනාගැනීම හා සරල කිරීම',
-      'වීජීය භාග එකතු කිරීම සහ අඩු කිරීම',
-      'වීජීය භාග ගුණ කිරීම හා බෙදීම',
-      'සූත්‍රවල උක්තය වෙනස් කිරීම',
-      'සමගාමී රේඛීය සමීකරණ විසඳීම',
-      'සමගාමී සමීකරණ ආශ්‍රිත ව්‍යවහාරික ගැටලු'
-    ]
-  },
-  {
-    id: 'top-8',
-    grade: 'Grade 10',
-    subject: 'Mathematics',
-    name: '02. පයිතගරස් ප්‍රමේයය සහ ත්‍රිකෝණ',
-    description: 'සෘජුකෝණී ත්‍රිකෝණ, පයිතගරස් ත්‍රික, ජ්‍යාමිතික සාධන සහ අංගසම ත්‍රිකෝණ ගැටලු.',
-    lessonsCount: 8,
-    progress: 70,
-    modules: [
-      'පයිතගරස් සම්බන්ධතාව හඳුනාගැනීම',
-      'පයිතගරස් ප්‍රමේයය භාවිතයෙන් පාදයක දිග සෙවීම',
-      'පයිතගරස් ත්‍රික හඳුනාගැනීම',
-      'ත්‍රිකෝණ අංගසාම්‍යය (පා.කෝ.පා, කෝ.කෝ.පා, පා.පා.පා, කර්ණ.පා)',
-      'ජ්‍යාමිතික සාධන ගැටලු විසඳීම'
-    ]
-  },
-  {
-    id: 'top-9',
-    grade: 'Grade 10',
-    subject: 'Mathematics',
-    name: '03. ලඝුගණක සහ දර්ශක',
-    description: 'දර්ශක නීති, ලඝුගණක බවට පත් කිරීම, විශේෂ ලක්ෂණය සහ දශමාංශය භාවිතය.',
-    lessonsCount: 7,
-    progress: 30,
-    modules: [
-      'දර්ශක නීති පුනරීක්ෂණය',
-      'දර්ශක ආකාරය ලඝුගණක ආකාරයට පත් කිරීම',
-      'ලඝුගණක නීති භාවිතය',
-      'ලඝුගණක වගු භාවිතය (විශේෂ ලක්ෂණය හා දශමාංශය)',
-      'ලඝුගණක මඟින් සංඛ්‍යා ගුණ කිරීම හා බෙදීම'
-    ]
-  },
-  {
-    id: 'top-10',
-    grade: 'Grade 10',
-    subject: 'Mathematics',
-    name: '04. කුලක සහ වෙන් රූප',
-    description: 'සර්වත්‍ර කුලකය, උපකුලක, ඡේදනය, මේලය සහ අඳුරු කළ ප්‍රදේශ ආශ්‍රිත ගැටලු.',
-    lessonsCount: 6,
-    progress: 85,
-    modules: [
-      'කුලක අංකනය හා නිරූපණය',
-      'සර්වත්‍ර කුලකය සහ උපකුලක',
-      'කුලක ඡේදනය, මේලය හා අනුපූරකය',
-      'වෙන් රූප සටහන් ඇඳීම හා අඳුරු කිරීම',
-      'කුලක ගැටලු විසඳීම සඳහා වෙන් රූප භාවිතය'
-    ]
-  },
-  {
-    id: 'top-11',
-    grade: 'Grade 10',
-    subject: 'Mathematics',
-    name: '05. ප්‍රිස්මවල පෘෂ්ඨ වර්ගඵලය හා පරිමාව',
-    description: 'හරස්කඩ වර්ගඵලය, ප්‍රිස්ම සහ සිලින්ඩරවල පෘෂ්ඨ වර්ගඵලය හා පරිමාව සෙවීම.',
-    lessonsCount: 9,
-    progress: 20,
-    modules: [
-      'ඒකාකාර හරස්කඩ සහිත ඝන වස්තු හඳුනාගැනීම',
-      'සෘජු ප්‍රිස්මයක පෘෂ්ඨ වර්ගඵලය',
-      'සෘජු ප්‍රිස්මයක පරිමාව ගණනය කිරීම',
-      'සිලින්ඩරයක වක්‍ර පෘෂ්ඨ වර්ගඵලය හා සම්පූර්ණ පෘෂ්ඨ වර්ගඵලය',
-      'සිලින්ඩරයක පරිමාව ගණනය කිරීම'
-    ]
-  },
-  {
-    id: 'top-12',
-    grade: 'Grade 10',
-    subject: 'Mathematics',
-    name: '06. සරල රේඛීය ප්‍රස්තාර සහ අනුක්‍රමණය',
-    description: 'y = mx + c ආකාරයේ ප්‍රස්තාර ඇඳීම, අනුක්‍රමණය m සහ අන්තඃඛණ්ඩය c සෙවීම.',
-    lessonsCount: 8,
-    progress: 45,
-    modules: [
-      'කාටිසීය තලයේ ලක්ෂ්‍ය පිහිටුවීම',
-      'සරල රේඛීය ප්‍රස්තාර ඇඳීම',
-      'සරල රේඛාවක අනුක්‍රමණය (m) සෙවීම',
-      'අන්තඃඛණ්ඩය (c) හඳුනාගැනීම',
-      'y = mx + c ආකාරයෙන් සමීකරණය ලිවීම'
-    ]
-  },
-
-  // Grade 9 Topics - සිංහල මාධ්‍යය
-  {
-    id: 'top-13',
-    grade: 'Grade 9',
-    subject: 'Mathematics',
-    name: '01. රේඛීය සමීකරණ හා ප්‍රස්තාර',
-    description: 'එක් අඥාතයක් සහිත සරල සමීකරණ සහ ඛණ්ඩාංක තලයේ සරල රේඛා ප්‍රස්තාර ඇඳීම.',
-    lessonsCount: 8,
-    progress: 60,
-    modules: [
-      'සරල රේඛීය සමීකරණ හඳුනාගැනීම හා විසඳීම',
-      'වරහන් සහිත සමීකරණ විසඳීම',
-      'කාටිසීය තලය හා ඛණ්ඩාංක ලක්ෂ්‍ය ලකුණු කිරීම',
-      'y = mx + c ආකාරයේ සරල රේඛා ප්‍රස්තාර ඇඳීම',
-      'ප්‍රස්තාරයක අනුක්‍රමණය හා අන්තඃඛණ්ඩය සෙවීම',
-      'රේඛීය ප්‍රස්තාර ආශ්‍රිත ප්‍රායෝගික ගැටලු',
-      'අභ්‍යාස හා ගැටලු විසඳීම'
-    ]
-  },
-  {
-    id: 'top-14',
-    grade: 'Grade 9',
-    subject: 'Mathematics',
-    name: '02. මූල්‍ය ගණිතය සහ ලාභය',
-    description: 'ප්‍රතිශත, ලාභය, අලාභය, වට්ටම් සහ සරල පොලිය ගණනය කිරීම.',
-    lessonsCount: 6,
-    progress: 75,
-    modules: [
-      'ප්‍රතිශත ගණනය කිරීම හා සංශෝධනය',
-      'ලාභය හා අලාභය ප්‍රතිශතයක් ලෙස සෙවීම',
-      'වෙළඳ වට්ටම් ගණනය කිරීම',
-      'සරල වාර්ෂික පොලිය ගණනය කිරීම',
-      'බදු වර්ග සහ තක්සේරු බදු හඳුනාගැනීම',
-      'මූල්‍ය ගණිතය ආශ්‍රිත ප්‍රායෝගික ගැටලු'
-    ]
-  },
-  {
-    id: 'top-15',
-    grade: 'Grade 9',
-    subject: 'Mathematics',
-    name: '03. කෝණ සහ සමාන්තර රේඛා',
-    description: 'සමාන්තර රේඛා ආශ්‍රිත ඒකාන්තර කෝණ, මිත්‍ර කෝණ, අනුරූප කෝණ සහ ත්‍රිකෝණ ප්‍රමේය.',
-    lessonsCount: 7,
-    progress: 40,
-    modules: [
-      'සමාන්තර රේඛා සහ තිරස් ඡේදක හඳුනාගැනීම',
-      'ඒකාන්තර කෝණ සහ ඒවායේ ලක්ෂණ',
-      'අනුරූප කෝණ හඳුනාගැනීම',
-      'මිත්‍ර කෝණවල ඓක්‍යය ආශ්‍රිත ගණනය කිරීම්',
-      'ත්‍රිකෝණයක අභ්‍යන්තර කෝණවල ඓක්‍යය',
-      'ත්‍රිකෝණයක බාහිර කෝණ ප්‍රමේයය',
-      'ජ්‍යාමිතික කෝණ ආශ්‍රිත ගැටලු විසඳීම'
-    ]
-  },
-  {
-    id: 'top-16',
-    grade: 'Grade 9',
-    subject: 'Mathematics',
-    name: '04. භාග සහ දශම සංඛ්‍යා මත ගණිත කර්ම',
-    description: 'භාග ගුණ කිරීම, බෙදීම, BODMAS නීතිය සහ දශම සංඛ්‍යා ආශ්‍රිත ගණනය කිරීම්.',
-    lessonsCount: 6,
-    progress: 90,
-    modules: [
-      'භාග එකතු කිරීම සහ අඩු කිරීම පුනරීක්ෂණය',
-      'භාග ගුණ කිරීම සහ පරස්පරය හඳුනාගැනීම',
-      'භාග බෙදීම ආශ්‍රිත ගැටලු',
-      'BODMAS නීතිය භාවිතයෙන් භාග සුළු කිරීම',
-      'දශම සංඛ්‍යා භාග බවට පරිවර්තනය',
-      'භාග සහ දශම ආශ්‍රිත ව්‍යවහාරික ගැටලු'
-    ]
-  },
-  {
-    id: 'top-17',
-    grade: 'Grade 9',
-    subject: 'Mathematics',
-    name: '05. තල රූපවල පරිමිතිය සහ වර්ගඵලය',
-    description: 'සංයුක්ත තල රූප, සමාන්තරාස්‍ර, ත්‍රපීසියම් සහ ත්‍රිකෝණවල පරිමිතිය හා වර්ගඵලය සෙවීම.',
-    lessonsCount: 8,
-    progress: 35,
-    modules: [
-      'ත්‍රිකෝණයක වර්ගඵලය සෙවීම',
-      'සමාන්තරාස්‍රයක වර්ගඵලය සෙවීම',
-      'ත්‍රපීසියමක වර්ගඵලය සෙවීම',
-      'සංයුක්ත තල රූපවල පරිමිතිය සෙවීම',
-      'සංයුක්ත තල රූපවල වර්ගඵලය සෙවීම',
-      'ප්‍රායෝගික මිනුම් ගැටලු විසඳීම'
-    ]
-  },
-  {
-    id: 'top-18',
-    grade: 'Grade 9',
-    subject: 'Mathematics',
-    name: '06. අනුපාතය, අනුපාතිකය සහ සීඝ්‍රතාව',
-    description: 'රාශි අනුපාතයකට බෙදීම, අනුලෝම සමානුපාතය, වේගය සහ ඒකීය මිල ගණනය කිරීම්.',
-    lessonsCount: 5,
-    progress: 50,
-    modules: [
-      'අනුපාත සරලම ආකාරයෙන් දැක්වීම',
-      'දී ඇති අනුපාතයකට රාශි බෙදා වෙන් කිරීම',
-      'අනුලෝම සහ ප්‍රතිලෝම සමානුපාතය',
-      'සීඝ්‍රතාව හඳුනාගැනීම (වේගය, ඝනත්වය, ඒකීය මිල)',
-      'දුර, කාලය සහ වේගය අතර සම්බන්ධතා',
-      'අනුපාත හා සීඝ්‍රතා ආශ්‍රිත ගැටලු විසඳීම'
-    ]
-  }
-,
+  ...UPPER_GRADE_CHAPTERS,
 
   // Grade 6 Topics (Units 1, 2, and 3 - Unit 1 covered on topic 1)
   // --- Unit 1 (1 වන වාරය) ---
@@ -518,8 +255,7 @@ const initialTopics = [
     ]
   },
 
-  
-  
+  // --- Unit 2 (2 වන වාරය) ---
   {
     id: 'top-g6-12',
     grade: 'Grade 6',
@@ -1238,71 +974,12 @@ const initialQuizzes = [
 ];
 
 const initialGrades = [
-  { id: 'grd-1', studentId: 'std-1', studentName: 'Kasun Perera', subject: 'Grade 11 (O/L Mathematics)', examName: 'Term 1 Evaluation', score: 88, maxScore: 100, grade: 'A', evaluationTag: 'High Achiever', remarks: 'Exceptional problem solving in Geometry and Quadratics.', date: '2026-09-30' },
-  { id: 'grd-2', studentId: 'std-4', studentName: 'Amali Fernando', subject: 'Grade 11 (O/L Mathematics)', examName: 'Term 1 Evaluation', score: 94, maxScore: 100, grade: 'A', evaluationTag: 'Top Performer', remarks: 'Outstanding marks. Perfect answers on trigonometric calculations.', date: '2026-09-30' },
-  { id: 'grd-3', studentId: 'std-1', studentName: 'Kasun Perera', subject: 'Grade 11 (O/L Mathematics)', examName: 'Monthly Test - Quadratics & Graphs', score: 92, maxScore: 100, grade: 'A', evaluationTag: 'High Achiever', remarks: 'Mastered factorization and completing square methods.', date: '2026-10-15' },
-  { id: 'grd-4', studentId: 'std-2', studentName: 'Nipuni Silva', subject: 'Grade 10 Mathematics', examName: 'Mid-Term Assessment - Algebra', score: 78, maxScore: 100, grade: 'A', evaluationTag: 'Consistent', remarks: 'Good grasp of linear graphs, needs minor practice on index laws.', date: '2026-10-04' },
-  { id: 'grd-5', studentId: 'std-3', studentName: 'Dilshan Fernando', subject: 'Grade 9 Mathematics', examName: 'Unit Test - Fractions & Decimals', score: 64, maxScore: 100, grade: 'C', evaluationTag: 'Needs Revision', remarks: 'Revise fraction operations and practice ratio word problems.', date: '2026-10-12' },
-  { id: 'grd-6', studentId: 'std-5', studentName: 'Kavindu Jayawardena', subject: 'Grade 8 Mathematics', examName: 'Monthly Evaluation - Angles & Polygons', score: 82, maxScore: 100, grade: 'A', evaluationTag: 'Consistent', remarks: 'Very clear geometric constructions and angle calculations.', date: '2026-10-18' },
-  { id: 'grd-7', studentId: 'std-6', studentName: 'Dinithi Senarath', subject: 'Grade 7 Mathematics', examName: 'Term Test - Number Patterns', score: 71, maxScore: 100, grade: 'B', evaluationTag: 'On Track', remarks: 'Good understanding of arithmetic series and prime factors.', date: '2026-10-22' },
-  { id: 'grd-8', studentId: 'std-7', studentName: 'Rashmika Wickramasinghe', subject: 'Grade 6 Mathematics', examName: 'Diagnostic Assessment - Whole Numbers', score: 85, maxScore: 100, grade: 'A', evaluationTag: 'High Achiever', remarks: 'Excellent mental arithmetic and place value comprehension.', date: '2026-10-25' }
+  { id: 'grd-1', studentId: 'std-1', studentName: 'Kasun Perera', subject: 'Grade 11 (O/L Mathematics)', score: 88, maxScore: 100, grade: 'A', evaluationTag: 'High Achiever', date: '2026-09-30' }
 ];
 
-// ===== Payment Records Seed Data =====
+// ===== ADDED TODAY: Payment Records Seed Data =====
 const initialPayments = [
-  {
-    id: 'pay-101',
-    studentId: 'std-2',
-    studentName: 'Nipuni Silva',
-    studentIndexNo: 'STU-2027-902',
-    grade: 'Grade 10 Mathematics',
-    month: 'December 2026',
-    amount: 3500,
-    method: 'Bank Transfer',
-    referenceNo: 'BOC-8841209',
-    status: 'Pending',
-    nextDue: '2026-12-10',
-    slipUrl: '',
-    submittedAt: '2026-12-02T16:45:00.000Z',
-    notes: 'Transferred monthly tuition fee via Bank of Ceylon online banking.'
-  },
-  {
-    id: 'pay-102',
-    studentId: 'std-1',
-    studentName: 'Kasun Perera',
-    studentIndexNo: '0001',
-    grade: 'Grade 11 (O/L Mathematics)',
-    month: 'December 2026',
-    amount: 3500,
-    method: 'Bank Transfer',
-    referenceNo: 'SAM-992310',
-    status: 'Approved',
-    nextDue: '-',
-    slipUrl: '',
-    submittedAt: '2026-12-01T10:30:00.000Z',
-    reviewedAt: '2026-12-01T11:15:00.000Z',
-    reviewedBy: 'Sir Parakum Bandara (Admin)',
-    notes: 'Sampath Vishwa online transfer receipt.'
-  },
-  {
-    id: 'pay-103',
-    studentId: 'std-4',
-    studentName: 'Amali Fernando',
-    studentIndexNo: 'STU-7846',
-    grade: 'Grade 11 (O/L Mathematics)',
-    month: 'December 2026',
-    amount: 2500,
-    method: 'ATM Deposit Slip',
-    referenceNo: 'HNB-110234',
-    status: 'Declined',
-    declineReason: 'Deposited amount (LKR 2,500) is less than the Grade 11 monthly fee (LKR 3,500).',
-    nextDue: '2026-12-10',
-    slipUrl: '',
-    submittedAt: '2026-12-02T11:40:00.000Z',
-    reviewedAt: '2026-12-02T13:05:00.000Z',
-    reviewedBy: 'Sir Parakum Bandara (Admin)',
-    notes: 'HNB deposit slip.'
-  }
+  { id: 'pay-1', studentId: 'std-1', studentName: 'Kasun Perera', month: 'October 2026', amount: 3500, status: 'Paid', nextDue: '-', slipUrl: 'https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=600&q=80', submittedAt: '2026-10-01 10:30 AM', notes: 'Bank transfer receipt attached.' }
 ];
 
 const getStorageItem = (key, defaultVal) => {
@@ -1320,46 +997,34 @@ const setStorageItem = (key, val) => {
   } catch (e) { }
 };
 
-// ===== UPDATED: Mock DB Initialization & Sync for Real Student Records =====
+// ===== UPDATED TODAY: Mock DB Initialization & Sync for Real Student Records =====
 const initMockDB = () => {
+  // Filter out extra sample students so only Kasun Perera (and manually added new students) exist
   const storedUsers = getStorageItem(STORAGE_KEYS.USERS, null);
-  if (!storedUsers || !Array.isArray(storedUsers) || storedUsers.length < 5) {
+  if (!storedUsers || storedUsers.some(u => u.name === 'Nipuni Silva' || u.name === 'Dilshan Fernando' || u.name === 'Amali Fernando' || u.studentId === 'STU-2026-889')) {
     setStorageItem(STORAGE_KEYS.USERS, initialUsers);
   }
 
   const storedGrades = getStorageItem(STORAGE_KEYS.GRADES, null);
-  if (!storedGrades || !Array.isArray(storedGrades) || storedGrades.length < 5 || !storedGrades.some(g => g.examName)) {
+  if (!storedGrades || storedGrades.some(g => g.studentName === 'Nipuni Silva' || g.studentName === 'Dilshan Fernando' || g.remarks)) {
     setStorageItem(STORAGE_KEYS.GRADES, initialGrades);
   }
 
   const storedPayments = getStorageItem(STORAGE_KEYS.PAYMENTS, null);
-  const hasMockUnsplash = storedPayments?.some(p => typeof p.slipUrl === 'string' && p.slipUrl.includes('images.unsplash.com'));
-  const hasOldAmali = storedPayments?.some(p => p.id === 'pay-103' && p.month === 'November 2026');
-  if (!storedPayments || !Array.isArray(storedPayments) || storedPayments.length === 0 || hasMockUnsplash || hasOldAmali) {
+  if (!storedPayments || storedPayments.some(p => p.studentName === 'Nipuni Silva' || p.studentName === 'Dilshan Fernando')) {
     setStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
   }
 
-  // Ensure zoom links have single class schedule with Sinhala title
+  // Ensure zoom links have single class schedule
   const storedZoom = getStorageItem(STORAGE_KEYS.ZOOM, null);
-  const hasSinhalaZoom = storedZoom?.some(z => /[\u0D80-\u0DFF]/.test(z.topic || z.title));
-  if (!storedZoom || storedZoom.length !== 1 || !hasSinhalaZoom) {
+  if (!storedZoom || storedZoom.length !== 1 || storedZoom[0]?.id !== 'zoom-1') {
     setStorageItem(STORAGE_KEYS.ZOOM, initialZoomLinks);
   }
 
-  // Ensure topics are initialized and refreshed with Grade 11, 10, 9 & 6 Sinhala curriculum
+  // Ensure topics are initialized and refreshed
   const storedTopics = getStorageItem(STORAGE_KEYS.TOPICS, null);
-  const hasEnglishTopic = storedTopics?.some(t => t.name && (
-    t.name.includes('Linear Equations') ||
-    t.name.includes('Financial Mathematics') ||
-    t.name.includes('Circle Theorems') ||
-    t.name.includes('Algebra & Quadratic')
-  ));
-  const hasGrade9Sinhala = storedTopics?.some(t => t.grade && t.grade.includes('9') && /[\u0D80-\u0DFF]/.test(t.name) && Array.isArray(t.modules) && t.modules.length > 0);
-  const hasGrade10Sinhala = storedTopics?.some(t => t.grade && t.grade.includes('10') && /[\u0D80-\u0DFF]/.test(t.name) && Array.isArray(t.modules) && t.modules.length > 0);
-  const hasGrade11Sinhala = storedTopics?.some(t => t.grade && t.grade.includes('11') && /[\u0D80-\u0DFF]/.test(t.name) && Array.isArray(t.modules) && t.modules.length > 0);
-  const hasGrade6WithModules = storedTopics?.some(t => t.grade === 'Grade 6' && Array.isArray(t.modules) && t.modules.length > 0);
-
-  if (!storedTopics || storedTopics.length === 0 || hasEnglishTopic || !hasGrade9Sinhala || !hasGrade10Sinhala || !hasGrade11Sinhala || !hasGrade6WithModules) {
+  const hasGrade6AllUnits = storedTopics?.some(t => t.grade === 'Grade 6' && t.term === 'Unit 2');
+  if (!storedTopics || storedTopics.length === 0 || storedTopics[0]?.lessonsCount !== 10 || !hasGrade6AllUnits) {
     setStorageItem(STORAGE_KEYS.TOPICS, initialTopics);
   }
 
@@ -1541,27 +1206,30 @@ export const apiService = {
   // Payment status
   // Get student payment status from database
   async getStudentPaymentStatus(studentId) {
-    if (!studentId) return { status: 'Paid', nextDue: '-', amount: 3500, month: 'December 2026' };
-
-    const studentPayments = await this.getStudentPayments(studentId);
+    await delay();
+    if (!studentId) return { status: 'Paid', nextDue: '-', amount: 3500, month: 'October 2026' };
+    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
     const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
     const user = users.find(u => u.id === studentId || u.studentId === studentId || (u.email && u.email.toLowerCase() === String(studentId).toLowerCase()));
 
-    const latestPayment = studentPayments[0];
-    if (latestPayment) {
+    const studentPayment = payments.find(p =>
+      p.studentId === studentId ||
+      (user && (p.studentName === user.name || p.studentId === user.studentId || p.studentId === user.id))
+    );
+
+    if (studentPayment) {
       return {
-        status: latestPayment.status === 'Approved' ? 'Paid' : latestPayment.status,
-        month: latestPayment.month || 'December 2026',
-        amount: latestPayment.amount || 3500,
-        nextDue: latestPayment.nextDue || '-',
-        declineReason: latestPayment.declineReason || ''
+        status: studentPayment.status,
+        month: studentPayment.month || 'October 2026',
+        amount: studentPayment.amount || 3500,
+        nextDue: studentPayment.nextDue || '-'
       };
     }
 
     if (user?.paymentStatus) {
       return {
         status: user.paymentStatus,
-        month: 'December 2026',
+        month: 'October 2026',
         amount: 3500,
         nextDue: user.nextPaymentDue || '-'
       };
@@ -1569,7 +1237,7 @@ export const apiService = {
 
     return {
       status: 'Paid',
-      month: 'December 2026',
+      month: 'October 2026',
       amount: 3500,
       nextDue: '-'
     };
@@ -1579,7 +1247,9 @@ export const apiService = {
   // Get Mathematics topics for the student's grade
   async getMathematicsTopics(grade) {
     try {
-      const response = await fetch(`/api/topics?grade=${encodeURIComponent(grade || '')}`);
+      const response = await fetch(`/api/topics?grade=${encodeURIComponent(grade || '')}`, {
+        headers: getAuthHeaders()
+      });
       const data = await response.json();
       if (data && data.success && Array.isArray(data.topics) && data.topics.length > 0) {
         return data.topics;
@@ -1589,18 +1259,38 @@ export const apiService = {
     }
 
     await delay();
-    const topics = getStorageItem(STORAGE_KEYS.TOPICS, initialTopics);
+    const topics = initialTopics;
     if (!grade) return [];
 
     // Normalize grade search (e.g. "Grade 11 (O/L Mathematics)" -> "11")
-    const match = grade.match(/Grade\s*(\d+)/i) || grade.match(/(\d+)/);
+    const match = String(grade).match(/Grade\s*(\d+)/i) || String(grade).match(/(\d+)/);
     const gradeNum = match ? match[1] : null;
 
     if (gradeNum) {
-      return topics.filter(t => t.grade.includes(gradeNum));
+      return topics.filter(t => {
+        const m = String(t.grade || '').match(/(\d+)/);
+        return m && m[1] === gradeNum;
+      });
     }
 
-    return topics.filter(t => t.grade.toLowerCase().includes(grade.toLowerCase()));
+    return topics.filter(t => String(t.grade || '').toLowerCase().includes(String(grade).toLowerCase()));
+  },
+
+  async updateTopicProgress(topicId, progress, completedModules) {
+    try {
+      const response = await fetch(`/api/topics/${encodeURIComponent(topicId)}/progress`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeaders()
+        },
+        body: JSON.stringify({ progress, completedModules })
+      });
+      return await response.json();
+    } catch (e) {
+      console.warn('updateTopicProgress error:', e.message);
+      return { success: false, message: e.message };
+    }
   },
 
   // Calendar
@@ -1651,20 +1341,6 @@ export const apiService = {
   },
 
   async getStudentGrades(studentId = 'std-1') {
-    await delay();
-    const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
-    if (!studentId) return grades;
-    return grades.filter(g => g.studentId === studentId);
-  },
-
-  async getChildGrades(studentId = 'std-1') {
-    await delay();
-    const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
-    if (!studentId) return grades;
-    return grades.filter(g => g.studentId === studentId);
-  },
-
-  async getAllGrades() {
     await delay();
     return getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
   },
@@ -1736,179 +1412,6 @@ export const apiService = {
     users.push(newStudent);
     setStorageItem(STORAGE_KEYS.USERS, users);
     return { success: true, student: newStudent };
-  },
-
-  async getAllParents() {
-    try {
-      const response = await fetch('/api/parents', {
-        headers: getAuthHeaders()
-      });
-      const data = await response.json();
-      if (response.ok && data && data.success && Array.isArray(data.parents)) {
-        return data.parents;
-      }
-    } catch (e) {
-      console.warn('API getAllParents fallback:', e.message);
-    }
-
-    await delay();
-    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
-    return users.filter(u => u.role === 'parent');
-  },
-
-  async addParent(parentData) {
-    try {
-      const response = await fetch('/api/parents', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeaders()
-        },
-        body: JSON.stringify(parentData)
-      });
-      const data = await response.json();
-      if (response.ok && data && data.success) {
-        return data;
-      }
-      if (data && data.message) {
-        return { success: false, message: data.message };
-      }
-    } catch (e) {
-      console.warn('API addParent fallback:', e.message);
-    }
-
-    await delay();
-    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
-    const trimmedEmail = (parentData.email || '').trim();
-    if (trimmedEmail && users.some(u => u.email?.toLowerCase() === trimmedEmail.toLowerCase())) {
-      return { success: false, message: 'An account with this email already exists.' };
-    }
-
-    const linkedStudentIds = [];
-    if (parentData.studentId) {
-      const query = String(parentData.studentId).trim().toLowerCase();
-      const matched = users.find(
-        u =>
-          u.role === 'student' &&
-          (String(u.id).toLowerCase() === query ||
-            String(u.studentId || '').toLowerCase() === query ||
-            String(u.indexNo || '').toLowerCase() === query)
-      );
-      if (matched) linkedStudentIds.push(matched.id);
-    }
-
-    const newParent = {
-      id: 'prn-' + Date.now(),
-      role: 'parent',
-      name: parentData.name,
-      email: parentData.email,
-      phone: parentData.phone || '',
-      occupation: parentData.occupation || '',
-      linkedStudentIds
-    };
-    users.push(newParent);
-    setStorageItem(STORAGE_KEYS.USERS, users);
-    return { success: true, parent: newParent };
-  },
-
-  async linkParentToStudent(parentId, studentId) {
-    try {
-      const response = await fetch('/api/parents/link', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeaders()
-        },
-        body: JSON.stringify({ parentId, studentId })
-      });
-      const data = await response.json();
-      if (response.ok && data && data.success) {
-        return data;
-      }
-      if (data && data.message) {
-        return { success: false, message: data.message };
-      }
-    } catch (e) {
-      console.warn('API linkParentToStudent fallback:', e.message);
-    }
-
-    await delay();
-    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
-    const parentIdx = users.findIndex(u => u.id === parentId && u.role === 'parent');
-    if (parentIdx === -1) {
-      return { success: false, message: 'Parent account not found' };
-    }
-
-    const existingLinks = Array.isArray(users[parentIdx].linkedStudentIds)
-      ? users[parentIdx].linkedStudentIds
-      : [];
-    if (!existingLinks.includes(studentId)) {
-      users[parentIdx].linkedStudentIds = [...existingLinks, studentId];
-      setStorageItem(STORAGE_KEYS.USERS, users);
-    }
-    return { success: true };
-  },
-
-  async updateParent(parentId, parentData) {
-    try {
-      const response = await fetch(`/api/parents/${encodeURIComponent(parentId)}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeaders()
-        },
-        body: JSON.stringify(parentData)
-      });
-      const data = await response.json();
-      if (response.ok && data && data.success) {
-        return data;
-      }
-      if (data && data.message) {
-        return { success: false, message: data.message };
-      }
-    } catch (e) {
-      console.warn('API updateParent fallback:', e.message);
-    }
-
-    await delay();
-    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
-    const idx = users.findIndex(u => u.id === parentId && u.role === 'parent');
-    if (idx === -1) {
-      return { success: false, message: 'Parent account not found' };
-    }
-    users[idx] = {
-      ...users[idx],
-      name: parentData.name,
-      email: (parentData.email || '').trim(),
-      phone: parentData.phone,
-      occupation: parentData.occupation || ''
-    };
-    setStorageItem(STORAGE_KEYS.USERS, users);
-    return { success: true, parent: users[idx] };
-  },
-
-  async deleteParent(parentId) {
-    try {
-      const response = await fetch(`/api/parents/${encodeURIComponent(parentId)}`, {
-        method: 'DELETE',
-        headers: getAuthHeaders()
-      });
-      const data = await response.json();
-      if (response.ok && data && data.success) {
-        return data;
-      }
-      if (data && data.message) {
-        return { success: false, message: data.message };
-      }
-    } catch (e) {
-      console.warn('API deleteParent fallback:', e.message);
-    }
-
-    await delay();
-    let users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
-    users = users.filter(u => !(u.id === parentId && u.role === 'parent'));
-    setStorageItem(STORAGE_KEYS.USERS, users);
-    return { success: true };
   },
 
   async createZoomLink(data) {
@@ -2003,40 +1506,18 @@ export const apiService = {
     const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
     const newGrade = {
       id: 'grd-' + Date.now(),
-      studentId: gradeData.studentId || 'std-1',
+      studentId: gradeData.studentId,
       studentName: gradeData.studentName || 'Student',
-      subject: gradeData.subject || 'Grade 11 (O/L Mathematics)',
-      examName: gradeData.examName || 'Assessment Evaluation',
-      score: Number(gradeData.score) || 0,
+      subject: gradeData.subject,
+      score: Number(gradeData.score),
       maxScore: Number(gradeData.maxScore) || 100,
       grade: gradeData.grade || 'A',
       evaluationTag: gradeData.evaluationTag || 'On Track',
-      remarks: gradeData.remarks || 'Good effort and consistent work.',
-      date: gradeData.date || new Date().toISOString().split('T')[0]
+      date: new Date().toISOString().split('T')[0]
     };
     grades.unshift(newGrade);
     setStorageItem(STORAGE_KEYS.GRADES, grades);
     return { success: true, grade: newGrade };
-  },
-
-  async updateGrade(gradeId, gradeData) {
-    await delay();
-    const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
-    const index = grades.findIndex(g => g.id === gradeId);
-    if (index !== -1) {
-      grades[index] = { ...grades[index], ...gradeData };
-      setStorageItem(STORAGE_KEYS.GRADES, grades);
-      return { success: true, grade: grades[index] };
-    }
-    return { success: false, message: 'Grade record not found' };
-  },
-
-  async deleteGrade(gradeId) {
-    await delay();
-    let grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
-    grades = grades.filter(g => g.id !== gradeId);
-    setStorageItem(STORAGE_KEYS.GRADES, grades);
-    return { success: true };
   },
 
   // ============================================================
@@ -2071,16 +1552,39 @@ export const apiService = {
     return { success: false, recordings: [], tutorials: [], notes: [], youtube: [], quizzes: [] };
   },
 
-  async submitQuizAttempt(quizId, answers) {
+  async submitQuizAttempt(quizId, answersOrPayload) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      const payload = Array.isArray(answersOrPayload) ? { answers: answersOrPayload } : (answersOrPayload || {});
       const res = await fetch(`/api/lessons/quiz/${encodeURIComponent(quizId)}/submit`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
-        body: JSON.stringify({ answers })
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async saveVideoProgress(recId, payload) {
+    try {
+      const res = await fetch(`/api/lessons/youtube/${encodeURIComponent(recId)}/progress`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(payload || {})
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async uploadLearningFile(fileName, dataUrl, category = 'documents') {
+    try {
+      const res = await fetch('/api/lessons/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify({ fileName, dataUrl, category })
       });
       return await res.json();
     } catch (e) {
@@ -2090,13 +1594,22 @@ export const apiService = {
 
   async createLessonRecording(data) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch('/api/lessons/recordings', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async updateLessonRecording(id, data) {
+    try {
+      const res = await fetch(`/api/lessons/recordings/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
         body: JSON.stringify(data)
       });
       return await res.json();
@@ -2107,10 +1620,9 @@ export const apiService = {
 
   async deleteLessonRecording(id) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch(`/api/lessons/recordings/${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        headers: getAuthHeaders()
       });
       return await res.json();
     } catch (e) {
@@ -2120,13 +1632,22 @@ export const apiService = {
 
   async createLessonTutorial(data) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch('/api/lessons/tutorials', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async updateLessonTutorial(id, data) {
+    try {
+      const res = await fetch(`/api/lessons/tutorials/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
         body: JSON.stringify(data)
       });
       return await res.json();
@@ -2137,10 +1658,9 @@ export const apiService = {
 
   async deleteLessonTutorial(id) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch(`/api/lessons/tutorials/${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        headers: getAuthHeaders()
       });
       return await res.json();
     } catch (e) {
@@ -2150,13 +1670,22 @@ export const apiService = {
 
   async createLessonNote(data) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch('/api/lessons/notes', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async updateLessonNote(id, data) {
+    try {
+      const res = await fetch(`/api/lessons/notes/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
         body: JSON.stringify(data)
       });
       return await res.json();
@@ -2167,10 +1696,9 @@ export const apiService = {
 
   async deleteLessonNote(id) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch(`/api/lessons/notes/${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        headers: getAuthHeaders()
       });
       return await res.json();
     } catch (e) {
@@ -2180,13 +1708,22 @@ export const apiService = {
 
   async createYouTubeRec(data) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch('/api/lessons/youtube', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async updateYouTubeRec(id, data) {
+    try {
+      const res = await fetch(`/api/lessons/youtube/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
         body: JSON.stringify(data)
       });
       return await res.json();
@@ -2197,10 +1734,9 @@ export const apiService = {
 
   async deleteYouTubeRec(id) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch(`/api/lessons/youtube/${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        headers: getAuthHeaders()
       });
       return await res.json();
     } catch (e) {
@@ -2210,13 +1746,22 @@ export const apiService = {
 
   async createLessonQuiz(data) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch('/api/lessons/quizzes', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async updateLessonQuiz(id, data) {
+    try {
+      const res = await fetch(`/api/lessons/quizzes/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
         body: JSON.stringify(data)
       });
       return await res.json();
@@ -2227,10 +1772,67 @@ export const apiService = {
 
   async deleteLessonQuiz(id) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch(`/api/lessons/quizzes/${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        headers: getAuthHeaders()
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async getQuizSubmissions(quizId) {
+    try {
+      const res = await fetch(`/api/lessons/quizzes/${encodeURIComponent(quizId)}/submissions`, {
+        headers: getAuthHeaders()
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, submissions: [] };
+    }
+  },
+
+  async getStudentQuizzes(grade = '') {
+    try {
+      const q = grade ? `?grade=${encodeURIComponent(grade)}` : '';
+      const res = await fetch(`/api/lessons/student-quizzes${q}`, {
+        headers: getAuthHeaders()
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return { success: false, status: res.status, message: data?.message || 'Failed to load quizzes.' };
+      }
+      return data;
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async startQuizAttempt(quizId, draftAnswers) {
+    try {
+      const body = draftAnswers !== undefined ? { draftAnswers } : {};
+      const res = await fetch(`/api/lessons/quiz/${encodeURIComponent(quizId)}/start`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return { success: false, status: res.status, message: data?.message || 'Failed to start quiz.' };
+      }
+      return data;
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async gradeAssessmentAttempt(attemptId, score, teacherFeedback) {
+    try {
+      const res = await fetch(`/api/lessons/attempts/${encodeURIComponent(attemptId)}/grade`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify({ score, teacherFeedback })
       });
       return await res.json();
     } catch (e) {
@@ -2306,188 +1908,5 @@ export const apiService = {
     } catch (e) {
       return { success: false, message: e.message };
     }
-  },
-
-  // ============================================================
-  // PAYMENTS MANAGEMENT (Student Submissions + Admin Accept / Decline)
-  // ============================================================
-  async getAllPayments() {
-    try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
-      if (token) {
-        const res = await fetch('/api/payments', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const data = await res.json();
-        if (res.ok && data && data.success && Array.isArray(data.payments)) {
-          // Merge with localStorage mock items if backend table is empty on first boot
-          const localPayments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
-          if (data.payments.length > 0) {
-            return data.payments;
-          }
-          return localPayments;
-        }
-      }
-    } catch (e) {
-      console.warn('getAllPayments fallback:', e.message);
-    }
-    await delay();
-    return getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
-  },
-
-  async getStudentPayments(studentId) {
-    try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
-      if (token) {
-        const query = studentId ? `?studentId=${encodeURIComponent(studentId)}` : '';
-        const res = await fetch(`/api/payments${query}`, {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        const data = await res.json();
-        if (res.ok && data && data.success && Array.isArray(data.payments) && data.payments.length > 0) {
-          return data.payments;
-        }
-      }
-    } catch (e) {
-      console.warn('getStudentPayments fallback:', e.message);
-    }
-
-    await delay();
-    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
-    if (!studentId) return payments;
-    const target = String(studentId).toLowerCase();
-    return payments.filter(p =>
-      String(p.studentId || '').toLowerCase() === target ||
-      String(p.studentIndexNo || '').toLowerCase() === target
-    );
-  },
-
-  async getChildPayments(studentId = 'std-1') {
-    return this.getStudentPayments(studentId);
-  },
-
-  async submitPayment(paymentData) {
-    try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
-      if (token) {
-        const res = await fetch('/api/payments', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify(paymentData)
-        });
-        const data = await res.json();
-        if (res.ok && data && data.success && data.payment) {
-          return data;
-        }
-      }
-    } catch (e) {
-      console.warn('submitPayment fallback:', e.message);
-    }
-
-    await delay();
-    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
-    const newPayment = {
-      id: 'pay-' + Date.now(),
-      studentId: paymentData.studentId || 'std-1',
-      studentName: paymentData.studentName || 'Student',
-      studentIndexNo: paymentData.studentIndexNo || '',
-      grade: paymentData.grade || '',
-      month: paymentData.month,
-      amount: Number(paymentData.amount) || 3500,
-      method: paymentData.method || 'Bank Transfer',
-      referenceNo: paymentData.referenceNo || '',
-      slipUrl: paymentData.slipUrl || '',
-      notes: paymentData.notes || '',
-      status: 'Pending',
-      declineReason: '',
-      submittedAt: new Date().toISOString()
-    };
-    payments.unshift(newPayment);
-    setStorageItem(STORAGE_KEYS.PAYMENTS, payments);
-    return { success: true, payment: newPayment };
-  },
-
-  async approvePayment(paymentId) {
-    try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
-      if (token) {
-        const res = await fetch(`/api/payments/${encodeURIComponent(paymentId)}/review`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify({ status: 'Approved' })
-        });
-        const data = await res.json();
-        if (res.ok && data && data.success) {
-          return data;
-        }
-      }
-    } catch (e) {
-      console.warn('approvePayment fallback:', e.message);
-    }
-
-    await delay();
-    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
-    const idx = payments.findIndex(p => p.id === paymentId);
-    if (idx !== -1) {
-      payments[idx] = {
-        ...payments[idx],
-        status: 'Approved',
-        declineReason: '',
-        nextDue: '-',
-        reviewedAt: new Date().toISOString(),
-        reviewedBy: 'Sir Parakum Bandara (Admin)'
-      };
-      setStorageItem(STORAGE_KEYS.PAYMENTS, payments);
-      return { success: true, payment: payments[idx] };
-    }
-    return { success: false, message: 'Payment record not found' };
-  },
-
-  async declinePayment(paymentId, declineReason) {
-    try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
-      if (token) {
-        const res = await fetch(`/api/payments/${encodeURIComponent(paymentId)}/review`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
-          },
-          body: JSON.stringify({ status: 'Declined', declineReason })
-        });
-        const data = await res.json();
-        if (res.ok && data && data.success) {
-          return data;
-        }
-      }
-    } catch (e) {
-      console.warn('declinePayment fallback:', e.message);
-    }
-
-    await delay();
-    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
-    const idx = payments.findIndex(p => p.id === paymentId);
-    if (idx !== -1) {
-      payments[idx] = {
-        ...payments[idx],
-        status: 'Declined',
-        declineReason: declineReason || 'Declined by administrator',
-        reviewedAt: new Date().toISOString(),
-        reviewedBy: 'Sir Parakum Bandara (Admin)'
-      };
-      setStorageItem(STORAGE_KEYS.PAYMENTS, payments);
-      return { success: true, payment: payments[idx] };
-    }
-    return { success: false, message: 'Payment record not found' };
-  },
-
-  async rejectPayment(paymentId, reason) {
-    return this.declinePayment(paymentId, reason);
   }
 };

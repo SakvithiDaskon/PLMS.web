@@ -1,5 +1,8 @@
 import express from 'express';
 import cors from 'cors';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
 import { checkHealth } from './config/db.js';
 
 import authRoutes from './routes/authRoutes.js';
@@ -18,13 +21,21 @@ createLearningTables().catch(err => console.error('Learning tables init error:',
 
 const app = express();
 
+// Ensure local upload storage exists and expose statically
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const uploadsDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+app.use('/uploads', express.static(uploadsDir));
+
 // Standard middlewares
 app.use(cors({
   origin: true,
   credentials: true
 }));
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ limit: '10mb', extended: true }));
+app.use(express.json({ limit: '55mb' }));
+app.use(express.urlencoded({ limit: '55mb', extended: true }));
 
 // Request logging in development
 app.use((req, res, next) => {

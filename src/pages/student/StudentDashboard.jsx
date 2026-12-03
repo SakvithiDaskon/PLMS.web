@@ -27,6 +27,8 @@ import StudentCalendar from '../../components/student/StudentCalendar';
 import MathematicsTopics from '../../components/student/MathematicsTopics';
 import CourseOverviewModal from '../../components/student/CourseOverviewModal';
 import LessonViewerModal from '../../components/student/LessonViewerModal';
+import StudentQuizzesTab from '../../components/student/StudentQuizzesTab';
+import { UPPER_GRADE_COURSE_META } from '../../data/grades8to11CurriculumData';
 
 import bannerIllustration from '../../assets/banner_illustration.png';
 
@@ -53,6 +55,46 @@ const AVAILABLE_COURSES = [
     modulesCount: 184,
     description:
       'Official Sri Lankan Grade 7 Mathematics curriculum structured into 3 terms: Term 1, Term 2, and Term 3, covering all 29 chapters and 3 revision exercises.'
+  },
+  {
+    id: 'grade-8-math',
+    name: UPPER_GRADE_COURSE_META['Grade 8'].titleSinhala,
+    grade: 'Grade 8',
+    subject: 'Mathematics',
+    titleSinhala: UPPER_GRADE_COURSE_META['Grade 8'].titleSinhala,
+    chaptersCount: UPPER_GRADE_COURSE_META['Grade 8'].chaptersCount,
+    modulesCount: UPPER_GRADE_COURSE_META['Grade 8'].modulesCount,
+    description: UPPER_GRADE_COURSE_META['Grade 8'].description
+  },
+  {
+    id: 'grade-9-math',
+    name: UPPER_GRADE_COURSE_META['Grade 9'].titleSinhala,
+    grade: 'Grade 9',
+    subject: 'Mathematics',
+    titleSinhala: UPPER_GRADE_COURSE_META['Grade 9'].titleSinhala,
+    chaptersCount: UPPER_GRADE_COURSE_META['Grade 9'].chaptersCount,
+    modulesCount: UPPER_GRADE_COURSE_META['Grade 9'].modulesCount,
+    description: UPPER_GRADE_COURSE_META['Grade 9'].description
+  },
+  {
+    id: 'grade-10-math',
+    name: UPPER_GRADE_COURSE_META['Grade 10'].titleSinhala,
+    grade: 'Grade 10',
+    subject: 'Mathematics',
+    titleSinhala: UPPER_GRADE_COURSE_META['Grade 10'].titleSinhala,
+    chaptersCount: UPPER_GRADE_COURSE_META['Grade 10'].chaptersCount,
+    modulesCount: UPPER_GRADE_COURSE_META['Grade 10'].modulesCount,
+    description: UPPER_GRADE_COURSE_META['Grade 10'].description
+  },
+  {
+    id: 'grade-11-math',
+    name: UPPER_GRADE_COURSE_META['Grade 11'].titleSinhala,
+    grade: 'Grade 11',
+    subject: 'Mathematics',
+    titleSinhala: UPPER_GRADE_COURSE_META['Grade 11'].titleSinhala,
+    chaptersCount: UPPER_GRADE_COURSE_META['Grade 11'].chaptersCount,
+    modulesCount: UPPER_GRADE_COURSE_META['Grade 11'].modulesCount,
+    description: UPPER_GRADE_COURSE_META['Grade 11'].description
   }
 ];
 
@@ -79,6 +121,7 @@ export const StudentDashboard = () => {
   // Navigation tab state synced with current route: 'dashboard' | 'tutorials' | 'messages'
   const getTabFromPath = useCallback((pathname = '') => {
     if (pathname.includes('/tutorials')) return 'tutorials';
+    if (pathname.includes('/quizzes')) return 'quizzes';
     if (pathname.includes('/messages')) return 'messages';
     return 'dashboard';
   }, []);
@@ -142,24 +185,18 @@ export const StudentDashboard = () => {
 
         // Determine default course based on enrolled student grade
         const studentGrade = activeStudent?.grade || '';
-        let initialCourseId = 'grade-7-math';
-        if (studentGrade.includes('6')) {
-          initialCourseId = 'grade-6-math';
-        } else if (studentGrade.includes('7')) {
-          initialCourseId = 'grade-7-math';
-        }
+        const gradeNumMatch = String(studentGrade).match(/Grade\s*(\d+)/i) || String(studentGrade).match(/\b(6|7|8|9|10|11)\b/);
+        const gradeNum = gradeNumMatch ? gradeNumMatch[1] : '7';
+        const initialCourseId = ['6', '7', '8', '9', '10', '11'].includes(gradeNum)
+          ? `grade-${gradeNum}-math`
+          : 'grade-7-math';
 
         if (isMounted) {
           setSelectedCourseId(initialCourseId);
         }
 
         // 2. Load Mathematics topics for the enrolled grade
-        const targetGrade =
-          initialCourseId === 'grade-6-math'
-            ? 'Grade 6'
-            : studentGrade.includes('7')
-            ? 'Grade 7'
-            : studentGrade || 'Grade 7';
+        const targetGrade = `Grade ${gradeNum}`;
         const gradeTopics = await apiService.getMathematicsTopics(targetGrade);
 
         // 3. Load scheduled classes for calendar
@@ -262,6 +299,27 @@ export const StudentDashboard = () => {
       console.error('Failed to update topic progress in database:', err);
     }
   }, []);
+
+  const handleLessonProgressUpdated = useCallback(async () => {
+    const activeStudent = student || user;
+    const studentGrade = activeStudent?.grade || '';
+    const gradeNumMatch = String(studentGrade).match(/Grade\s*(\d+)/i) || String(studentGrade).match(/\b(6|7|8|9|10|11)\b/);
+    const gradeNum = gradeNumMatch ? gradeNumMatch[1] : '7';
+    try {
+      const freshTopics = await apiService.getMathematicsTopics(`Grade ${gradeNum}`);
+      if (Array.isArray(freshTopics)) {
+        setTopics(freshTopics);
+        setActiveLesson(prev => {
+          if (!prev?.topic) return prev;
+          const tId = String(prev.topic.id || prev.topic.topic_id);
+          const match = freshTopics.find(t => String(t.id || t.topic_id) === tId);
+          return match ? { ...prev, topic: match } : prev;
+        });
+      }
+    } catch (err) {
+      console.error('Failed to refresh student progress:', err);
+    }
+  }, [student, user]);
 
   // Open Lesson Handler
   const handleOpenLesson = (topic, moduleIndex, moduleTitle) => {
@@ -437,6 +495,8 @@ export const StudentDashboard = () => {
   const completedTopicsCount = topics.filter(t => (t.progress || 0) >= 50).length;
   const totalTopicsCount = topics.length || 1;
 
+  const isUpperGrade = ['grade-8-math', 'grade-9-math', 'grade-10-math', 'grade-11-math'].includes(activeCourse.id);
+
   // Determine active lesson completion status
   const isCurrentLessonCompleted = activeLesson
     ? activeLesson.topic?.progress === 100 ||
@@ -492,24 +552,12 @@ export const StudentDashboard = () => {
             <div>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-white/15 text-sky-200 backdrop-blur-md border border-white/10">
                 <GraduationCap className="w-3 h-3 text-sky-300" />
-                <span>{cleanGrade} • Sri Lankan Mathematics</span>
+                <span>{isUpperGrade ? activeCourse.titleSinhala : `${cleanGrade} • Sri Lankan Mathematics`}</span>
               </span>
               <h1 className="text-lg sm:text-2xl font-black tracking-tight leading-tight pt-0.5">
                 Welcome back, {displayName}! 👋
               </h1>
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-sky-100">
-            <span className="px-2.5 py-0.5 rounded-lg bg-black/20 border border-white/10">
-              ID: <span className="font-mono font-bold text-white">{displayStudentId}</span>
-            </span>
-            <span className="px-2.5 py-0.5 rounded-lg bg-black/20 border border-white/10">
-              User ID: <span className="font-mono font-bold text-white">#{displayUserId}</span>
-            </span>
-            <span className="hidden sm:inline-flex px-2.5 py-0.5 rounded-lg bg-black/20 border border-white/10 truncate max-w-[200px]">
-              {displayEmail}
-            </span>
           </div>
 
           <p className="text-xs text-sky-100/90 font-medium leading-relaxed max-w-md hidden sm:block">
@@ -574,13 +622,11 @@ export const StudentDashboard = () => {
                   {displayName}
                 </p>
                 <p className="text-xs text-slate-500 font-medium">
-                  <span className="font-bold text-[#003153]">{displayGrade}</span> • Student ID:{' '}
-                  <span className="font-mono font-bold text-slate-700">{displayStudentId}</span> (User ID:{' '}
-                  <span className="font-mono font-bold text-slate-700">#{displayUserId}</span>)
-                </p>
-                <p className="text-[11px] text-slate-400 font-medium">
-                  Registered on: <span className="font-semibold text-slate-600">{displayEnrollmentDate}</span> • Email:{' '}
-                  <span className="font-semibold text-slate-600">{displayEmail}</span>
+                  <span className="font-bold text-[#003153]">
+                    {isUpperGrade ? activeCourse.titleSinhala : displayGrade}
+                  </span>{' '}
+                  • Student ID:{' '}
+                  <span className="font-mono font-bold text-slate-700">{displayStudentId}</span>
                 </p>
               </div>
             </div>
@@ -663,6 +709,8 @@ export const StudentDashboard = () => {
               <MathematicsTopics
                 topics={topics}
                 studentGrade={activeCourse.grade}
+                loading={loading}
+                error={error}
                 onOpenCourseOverview={() => setIsOverviewOpen(true)}
                 onOpenLesson={handleOpenLesson}
                 onUpdateTopicProgress={handleUpdateTopicProgress}
@@ -679,11 +727,19 @@ export const StudentDashboard = () => {
           <div className="p-6 rounded-2xl bg-gradient-to-r from-[#003153] via-[#00416d] to-[#005187] text-white shadow-xl shadow-[#003153]/15 space-y-2">
             <div className="flex items-center gap-2 text-sky-200 text-xs font-bold uppercase tracking-wider">
               <BookOpen className="w-4 h-4 text-sky-300" />
-              <span>Sri Lankan Mathematics Curriculum Explorer</span>
+              <span>{isUpperGrade ? activeCourse.titleSinhala : 'Sri Lankan Mathematics Curriculum Explorer'}</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black">Tutorials, Recordings & Lesson Materials</h2>
+            <h2 className="text-xl sm:text-2xl font-black">
+              {isUpperGrade ? 'නිබන්ධන, පටිගත කිරීම් සහ පාඩම් ද්‍රව්‍ය' : 'Tutorials, Recordings & Lesson Materials'}
+            </h2>
             <p className="text-xs sm:text-sm text-sky-100/90 max-w-3xl leading-relaxed">
-              Explore your grade syllabus by term and chapter. Click any lesson module below to launch the full learning viewer featuring <strong>Zoom class recordings</strong>, <strong>downloadable tutorials</strong>, <strong>detailed notes</strong>, <strong>recommended video guides</strong>, and <strong>interactive practice quizzes</strong>.
+              {isUpperGrade ? (
+                'ඔබගේ ශ්‍රේණියේ විෂය නිර්දේශයට අදාළ පරිච්ඡේද සහ පාඩම් මොඩියුල තෝරාගෙන වීඩියෝ පටිගත කිරීම්, නිබන්ධන, පාඩම් සටහන් සහ ප්‍රශ්නාවලි අධ්‍යයනය කරන්න.'
+              ) : (
+                <>
+                  Explore your grade syllabus by term and chapter. Click any lesson module below to launch the full learning viewer featuring <strong>Zoom class recordings</strong>, <strong>downloadable tutorials</strong>, <strong>detailed notes</strong>, <strong>recommended video guides</strong>, and <strong>interactive practice quizzes</strong>.
+                </>
+              )}
             </p>
           </div>
 
@@ -692,12 +748,22 @@ export const StudentDashboard = () => {
             <MathematicsTopics
               topics={topics}
               studentGrade={activeCourse.grade}
+              loading={loading}
+              error={error}
               onOpenCourseOverview={() => setIsOverviewOpen(true)}
               onOpenLesson={handleOpenLesson}
               onUpdateTopicProgress={handleUpdateTopicProgress}
             />
           </div>
         </div>
+      )}
+
+      {/* ── TAB 2B: Quizzes ── */}
+      {activeTab === 'quizzes' && (
+        <StudentQuizzesTab
+          student={student || user}
+          onProgressUpdated={handleLessonProgressUpdated}
+        />
       )}
 
       {/* ── TAB 3: Ask Your Teacher (Messaging Channel) ── */}
@@ -1016,6 +1082,7 @@ export const StudentDashboard = () => {
         isCompleted={isCurrentLessonCompleted}
         onToggleComplete={handleToggleLessonComplete}
         onNavigateModule={handleNavigateLesson}
+        onProgressUpdated={handleLessonProgressUpdated}
       />
     </div>
   );
