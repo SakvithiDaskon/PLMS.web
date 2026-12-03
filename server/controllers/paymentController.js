@@ -1,4 +1,46 @@
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
 import { getPool } from '../config/db.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const receiptsDir = path.join(__dirname, '..', 'uploads', 'receipts');
+
+const ALLOWED_RECEIPT_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
+const MIME_TO_EXT = {
+  'image/jpeg': '.jpg',
+  'image/jpg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp'
+};
+
+function saveReceiptImageToDisk(fileName = '', dataUrl = '', userId = 0) {
+  const match = String(dataUrl).match(/^data:(image\/(?:jpeg|jpg|png|webp));base64,([A-Za-z0-9+/=\r\n]+)$/i);
+  if (!match) {
+    throw new Error('Invalid receipt image format. Allowed formats: JPG, JPEG, PNG, WEBP.');
+  }
+  const mime = match[1].toLowerCase();
+  const base64Data = match[2];
+  const extFromName = path.extname(String(fileName || '')).toLowerCase();
+  const ext = ALLOWED_RECEIPT_EXTS.has(extFromName) ? extFromName : (MIME_TO_EXT[mime] || '.png');
+  const buffer = Buffer.from(base64Data, 'base64');
+
+  if (!buffer.length || buffer.length > 10 * 1024 * 1024) {
+    throw new Error('Receipt image must be non-empty and under 10MB.');
+  }
+
+  if (!fs.existsSync(receiptsDir)) {
+    fs.mkdirSync(receiptsDir, { recursive: true });
+  }
+
+  const safeBase = path
+    .basename(String(fileName || 'receipt'), extFromName)
+    .replace(/[^a-zA-Z0-9_-]/g, '_')
+    .slice(0, 32) || 'receipt';
+  const storedName = `receipt-${userId || 'usr'}-${Date.now()}-${safeBase}${ext}`;
+  fs.writeFileSync(path.join(receiptsDir, storedName), buffer);
+  return { url: `/uploads/receipts/${storedName}`, fileName: storedName };
+}
 
 let tableInitialized = false;
 
@@ -53,22 +95,66 @@ export async function getPayments(req, res, next) {
     const pool = getPool();
     await ensurePaymentsTable(pool);
 
-    const role = req.user?.role || 'student';
+    const role = (req.user?.role || 'student').toLowerCase();
     const studentIdQuery = req.query.studentId;
 
     if (role === 'student') {
       const uid = req.user?.userId;
-      const sid = req.user?.student_record_id ? 'std-' + req.user.student_record_id : '';
+      const recIdStr = req.user?.studentRecordId ? `std-${req.user.studentRecordId}` : '';
+      const idxStr = req.user?.studentId || '';
+
+      if (studentIdQuery) {
+        const q = String(studentIdQuery).trim();
+        const ownsQuery =
+          q === String(uid) ||
+          (recIdStr && q === recIdStr) ||
+          (idxStr && q === idxStr) ||
+          (req.user?.studentRecordId && q === String(req.user.studentRecordId));
+        if (!ownsQuery) {
+          return res.status(403).json({
+            success: false,
+            message: 'Access denied: You can only view your own payment records.'
+          });
+        }
+      }
+
       const [rows] = await pool.query(
         `SELECT * FROM student_payments 
-         WHERE student_user_id = ? OR student_id = ? 
+         WHERE student_user_id = ?
+            OR (student_user_id IS NULL AND (? <> '' AND (student_id = ? OR student_index_no = ?)))
          ORDER BY payment_id DESC;`,
-        [uid || 0, sid]
+        [uid || 0, recIdStr || idxStr, recIdStr, idxStr]
       );
       return res.status(200).json({ success: true, payments: rows.map(mapRow) });
     }
 
-    // Admin or Parent viewing specific student
+    // Parent can query linked student; Admin can filter or view all
+    if (role === 'parent') {
+      const [links] = await pool.query(
+        `SELECT sd.id, sd.user_id, sd.student_id
+         FROM parent_details pd
+         LEFT JOIN student_details sd ON sd.student_id = pd.linked_student_id OR sd.id = pd.linked_student_id
+         WHERE pd.user_id = ?;`,
+        [req.user?.userId || 0]
+      );
+      if (!links.length) {
+        return res.status(200).json({ success: true, payments: [] });
+      }
+      const linkedUserIds = links.map(l => l.user_id).filter(Boolean);
+      const linkedStdIds = links.map(l => (l.id ? `std-${l.id}` : '')).filter(Boolean);
+      const [rows] = await pool.query(
+        `SELECT * FROM student_payments
+         WHERE student_user_id IN (?) OR student_id IN (?)
+         ORDER BY payment_id DESC;`,
+        [linkedUserIds.length ? linkedUserIds : [0], linkedStdIds.length ? linkedStdIds : ['']]
+      );
+      return res.status(200).json({ success: true, payments: rows.map(mapRow) });
+    }
+
+    if (role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Access denied.' });
+    }
+
     if (studentIdQuery) {
       const [rows] = await pool.query(
         `SELECT * FROM student_payments 
@@ -86,10 +172,31 @@ export async function getPayments(req, res, next) {
   }
 }
 
+export async function uploadReceipt(req, res, next) {
+  try {
+    const { fileName, dataUrl } = req.body || {};
+    if (!dataUrl) {
+      return res.status(400).json({ success: false, message: 'Receipt image file is required.' });
+    }
+    const saved = saveReceiptImageToDisk(fileName, dataUrl, req.user?.userId || 0);
+    return res.status(201).json({ success: true, ...saved });
+  } catch (err) {
+    if (err.message?.includes('Invalid receipt') || err.message?.includes('under 10MB')) {
+      return res.status(400).json({ success: false, message: err.message });
+    }
+    next(err);
+  }
+}
+
 export async function submitPayment(req, res, next) {
   try {
     const pool = getPool();
     await ensurePaymentsTable(pool);
+
+    const role = (req.user?.role || 'student').toLowerCase();
+    if (!['student', 'admin'].includes(role)) {
+      return res.status(403).json({ success: false, message: 'Only students or admins can submit payments.' });
+    }
 
     const {
       studentId,
@@ -101,17 +208,41 @@ export async function submitPayment(req, res, next) {
       method,
       referenceNo,
       slipUrl,
+      receiptFileName,
       notes
     } = req.body || {};
 
-    if (!month || !amount) {
-      return res.status(400).json({ success: false, message: 'Month and amount are required.' });
+    const parsedAmount = Number(amount);
+    if (!month || !String(month).trim() || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
+      return res.status(400).json({ success: false, message: 'Valid payment month and positive amount are required.' });
     }
 
-    const effectiveStudentId = studentId || (req.user?.student_record_id ? 'std-' + req.user.student_record_id : 'std-1');
-    const effectiveName = studentName || req.user?.student_name || 'Student';
-    const effectiveIndex = studentIndexNo || req.user?.student_id || '';
-    const effectiveGrade = grade || req.user?.grade || '';
+    // Students always use their authenticated DB identity; never spoof student IDs
+    const isStudent = role === 'student';
+    const authStudentId = req.user?.studentRecordId
+      ? `std-${req.user.studentRecordId}`
+      : `usr-${req.user?.userId}`;
+    const effectiveStudentId = isStudent ? authStudentId : (studentId || authStudentId);
+    const effectiveName = isStudent ? (req.user?.name || 'Student') : (studentName || req.user?.name || 'Student');
+    const effectiveIndex = isStudent ? (req.user?.studentId || '') : (studentIndexNo || req.user?.studentId || '');
+    const effectiveGrade = isStudent ? (req.user?.grade || '') : (grade || req.user?.grade || '');
+    const effectiveUserId = isStudent ? req.user?.userId : (req.body?.studentUserId || req.user?.userId || null);
+
+    let finalSlipUrl = '';
+    if (slipUrl) {
+      if (String(slipUrl).startsWith('data:')) {
+        try {
+          const saved = saveReceiptImageToDisk(receiptFileName || 'receipt.png', slipUrl, req.user?.userId || 0);
+          finalSlipUrl = saved.url;
+        } catch (uploadErr) {
+          return res.status(400).json({ success: false, message: uploadErr.message });
+        }
+      } else if (String(slipUrl).startsWith('/uploads/receipts/')) {
+        finalSlipUrl = String(slipUrl);
+      } else {
+        return res.status(400).json({ success: false, message: 'Invalid receipt URL.' });
+      }
+    }
 
     const [result] = await pool.query(
       `INSERT INTO student_payments 
@@ -119,16 +250,16 @@ export async function submitPayment(req, res, next) {
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending');`,
       [
         effectiveStudentId,
-        req.user?.userId || null,
+        effectiveUserId,
         effectiveName,
         effectiveIndex,
         effectiveGrade,
-        month,
-        Number(amount) || 3500,
-        method || 'Bank Transfer',
-        referenceNo || '',
-        slipUrl || '',
-        notes || ''
+        String(month).trim(),
+        parsedAmount,
+        String(method || 'Bank Transfer').trim(),
+        String(referenceNo || '').trim(),
+        finalSlipUrl,
+        String(notes || '').trim()
       ]
     );
 
@@ -144,11 +275,15 @@ export async function reviewPayment(req, res, next) {
     const pool = getPool();
     await ensurePaymentsTable(pool);
 
-    if (req.user?.role !== 'admin') {
+    if ((req.user?.role || '').toLowerCase() !== 'admin') {
       return res.status(403).json({ success: false, message: 'Only admins can review payments.' });
     }
 
-    const rawId = String(req.params.id || '').replace(/^pay-/, '');
+    const rawId = parseInt(String(req.params.id || '').replace(/^pay-/, ''), 10);
+    if (!Number.isFinite(rawId)) {
+      return res.status(400).json({ success: false, message: 'Invalid payment ID.' });
+    }
+
     const { status, declineReason } = req.body || {};
 
     if (!['Approved', 'Declined'].includes(status)) {
@@ -159,7 +294,12 @@ export async function reviewPayment(req, res, next) {
       return res.status(400).json({ success: false, message: 'Please provide a reason for declining the payment.' });
     }
 
-    const reviewer = req.user?.admin_name || 'Admin';
+    const [existingRows] = await pool.query('SELECT * FROM student_payments WHERE payment_id = ?;', [rawId]);
+    if (!existingRows || existingRows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Payment record not found.' });
+    }
+
+    const reviewer = req.user?.name || 'Admin';
     await pool.query(
       `UPDATE student_payments 
        SET status = ?, decline_reason = ?, reviewed_by = ?, reviewed_at = NOW() 
@@ -168,10 +308,6 @@ export async function reviewPayment(req, res, next) {
     );
 
     const [rows] = await pool.query('SELECT * FROM student_payments WHERE payment_id = ?;', [rawId]);
-    if (!rows || rows.length === 0) {
-      return res.status(404).json({ success: false, message: 'Payment record not found.' });
-    }
-
     return res.status(200).json({ success: true, payment: mapRow(rows[0]) });
   } catch (err) {
     next(err);

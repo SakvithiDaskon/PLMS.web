@@ -1119,13 +1119,6 @@ export const apiService = {
     return { success: true, message: `Reset link sent to ${email}` };
   },
 
-  async getAdminDashboardStats() {
-    await delay();
-    return {
-      totalStudents: 0
-    };
-  },
-
   async getStudentDashboardData(studentId = 'std-1') {
     await delay();
     const zoomLinks = getStorageItem(STORAGE_KEYS.ZOOM, initialZoomLinks);
@@ -1908,5 +1901,392 @@ export const apiService = {
     } catch (e) {
       return { success: false, message: e.message };
     }
+  },
+
+  // ============================================================
+  // GRADES, PARENTS & PAYMENTS MANAGEMENT (Merged from peer branch)
+  // ============================================================
+  async getChildGrades(studentId = 'std-1') {
+    await delay();
+    const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
+    if (!studentId) return grades;
+    return grades.filter(g => g.studentId === studentId);
+  },
+
+  async getAllGrades() {
+    await delay();
+    return getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
+  },
+
+  async updateGrade(gradeId, gradeData) {
+    await delay();
+    const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
+    const index = grades.findIndex(g => g.id === gradeId);
+    if (index !== -1) {
+      grades[index] = { ...grades[index], ...gradeData };
+      setStorageItem(STORAGE_KEYS.GRADES, grades);
+      return { success: true, grade: grades[index] };
+    }
+    return { success: false, message: 'Grade record not found' };
+  },
+
+  async deleteGrade(gradeId) {
+    await delay();
+    let grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
+    grades = grades.filter(g => g.id !== gradeId);
+    setStorageItem(STORAGE_KEYS.GRADES, grades);
+    return { success: true };
+  },
+
+  async getAllParents() {
+    try {
+      const response = await fetch('/api/parents', {
+        headers: getAuthHeaders()
+      });
+      const data = await response.json();
+      if (response.ok && data && data.success && Array.isArray(data.parents)) {
+        return data.parents;
+      }
+    } catch (e) {
+      console.warn('API getAllParents fallback:', e.message);
+    }
+
+    await delay();
+    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
+    return users.filter(u => u.role === 'parent');
+  },
+
+  async addParent(parentData) {
+    try {
+      const response = await fetch('/api/parents', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeaders()
+        },
+        body: JSON.stringify(parentData)
+      });
+      const data = await response.json();
+      if (response.ok && data && data.success) {
+        return data;
+      }
+      if (data && data.message) {
+        return { success: false, message: data.message };
+      }
+    } catch (e) {
+      console.warn('API addParent fallback:', e.message);
+    }
+
+    await delay();
+    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
+    const trimmedEmail = (parentData.email || '').trim();
+    if (trimmedEmail && users.some(u => u.email?.toLowerCase() === trimmedEmail.toLowerCase())) {
+      return { success: false, message: 'An account with this email already exists.' };
+    }
+
+    const linkedStudentIds = [];
+    if (parentData.studentId) {
+      const query = String(parentData.studentId).trim().toLowerCase();
+      const matched = users.find(
+        u =>
+          u.role === 'student' &&
+          (String(u.id).toLowerCase() === query ||
+            String(u.studentId || '').toLowerCase() === query ||
+            String(u.indexNo || '').toLowerCase() === query)
+      );
+      if (matched) linkedStudentIds.push(matched.id);
+    }
+
+    const newParent = {
+      id: 'prn-' + Date.now(),
+      role: 'parent',
+      name: parentData.name,
+      email: parentData.email,
+      phone: parentData.phone || '',
+      occupation: parentData.occupation || '',
+      linkedStudentIds
+    };
+    users.push(newParent);
+    setStorageItem(STORAGE_KEYS.USERS, users);
+    return { success: true, parent: newParent };
+  },
+
+  async linkParentToStudent(parentId, studentId) {
+    try {
+      const response = await fetch('/api/parents/link', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeaders()
+        },
+        body: JSON.stringify({ parentId, studentId })
+      });
+      const data = await response.json();
+      if (response.ok && data && data.success) {
+        return data;
+      }
+      if (data && data.message) {
+        return { success: false, message: data.message };
+      }
+    } catch (e) {
+      console.warn('API linkParentToStudent fallback:', e.message);
+    }
+
+    await delay();
+    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
+    const parentIdx = users.findIndex(u => u.id === parentId && u.role === 'parent');
+    if (parentIdx === -1) {
+      return { success: false, message: 'Parent account not found' };
+    }
+
+    const existingLinks = Array.isArray(users[parentIdx].linkedStudentIds)
+      ? users[parentIdx].linkedStudentIds
+      : [];
+    if (!existingLinks.includes(studentId)) {
+      users[parentIdx].linkedStudentIds = [...existingLinks, studentId];
+      setStorageItem(STORAGE_KEYS.USERS, users);
+    }
+    return { success: true };
+  },
+
+  async updateParent(parentId, parentData) {
+    try {
+      const response = await fetch(`/api/parents/${encodeURIComponent(parentId)}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeaders()
+        },
+        body: JSON.stringify(parentData)
+      });
+      const data = await response.json();
+      if (response.ok && data && data.success) {
+        return data;
+      }
+      if (data && data.message) {
+        return { success: false, message: data.message };
+      }
+    } catch (e) {
+      console.warn('API updateParent fallback:', e.message);
+    }
+
+    await delay();
+    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
+    const idx = users.findIndex(u => u.id === parentId && u.role === 'parent');
+    if (idx === -1) {
+      return { success: false, message: 'Parent account not found' };
+    }
+    users[idx] = {
+      ...users[idx],
+      name: parentData.name,
+      email: (parentData.email || '').trim(),
+      phone: parentData.phone,
+      occupation: parentData.occupation || ''
+    };
+    setStorageItem(STORAGE_KEYS.USERS, users);
+    return { success: true, parent: users[idx] };
+  },
+
+  async deleteParent(parentId) {
+    try {
+      const response = await fetch(`/api/parents/${encodeURIComponent(parentId)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+      const data = await response.json();
+      if (response.ok && data && data.success) {
+        return data;
+      }
+      if (data && data.message) {
+        return { success: false, message: data.message };
+      }
+    } catch (e) {
+      console.warn('API deleteParent fallback:', e.message);
+    }
+
+    await delay();
+    let users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
+    users = users.filter(u => !(u.id === parentId && u.role === 'parent'));
+    setStorageItem(STORAGE_KEYS.USERS, users);
+    return { success: true };
+  },
+
+  async getAllPayments() {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const res = await fetch('/api/payments', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (res.ok && data && data.success && Array.isArray(data.payments)) {
+          const localPayments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+          if (data.payments.length > 0) {
+            return data.payments;
+          }
+          return localPayments;
+        }
+      }
+    } catch (e) {
+      console.warn('getAllPayments fallback:', e.message);
+    }
+    await delay();
+    return getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+  },
+
+  async getStudentPayments(studentId) {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const query = studentId ? `?studentId=${encodeURIComponent(studentId)}` : '';
+        const res = await fetch(`/api/payments${query}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (res.ok && data && data.success && Array.isArray(data.payments) && data.payments.length > 0) {
+          return data.payments;
+        }
+      }
+    } catch (e) {
+      console.warn('getStudentPayments fallback:', e.message);
+    }
+
+    await delay();
+    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+    if (!studentId) return payments;
+    const target = String(studentId).toLowerCase();
+    return payments.filter(p =>
+      String(p.studentId || '').toLowerCase() === target ||
+      String(p.studentIndexNo || '').toLowerCase() === target
+    );
+  },
+
+  async getChildPayments(studentId = 'std-1') {
+    return this.getStudentPayments(studentId);
+  },
+
+  async submitPayment(paymentData) {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const res = await fetch('/api/payments', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(paymentData)
+        });
+        const data = await res.json();
+        if (res.ok && data && data.success && data.payment) {
+          return data;
+        }
+      }
+    } catch (e) {
+      console.warn('submitPayment fallback:', e.message);
+    }
+
+    await delay();
+    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+    const newPayment = {
+      id: 'pay-' + Date.now(),
+      studentId: paymentData.studentId || 'std-1',
+      studentName: paymentData.studentName || 'Student',
+      studentIndexNo: paymentData.studentIndexNo || '',
+      grade: paymentData.grade || '',
+      month: paymentData.month,
+      amount: Number(paymentData.amount) || 3500,
+      method: paymentData.method || 'Bank Transfer',
+      referenceNo: paymentData.referenceNo || '',
+      slipUrl: paymentData.slipUrl || '',
+      notes: paymentData.notes || '',
+      status: 'Pending',
+      declineReason: '',
+      submittedAt: new Date().toISOString()
+    };
+    payments.unshift(newPayment);
+    setStorageItem(STORAGE_KEYS.PAYMENTS, payments);
+    return { success: true, payment: newPayment };
+  },
+
+  async approvePayment(paymentId) {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const res = await fetch(`/api/payments/${encodeURIComponent(paymentId)}/review`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ status: 'Approved' })
+        });
+        const data = await res.json();
+        if (res.ok && data && data.success) {
+          return data;
+        }
+      }
+    } catch (e) {
+      console.warn('approvePayment fallback:', e.message);
+    }
+
+    await delay();
+    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+    const idx = payments.findIndex(p => p.id === paymentId);
+    if (idx !== -1) {
+      payments[idx] = {
+        ...payments[idx],
+        status: 'Approved',
+        declineReason: '',
+        nextDue: '-',
+        reviewedAt: new Date().toISOString(),
+        reviewedBy: 'Sir Parakum Bandara (Admin)'
+      };
+      setStorageItem(STORAGE_KEYS.PAYMENTS, payments);
+      return { success: true, payment: payments[idx] };
+    }
+    return { success: false, message: 'Payment record not found' };
+  },
+
+  async declinePayment(paymentId, declineReason) {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const res = await fetch(`/api/payments/${encodeURIComponent(paymentId)}/review`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ status: 'Declined', declineReason })
+        });
+        const data = await res.json();
+        if (res.ok && data && data.success) {
+          return data;
+        }
+      }
+    } catch (e) {
+      console.warn('declinePayment fallback:', e.message);
+    }
+
+    await delay();
+    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+    const idx = payments.findIndex(p => p.id === paymentId);
+    if (idx !== -1) {
+      payments[idx] = {
+        ...payments[idx],
+        status: 'Declined',
+        declineReason: declineReason || 'Declined by administrator',
+        reviewedAt: new Date().toISOString(),
+        reviewedBy: 'Sir Parakum Bandara (Admin)'
+      };
+      setStorageItem(STORAGE_KEYS.PAYMENTS, payments);
+      return { success: true, payment: payments[idx] };
+    }
+    return { success: false, message: 'Payment record not found' };
+  },
+
+  async rejectPayment(paymentId, reason) {
+    return this.declinePayment(paymentId, reason);
   }
 };
