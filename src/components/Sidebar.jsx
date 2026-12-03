@@ -17,7 +17,8 @@ import {
   Home,
   ShieldCheck,
   ChevronRight,
-  MessageSquare
+  MessageSquare,
+  ClipboardList
 } from 'lucide-react';
 
 export const Sidebar = ({ isOpen, onClose }) => {
@@ -32,6 +33,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
   const studentNav = [
     { label: 'Dashboard', path: '/student', icon: LayoutDashboard },
     { label: 'Tutorials & Recordings', path: '/student/tutorials', icon: BookOpen },
+    { label: 'Quizzes', path: '/student/quizzes', icon: ClipboardList },
     { label: 'Ask Your Teacher', path: '/student/messages', icon: MessageSquare },
     { label: 'Zoom Classes', path: '/student/zoom', icon: Video },
     { label: 'My Profile', path: '/student/profile', icon: User }

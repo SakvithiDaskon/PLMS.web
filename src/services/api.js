@@ -1,5 +1,7 @@
 
 
+import { UPPER_GRADE_CHAPTERS } from '../data/grades8to11CurriculumData';
+
 const STORAGE_KEYS = {
   USERS: 'plms_mock_users',
   ZOOM: 'plms_mock_zoom',
@@ -48,174 +50,7 @@ const initialZoomLinks = [
 
 // ===== UPDATED TODAY: Mathematics Curriculum Seed Data (10 Lessons per Topic) =====
 const initialTopics = [
-  // Grade 11 Topics
-  {
-    id: 'top-1',
-    grade: 'Grade 11',
-    subject: 'Mathematics',
-    name: 'Algebra & Quadratic Equations',
-    description: 'Linear equations, quadratic formula, and algebraic expressions.',
-    lessonsCount: 10,
-    progress: 60
-  },
-  {
-    id: 'top-2',
-    grade: 'Grade 11',
-    subject: 'Mathematics',
-    name: 'Geometry & Circle Theorems',
-    description: 'Circle properties, angles, cyclic quadrilaterals, and theorems.',
-    lessonsCount: 10,
-    progress: 30
-  },
-  {
-    id: 'top-3',
-    grade: 'Grade 11',
-    subject: 'Mathematics',
-    name: 'Trigonometry & Angles of Elevation',
-    description: 'Trigonometric ratios (sin, cos, tan), angles of elevation and depression.',
-    lessonsCount: 10,
-    progress: 15
-  },
-  {
-    id: 'top-4',
-    grade: 'Grade 11',
-    subject: 'Mathematics',
-    name: 'Matrices & Transformations',
-    description: 'Matrix multiplication, inverse calculations, determinants, and coordinate transformations.',
-    lessonsCount: 6,
-    progress: 25
-  },
-  {
-    id: 'top-5',
-    grade: 'Grade 11',
-    subject: 'Mathematics',
-    name: 'Probability & Statistics',
-    description: 'Tree diagrams, independent events, frequency distributions, mean, median, and histograms.',
-    lessonsCount: 9,
-    progress: 50
-  },
-  {
-    id: 'top-6',
-    grade: 'Grade 11',
-    subject: 'Mathematics',
-    name: 'Perimeter, Area & Volumes',
-    description: 'Mensuration formulas for prisms, cylinders, pyramids, cones, and composite solids.',
-    lessonsCount: 7,
-    progress: 15
-  },
-
-  // Grade 10 Topics
-  {
-    id: 'top-7',
-    grade: 'Grade 10',
-    subject: 'Mathematics',
-    name: 'Algebraic Fractions & Formulae',
-    description: 'Simplification of complex fractions, subject change, and simultaneous linear equations.',
-    lessonsCount: 10,
-    progress: 55
-  },
-  {
-    id: 'top-8',
-    grade: 'Grade 10',
-    subject: 'Mathematics',
-    name: 'Pythagoras Theorem & Triangles',
-    description: 'Right-angled triangles, geometric proofs, and congruent triangle problems.',
-    lessonsCount: 8,
-    progress: 70
-  },
-  {
-    id: 'top-9',
-    grade: 'Grade 10',
-    subject: 'Mathematics',
-    name: 'Logarithms & Scientific Indices',
-    description: 'Laws of indices, logarithmic conversions, characteristic, and mantissa application.',
-    lessonsCount: 7,
-    progress: 30
-  },
-  {
-    id: 'top-10',
-    grade: 'Grade 10',
-    subject: 'Mathematics',
-    name: 'Sets & Venn Diagrams',
-    description: 'Universal sets, subsets, intersections, unions, and shaded region problems.',
-    lessonsCount: 6,
-    progress: 85
-  },
-  {
-    id: 'top-11',
-    grade: 'Grade 10',
-    subject: 'Mathematics',
-    name: 'Surface Area & Prisms',
-    description: 'Cross-sectional area calculations, surface areas, and cylinder mensuration.',
-    lessonsCount: 9,
-    progress: 20
-  },
-  {
-    id: 'top-12',
-    grade: 'Grade 10',
-    subject: 'Mathematics',
-    name: 'Linear Graphs & Gradients',
-    description: 'Plotting lines, finding gradient m and intercept c from coordinates and equations.',
-    lessonsCount: 8,
-    progress: 45
-  },
-
-  // Grade 9 Topics
-  {
-    id: 'top-13',
-    grade: 'Grade 9',
-    subject: 'Mathematics',
-    name: 'Linear Equations & Graphs',
-    description: 'Single-variable equations, coordinate axes, and plotting straight lines on Cartesian plane.',
-    lessonsCount: 8,
-    progress: 60
-  },
-  {
-    id: 'top-14',
-    grade: 'Grade 9',
-    subject: 'Mathematics',
-    name: 'Financial Mathematics & Profit',
-    description: 'Calculating percentage profit, loss, discounts, and simple annual interest.',
-    lessonsCount: 6,
-    progress: 75
-  },
-  {
-    id: 'top-15',
-    grade: 'Grade 9',
-    subject: 'Mathematics',
-    name: 'Angles & Parallel Lines',
-    description: 'Parallel line properties, alternate angles, corresponding angles, and triangle theorems.',
-    lessonsCount: 7,
-    progress: 40
-  },
-  {
-    id: 'top-16',
-    grade: 'Grade 9',
-    subject: 'Mathematics',
-    name: 'Fractions & Decimal Operations',
-    description: 'Order of operations, reciprocal multiplication, and rational number conversions.',
-    lessonsCount: 6,
-    progress: 90
-  },
-  {
-    id: 'top-17',
-    grade: 'Grade 9',
-    subject: 'Mathematics',
-    name: 'Perimeter & Area of Plane Figures',
-    description: 'Composite figures, parallelograms, trapeziums, and triangular boundary areas.',
-    lessonsCount: 8,
-    progress: 35
-  },
-  {
-    id: 'top-18',
-    grade: 'Grade 9',
-    subject: 'Mathematics',
-    name: 'Ratio, Rate & Proportion',
-    description: 'Dividing quantities in ratio and calculating speed, distance, and time relationships.',
-    lessonsCount: 5,
-    progress: 50
-  }
-,
+  ...UPPER_GRADE_CHAPTERS,
 
   // Grade 6 Topics (Units 1, 2, and 3 - Unit 1 covered on topic 1)
   // --- Unit 1 (1 වන වාරය) ---
@@ -1412,7 +1247,9 @@ export const apiService = {
   // Get Mathematics topics for the student's grade
   async getMathematicsTopics(grade) {
     try {
-      const response = await fetch(`/api/topics?grade=${encodeURIComponent(grade || '')}`);
+      const response = await fetch(`/api/topics?grade=${encodeURIComponent(grade || '')}`, {
+        headers: getAuthHeaders()
+      });
       const data = await response.json();
       if (data && data.success && Array.isArray(data.topics) && data.topics.length > 0) {
         return data.topics;
@@ -1422,18 +1259,38 @@ export const apiService = {
     }
 
     await delay();
-    const topics = getStorageItem(STORAGE_KEYS.TOPICS, initialTopics);
+    const topics = initialTopics;
     if (!grade) return [];
 
     // Normalize grade search (e.g. "Grade 11 (O/L Mathematics)" -> "11")
-    const match = grade.match(/Grade\s*(\d+)/i) || grade.match(/(\d+)/);
+    const match = String(grade).match(/Grade\s*(\d+)/i) || String(grade).match(/(\d+)/);
     const gradeNum = match ? match[1] : null;
 
     if (gradeNum) {
-      return topics.filter(t => t.grade.includes(gradeNum));
+      return topics.filter(t => {
+        const m = String(t.grade || '').match(/(\d+)/);
+        return m && m[1] === gradeNum;
+      });
     }
 
-    return topics.filter(t => t.grade.toLowerCase().includes(grade.toLowerCase()));
+    return topics.filter(t => String(t.grade || '').toLowerCase().includes(String(grade).toLowerCase()));
+  },
+
+  async updateTopicProgress(topicId, progress, completedModules) {
+    try {
+      const response = await fetch(`/api/topics/${encodeURIComponent(topicId)}/progress`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeaders()
+        },
+        body: JSON.stringify({ progress, completedModules })
+      });
+      return await response.json();
+    } catch (e) {
+      console.warn('updateTopicProgress error:', e.message);
+      return { success: false, message: e.message };
+    }
   },
 
   // Calendar
@@ -1695,16 +1552,39 @@ export const apiService = {
     return { success: false, recordings: [], tutorials: [], notes: [], youtube: [], quizzes: [] };
   },
 
-  async submitQuizAttempt(quizId, answers) {
+  async submitQuizAttempt(quizId, answersOrPayload) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      const payload = Array.isArray(answersOrPayload) ? { answers: answersOrPayload } : (answersOrPayload || {});
       const res = await fetch(`/api/lessons/quiz/${encodeURIComponent(quizId)}/submit`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
-        body: JSON.stringify({ answers })
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async saveVideoProgress(recId, payload) {
+    try {
+      const res = await fetch(`/api/lessons/youtube/${encodeURIComponent(recId)}/progress`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(payload || {})
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async uploadLearningFile(fileName, dataUrl, category = 'documents') {
+    try {
+      const res = await fetch('/api/lessons/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify({ fileName, dataUrl, category })
       });
       return await res.json();
     } catch (e) {
@@ -1714,13 +1594,22 @@ export const apiService = {
 
   async createLessonRecording(data) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch('/api/lessons/recordings', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async updateLessonRecording(id, data) {
+    try {
+      const res = await fetch(`/api/lessons/recordings/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
         body: JSON.stringify(data)
       });
       return await res.json();
@@ -1731,10 +1620,9 @@ export const apiService = {
 
   async deleteLessonRecording(id) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch(`/api/lessons/recordings/${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        headers: getAuthHeaders()
       });
       return await res.json();
     } catch (e) {
@@ -1744,13 +1632,22 @@ export const apiService = {
 
   async createLessonTutorial(data) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch('/api/lessons/tutorials', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async updateLessonTutorial(id, data) {
+    try {
+      const res = await fetch(`/api/lessons/tutorials/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
         body: JSON.stringify(data)
       });
       return await res.json();
@@ -1761,10 +1658,9 @@ export const apiService = {
 
   async deleteLessonTutorial(id) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch(`/api/lessons/tutorials/${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        headers: getAuthHeaders()
       });
       return await res.json();
     } catch (e) {
@@ -1774,13 +1670,22 @@ export const apiService = {
 
   async createLessonNote(data) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch('/api/lessons/notes', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async updateLessonNote(id, data) {
+    try {
+      const res = await fetch(`/api/lessons/notes/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
         body: JSON.stringify(data)
       });
       return await res.json();
@@ -1791,10 +1696,9 @@ export const apiService = {
 
   async deleteLessonNote(id) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch(`/api/lessons/notes/${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        headers: getAuthHeaders()
       });
       return await res.json();
     } catch (e) {
@@ -1804,13 +1708,22 @@ export const apiService = {
 
   async createYouTubeRec(data) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch('/api/lessons/youtube', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async updateYouTubeRec(id, data) {
+    try {
+      const res = await fetch(`/api/lessons/youtube/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
         body: JSON.stringify(data)
       });
       return await res.json();
@@ -1821,10 +1734,9 @@ export const apiService = {
 
   async deleteYouTubeRec(id) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch(`/api/lessons/youtube/${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        headers: getAuthHeaders()
       });
       return await res.json();
     } catch (e) {
@@ -1834,13 +1746,22 @@ export const apiService = {
 
   async createLessonQuiz(data) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch('/api/lessons/quizzes', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        },
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async updateLessonQuiz(id, data) {
+    try {
+      const res = await fetch(`/api/lessons/quizzes/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
         body: JSON.stringify(data)
       });
       return await res.json();
@@ -1851,10 +1772,67 @@ export const apiService = {
 
   async deleteLessonQuiz(id) {
     try {
-      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       const res = await fetch(`/api/lessons/quizzes/${encodeURIComponent(id)}`, {
         method: 'DELETE',
-        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+        headers: getAuthHeaders()
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async getQuizSubmissions(quizId) {
+    try {
+      const res = await fetch(`/api/lessons/quizzes/${encodeURIComponent(quizId)}/submissions`, {
+        headers: getAuthHeaders()
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, submissions: [] };
+    }
+  },
+
+  async getStudentQuizzes(grade = '') {
+    try {
+      const q = grade ? `?grade=${encodeURIComponent(grade)}` : '';
+      const res = await fetch(`/api/lessons/student-quizzes${q}`, {
+        headers: getAuthHeaders()
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return { success: false, status: res.status, message: data?.message || 'Failed to load quizzes.' };
+      }
+      return data;
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async startQuizAttempt(quizId, draftAnswers) {
+    try {
+      const body = draftAnswers !== undefined ? { draftAnswers } : {};
+      const res = await fetch(`/api/lessons/quiz/${encodeURIComponent(quizId)}/start`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return { success: false, status: res.status, message: data?.message || 'Failed to start quiz.' };
+      }
+      return data;
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async gradeAssessmentAttempt(attemptId, score, teacherFeedback) {
+    try {
+      const res = await fetch(`/api/lessons/attempts/${encodeURIComponent(attemptId)}/grade`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify({ score, teacherFeedback })
       });
       return await res.json();
     } catch (e) {

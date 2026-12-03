@@ -67,6 +67,7 @@ export const AppContent = () => {
             <Route element={<ProtectedRoute allowedRoles={['student', 'admin']} />}>
               <Route path="/student" element={<StudentDashboard />} />
               <Route path="/student/tutorials" element={<StudentDashboard />} />
+              <Route path="/student/quizzes" element={<StudentDashboard />} />
               <Route path="/student/messages" element={<StudentDashboard />} />
               <Route path="/student/profile" element={<Profile />} />
               <Route path="/student/zoom" element={<ZoomLinks />} />

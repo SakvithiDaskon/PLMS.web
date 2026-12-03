@@ -92,33 +92,89 @@ export async function seedLearningResources() {
     'Sir Parakum Bandara'
   ]);
 
-  // Grade 6 YouTube Recommendations
+  // Grade 6 YouTube Recommendations (with interactive in-video playtime quiz checkpoints)
+  const g6Video1Quizzes = [
+    {
+      id: 'v1-q1',
+      timestampSeconds: 15,
+      questionText: 'අප අවට පරිසරයේ ඇති වෘත්තාකාර හැඩයක් සහිත ද්‍රව්‍යයක් වන්නේ කුමක්ද?',
+      options: ['පොතක පිටුව', 'රුපියල් 10 කාසිය', 'පැන්සල් පෙට්ටිය', 'ත්‍රිකෝණාකාර කොඩිය'],
+      correctAnswer: 1,
+      explanation: 'කාසියක් රවුම් හෙවත් වෘත්තාකාර හැඩයකින් යුක්ත වේ.'
+    },
+    {
+      id: 'v1-q2',
+      timestampSeconds: 45,
+      questionText: 'වෘත්තයක් ඇඳීම සඳහා පන්ති කාමරයේදී භාවිත කළ නොහැකි ද්‍රව්‍යය කුමක්ද?',
+      options: ['වීදුරු බඳුනක පතුල', 'වළල්ලක්', 'බෝතල් පියනක්', 'කෙළින් අඩිරූලක් පමණක්'],
+      correctAnswer: 3,
+      explanation: 'වළලු, පියන් හෝ කවකටු භාවිතයෙන් වෘත්ත ඇඳිය හැකි නමුත් සරල අඩිරූලකින් පමණක් වෘත්තයක් ඇඳිය නොහැක.'
+    },
+    {
+      id: 'v1-q3',
+      timestampSeconds: 90,
+      questionText: 'වෘත්තයක මැද පිහිටි ස්ථාවර ලක්ෂ්‍යය හඳුන්වන්නේ කෙසේද?',
+      options: ['පරිධිය', 'කේන්ද්‍රය (Center)', 'අරය', 'විෂ්කම්භය'],
+      correctAnswer: 1,
+      explanation: 'වෘත්තයේ හරි මැද පිහිටි ලක්ෂ්‍යය කේන්ද්‍රය නම් වේ.'
+    }
+  ];
+
+  const g6Video2Quizzes = [
+    {
+      id: 'v2-q1',
+      timestampSeconds: 20,
+      questionText: 'වෘත්තයක් තුළ, වෘත්තය මත සහ වෘත්තයෙන් පිටත පිහිටීම් අනුව වෘත්තයේ කේන්ද්‍රය පිහිටන්නේ කොතැනද?',
+      options: ['වෘත්තයෙන් පිටත', 'වෘත්තය තුළ', 'වෘත්තය මත', 'ඉහත කිසිවක් නොවේ'],
+      correctAnswer: 1,
+      explanation: 'වෘත්තයේ කේන්ද්‍රය සැමවිටම වෘත්තය ඇතුළත (වෘත්තය තුළ) පිහිටයි.'
+    },
+    {
+      id: 'v2-q2',
+      timestampSeconds: 55,
+      questionText: 'වෘත්තාකාර ආස්තරය (Circular Lamina) යනු කුමක්ද?',
+      options: ['වෘත්තයේ මායිම පමණි', 'වෘත්තය සහ එය තුළ ඇති තල ප්‍රදේශයයි', 'සරල රේඛාවකි', 'කේන්ද්‍ර ලක්ෂ්‍යය පමණි'],
+      correctAnswer: 1,
+      explanation: 'වෘත්තයක මායිමෙන් වටවූ සම්පූර්ණ ඇතුළත තල ප්‍රදේශය වෘත්තාකාර ආස්තරයක් ලෙස හැඳින්වේ.'
+    },
+    {
+      id: 'v2-q3',
+      timestampSeconds: 105,
+      questionText: 'වෘත්ත කිහිපයක් භාවිතයෙන් රටා නිර්මාණය කිරීමේදී වෘත්ත පිහිටිය හැක්කේ කෙසේද?',
+      options: ['එකිනෙක ඡේදනය වෙමින් හෝ ස්පර්ශ වෙමින්', 'කිසිදා ස්පර්ශ නොවී පමණි', 'සරල රේඛා ලෙස පමණි', 'ත්‍රිකෝණ ලෙස පමණි'],
+      correctAnswer: 0,
+      explanation: 'වෘත්ත එකිනෙක ඡේදනය වෙමින් හා ස්පර්ශ වෙමින් විවිධ අලංකාර රටා නිර්මාණය කළ හැක.'
+    }
+  ];
+
   await pool.query(`
-    INSERT INTO lesson_youtube_recommendations (grade, subject, topic_id, lesson_index, lesson_title, title, youtube_url, channel_name, description, thumbnail_url)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?),
-           (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    INSERT INTO lesson_youtube_recommendations (grade, subject, topic_id, lesson_index, lesson_title, title, youtube_url, channel_name, description, thumbnail_url, video_quizzes)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?),
+           (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
   `, [
     'Grade 6',
     'Mathematics',
     g6TopicId,
     0,
     g6LessonTitle,
-    'Grade 6 Mathematics - Circles (වෘත්ත) - Lesson 01 Video Lesson',
-    'https://www.youtube.com/watch?v=4y_v1mB9i70',
-    'National Institute of Education (NIE)',
-    'Official educational broadcast explaining circular objects, center, diameter, and radius for Sri Lankan Grade 6 students.',
-    'https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=600&q=80',
+    'පාඩම 1 වෘත්ත - 6 ශ්‍රේණිය සඳහා ගණිත සැසිය',
+    'https://youtu.be/AKk9Af3_61M?si=i6_6FrrJXJ1HtIs-',
+    'DP Education - ගණිතය',
+    'Grade 6 Mathematics Lesson 01 (Circles / වෘත්ත) full lesson with interactive checkpoint quizzes during video playback.',
+    'https://i.ytimg.com/vi/AKk9Af3_61M/hqdefault.jpg',
+    JSON.stringify(g6Video1Quizzes),
 
     'Grade 6',
     'Mathematics',
     g6TopicId,
     0,
     g6LessonTitle,
-    '6 ශ්‍රේණිය ගණිතය - 01 පාඩම වෘත්ත (Circles Sinhala Medium)',
-    'https://www.youtube.com/watch?v=0wCC3aVudGQ',
-    'e-Thaksalawa Learning Hub',
-    'Interactive classroom presentation covering circles and practical activities from the national textbook.',
-    'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=600&q=80'
+    'වෘත්ත (1 පාඩම - නිපුණතා මට්ටම 24.1) - 6 ශ්‍රේණිය (ගණිතය)',
+    'https://youtu.be/2yS7s22w6-Y?si=N67z2yjZg7-ZuQS3',
+    'Channel NIE',
+    'National Institute of Education (NIE) Grade 6 Mathematics lesson covering Circles & Competency Level 24.1 with in-video quiz checkpoints.',
+    'https://i.ytimg.com/vi/2yS7s22w6-Y/hqdefault.jpg',
+    JSON.stringify(g6Video2Quizzes)
   ]);
 
   // Grade 6 Quiz

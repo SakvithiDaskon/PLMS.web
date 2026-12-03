@@ -1,5 +1,12 @@
 import { getPool } from '../config/db.js';
 
+async function ensureColumn(pool, tableName, colName, alterSql) {
+  const [cols] = await pool.query(`SHOW COLUMNS FROM \`${tableName}\` LIKE ?`, [colName]);
+  if (!cols || cols.length === 0) {
+    await pool.query(`ALTER TABLE \`${tableName}\` ADD COLUMN ${alterSql}`);
+  }
+}
+
 export async function createLearningTables() {
   const pool = getPool();
   console.log('Creating PLMS Learning Resource and Messaging tables...');
@@ -74,10 +81,21 @@ export async function createLearningTables() {
       channel_name VARCHAR(150) NOT NULL,
       description TEXT,
       thumbnail_url VARCHAR(500),
+      video_quizzes JSON NULL,
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
       INDEX idx_grade_topic (grade, topic_id, lesson_index)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
   `);
+
+  // Ensure video_quizzes column exists on pre-existing tables
+  try {
+    const [cols] = await pool.query(`SHOW COLUMNS FROM lesson_youtube_recommendations LIKE 'video_quizzes'`);
+    if (!cols || cols.length === 0) {
+      await pool.query(`ALTER TABLE lesson_youtube_recommendations ADD COLUMN video_quizzes JSON NULL AFTER thumbnail_url`);
+    }
+  } catch (err) {
+    console.warn('Column check warning (video_quizzes):', err.message);
+  }
 
   // 5. Lesson Quizzes
   await pool.query(`
@@ -144,7 +162,67 @@ export async function createLearningTables() {
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
   `);
 
-  console.log('✓ All 7 PLMS Learning Resource and Messaging tables verified & created successfully.');
+  // 8. Per-Student Topic & Module Progress Tracking
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS student_topic_progress (
+      progress_id INT AUTO_INCREMENT PRIMARY KEY,
+      user_id INT NOT NULL,
+      topic_id INT NOT NULL,
+      progress_pct INT NOT NULL DEFAULT 0,
+      completed_modules JSON NULL,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      UNIQUE KEY uniq_user_topic (user_id, topic_id),
+      INDEX idx_user (user_id),
+      INDEX idx_topic (topic_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `);
+
+  // 9. Per-Student Interactive Video & Video Quiz Progress
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS student_video_progress (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      user_id INT NOT NULL,
+      rec_id INT NOT NULL,
+      answers JSON NULL,
+      score INT NOT NULL DEFAULT 0,
+      total_marks INT NOT NULL DEFAULT 0,
+      watched BOOLEAN NOT NULL DEFAULT FALSE,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      UNIQUE KEY uniq_user_rec (user_id, rec_id),
+      INDEX idx_user (user_id),
+      INDEX idx_rec (rec_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  `);
+
+  // Ensure enhancement columns exist on pre-existing tables without modifying existing rows
+  try {
+    await ensureColumn(pool, 'lesson_recordings', 'is_demo', 'is_demo BOOLEAN NOT NULL DEFAULT FALSE');
+    await ensureColumn(pool, 'lesson_tutorials', 'resource_category', "resource_category ENUM('tutorial','revision_sheet') NOT NULL DEFAULT 'tutorial'");
+    await ensureColumn(pool, 'lesson_tutorials', 'is_demo', 'is_demo BOOLEAN NOT NULL DEFAULT FALSE');
+    await ensureColumn(pool, 'lesson_notes', 'is_demo', 'is_demo BOOLEAN NOT NULL DEFAULT FALSE');
+    await ensureColumn(pool, 'lesson_youtube_recommendations', 'is_demo', 'is_demo BOOLEAN NOT NULL DEFAULT FALSE');
+    await ensureColumn(pool, 'lesson_quizzes', 'assessment_type', "assessment_type ENUM('quiz','assignment') NOT NULL DEFAULT 'quiz'");
+    await ensureColumn(pool, 'lesson_quizzes', 'due_date', 'due_date DATETIME NULL');
+    await ensureColumn(pool, 'lesson_quizzes', 'available_from', 'available_from DATETIME NULL');
+    await ensureColumn(pool, 'lesson_quizzes', 'is_published', 'is_published BOOLEAN NOT NULL DEFAULT TRUE');
+    await ensureColumn(pool, 'lesson_quizzes', 'allow_retake', 'allow_retake BOOLEAN NOT NULL DEFAULT TRUE');
+    await ensureColumn(pool, 'lesson_quizzes', 'allow_review', 'allow_review BOOLEAN NOT NULL DEFAULT TRUE');
+    await ensureColumn(pool, 'lesson_quizzes', 'attachment_url', 'attachment_url VARCHAR(500) NULL');
+    await ensureColumn(pool, 'lesson_quizzes', 'is_demo', 'is_demo BOOLEAN NOT NULL DEFAULT FALSE');
+    await ensureColumn(pool, 'student_quiz_attempts', 'submission_text', 'submission_text TEXT NULL');
+    await ensureColumn(pool, 'student_quiz_attempts', 'submission_file_url', 'submission_file_url VARCHAR(500) NULL');
+    await ensureColumn(pool, 'student_quiz_attempts', 'teacher_feedback', 'teacher_feedback TEXT NULL');
+    await ensureColumn(pool, 'student_quiz_attempts', 'status', "status ENUM('in_progress','submitted','graded') NOT NULL DEFAULT 'submitted'");
+    await ensureColumn(pool, 'student_quiz_attempts', 'started_at', 'started_at DATETIME NULL');
+    await ensureColumn(pool, 'student_quiz_attempts', 'draft_answers', 'draft_answers JSON NULL');
+    await ensureColumn(pool, 'student_quiz_attempts', 'graded_at', 'graded_at DATETIME NULL');
+    await ensureColumn(pool, 'student_quiz_attempts', 'graded_by', 'graded_by VARCHAR(150) NULL');
+    await pool.query("ALTER TABLE student_quiz_attempts MODIFY COLUMN status ENUM('in_progress','submitted','graded') NOT NULL DEFAULT 'submitted'");
+  } catch (err) {
+    console.warn('Enhancement column migration warning:', err.message);
+  }
+
+  console.log('✓ All PLMS Learning Resource, Progress, and Messaging tables verified & created successfully.');
 }
 
 if (process.argv[1]?.endsWith('create_learning_tables.js')) {
