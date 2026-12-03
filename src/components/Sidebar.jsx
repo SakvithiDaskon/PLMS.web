@@ -36,6 +36,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
     { label: 'Quizzes', path: '/student/quizzes', icon: ClipboardList },
     { label: 'Ask Your Teacher', path: '/student/messages', icon: MessageSquare },
     { label: 'Zoom Classes', path: '/student/zoom', icon: Video },
+    { label: 'Payments', path: '/student/payments', icon: CreditCard },
     { label: 'My Profile', path: '/student/profile', icon: User }
   ];
 
@@ -53,7 +54,9 @@ export const Sidebar = ({ isOpen, onClose }) => {
     { label: 'Admin Dashboard', path: '/admin', icon: LayoutDashboard },
     { label: 'Zoom Schedules', path: '/admin/zoom', icon: Video },
     { label: 'Student Management', path: '/admin/students', icon: Users },
+    { label: 'Parent Management', path: '/admin/parents', icon: UserPlus },
     { label: 'Grade Manager', path: '/admin/grades', icon: Award },
+    { label: 'Payments', path: '/admin/payments', icon: CreditCard },
     { label: 'Learning Content', path: '/admin/learning', icon: BookOpen },
     { label: 'Messages', path: '/admin/messages', icon: MessageSquare },
   ];

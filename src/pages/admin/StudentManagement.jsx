@@ -175,7 +175,7 @@ export const StudentManagement = () => {
 
                     {/* Phone */}
                     <td className="py-3.5 px-4 font-semibold text-slate-700">
-                      {std.phone || '+94 77 123 4567'}
+                      {std.phone || '0771234567'}
                     </td>
 
                     {/* Enrolled Grade */}
@@ -256,9 +256,11 @@ export const StudentManagement = () => {
                 <input
                   type="tel"
                   required
+                  maxLength={10}
+                  inputMode="numeric"
                   value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  placeholder="+94 77 123 4567"
+                  onChange={(e) => setFormData({ ...formData, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
+                  placeholder="0771234567"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] text-slate-900 text-xs font-semibold focus:outline-none focus:border-[#003153]"
                 />
               </div>

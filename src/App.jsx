@@ -16,6 +16,7 @@ import HowToRegister from './pages/public/HowToRegister';
 import StudentDashboard from './pages/student/StudentDashboard';
 import Profile from './pages/student/Profile';
 import ZoomLinks from './pages/student/ZoomLinks';
+import StudentPayments from './pages/student/StudentPayments';
 
 // Parent Pages
 import ParentDashboard from './pages/parent/ParentDashboard';
@@ -27,11 +28,13 @@ import ChildPayments from './pages/parent/ChildPayments';
 // Admin Pages
 import AdminDashboard from './pages/admin/AdminDashboard';
 import StudentManagement from './pages/admin/StudentManagement';
+import ParentManagement from './pages/admin/ParentManagement';
 import ZoomManagement from './pages/admin/ZoomManagement';
 import GradeManagement from './pages/admin/GradeManagement';
 import GradeView from './pages/admin/GradeView';
 import LearningContentManager from './pages/admin/LearningContentManager';
 import AdminMessages from './pages/admin/AdminMessages';
+import PaymentManagement from './pages/admin/PaymentManagement';
 
 export const AppContent = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -71,6 +74,7 @@ export const AppContent = () => {
               <Route path="/student/messages" element={<StudentDashboard />} />
               <Route path="/student/profile" element={<Profile />} />
               <Route path="/student/zoom" element={<ZoomLinks />} />
+              <Route path="/student/payments" element={<StudentPayments />} />
             </Route>
 
             {/* Parent Protected Routes */}
@@ -87,10 +91,12 @@ export const AppContent = () => {
               <Route path="/admin" element={<AdminDashboard />} />
               <Route path="/admin/zoom" element={<ZoomManagement />} />
               <Route path="/admin/students" element={<StudentManagement />} />
+              <Route path="/admin/parents" element={<ParentManagement />} />
               <Route path="/admin/grades" element={<GradeManagement />} />
               <Route path="/admin/grade/:gradeId" element={<GradeView />} />
               <Route path="/admin/learning" element={<LearningContentManager />} />
               <Route path="/admin/messages" element={<AdminMessages />} />
+              <Route path="/admin/payments" element={<PaymentManagement />} />
             </Route>
 
             <Route path="*" element={<Home />} />

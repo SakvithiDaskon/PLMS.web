@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { apiService } from '../../services/api';
 import {
@@ -566,7 +566,7 @@ export const StudentDashboard = () => {
         </div>
 
         {/* Floating Payment Status Card */}
-        <div className="hidden lg:flex absolute right-6 top-6 z-20">
+        <Link to="/student/payments" className="hidden lg:flex absolute right-6 top-6 z-20 hover:scale-[1.02] transition-transform">
           <div className="px-4 py-2.5 rounded-xl bg-white/95 backdrop-blur-md border border-white/50 shadow-lg text-slate-800">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
@@ -589,10 +589,10 @@ export const StudentDashboard = () => {
               )}
             </div>
             <p className="text-[10px] text-slate-500 font-semibold mt-1">
-              Next due: <span className="font-bold text-slate-700">{paymentInfo?.nextDue || '-'}</span>
+              Next due: <span className="font-bold text-slate-700">{paymentInfo?.nextDue || '-'}</span> · Click to pay
             </p>
           </div>
-        </div>
+        </Link>
       </div>
 
       {/* ── TAB 1: Dashboard View (Overview + Calendar + Topics) ── */}

@@ -43,7 +43,7 @@ function formatUserRow(row) {
       name: row.admin_name || 'Sir Parakum Bandara (Admin)',
       email: row.email,
       role: 'admin',
-      phone: row.admin_phone || '+94 77 000 1122',
+      phone: row.admin_phone || '0770001122',
       designation: row.designation || 'Head Educator & Admin'
     };
   } else {
@@ -64,6 +64,7 @@ export async function login(req, res, _next) {
     const { email, password, role } = req.body;
     const pool = getPool();
     const query = (email || '').trim().toLowerCase();
+    const requestedRole = (role || '').trim().toLowerCase();
 
     if (!query || !password) {
       return res.status(400).json({
@@ -72,66 +73,125 @@ export async function login(req, res, _next) {
       });
     }
 
-    // Query user by email OR student_id
-    const [rows] = await pool.query(`
-      SELECT 
-        u.user_id,
-        u.email,
-        u.password_hash,
-        u.is_active,
-        r.role_name,
-        sd.id AS student_record_id,
-        sd.student_id,
-        sd.full_name AS student_name,
-        sd.grade,
-        sd.phone_number AS student_phone,
-        sd.profile_picture,
-        sd.enrolled_at,
-        ad.admin_id,
-        ad.full_name AS admin_name,
-        ad.phone_number AS admin_phone,
-        ad.designation,
-        pd.parent_id,
-        pd.full_name AS parent_name,
-        pd.phone_number AS parent_phone,
-        pd.occupation
-      FROM users u
-      INNER JOIN roles r ON u.role_id = r.role_id
-      LEFT JOIN student_details sd ON u.user_id = sd.user_id
-      LEFT JOIN admin_details ad ON u.user_id = ad.user_id
-      LEFT JOIN parent_details pd ON u.user_id = pd.user_id
-      WHERE (LOWER(u.email) = ? OR LOWER(COALESCE(sd.student_id, '')) = ?)
-        AND u.is_active = TRUE
-      LIMIT 1;
-    `, [query, query]);
+    if (!requestedRole || !['student', 'parent', 'admin'].includes(requestedRole)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please select a valid login role.'
+      });
+    }
+
+    let rows = [];
+    if (requestedRole === 'parent') {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS parent_student_links (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          parent_id INT NOT NULL,
+          student_id INT NOT NULL,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE KEY unique_parent_student (parent_id, student_id)
+        );
+      `);
+
+      const [parentRows] = await pool.query(`
+        SELECT DISTINCT
+          u.user_id,
+          u.email,
+          u.password_hash,
+          u.is_active,
+          r.role_name,
+          NULL AS student_record_id,
+          NULL AS student_id,
+          NULL AS student_name,
+          NULL AS grade,
+          NULL AS student_phone,
+          NULL AS profile_picture,
+          NULL AS enrolled_at,
+          NULL AS admin_id,
+          NULL AS admin_name,
+          NULL AS admin_phone,
+          NULL AS designation,
+          pd.parent_id,
+          pd.full_name AS parent_name,
+          pd.phone_number AS parent_phone,
+          pd.occupation
+        FROM users u
+        INNER JOIN roles r ON u.role_id = r.role_id
+        INNER JOIN parent_details pd ON u.user_id = pd.user_id
+        LEFT JOIN parent_student_links psl ON pd.parent_id = psl.parent_id
+        LEFT JOIN student_details linked_sd ON psl.student_id = linked_sd.id
+        WHERE r.role_name = 'parent'
+          AND u.is_active = TRUE
+          AND (
+            LOWER(u.email) = ?
+            OR LOWER(COALESCE(pd.phone_number, '')) = ?
+            OR LOWER(COALESCE(linked_sd.student_id, '')) = ?
+          );
+      `, [query, query, query]);
+      rows = parentRows;
+    } else {
+      const [otherRows] = await pool.query(`
+        SELECT 
+          u.user_id,
+          u.email,
+          u.password_hash,
+          u.is_active,
+          r.role_name,
+          sd.id AS student_record_id,
+          sd.student_id,
+          sd.full_name AS student_name,
+          sd.grade,
+          sd.phone_number AS student_phone,
+          sd.profile_picture,
+          sd.enrolled_at,
+          ad.admin_id,
+          ad.full_name AS admin_name,
+          ad.phone_number AS admin_phone,
+          ad.designation,
+          pd.parent_id,
+          pd.full_name AS parent_name,
+          pd.phone_number AS parent_phone,
+          pd.occupation
+        FROM users u
+        INNER JOIN roles r ON u.role_id = r.role_id
+        LEFT JOIN student_details sd ON u.user_id = sd.user_id
+        LEFT JOIN admin_details ad ON u.user_id = ad.user_id
+        LEFT JOIN parent_details pd ON u.user_id = pd.user_id
+        WHERE (LOWER(u.email) = ? OR LOWER(COALESCE(sd.student_id, '')) = ?)
+          AND u.is_active = TRUE
+        LIMIT 1;
+      `, [query, query]);
+      rows = otherRows;
+    }
 
     if (!rows || rows.length === 0) {
       return res.status(401).json({
         success: false,
-        message: 'No account found with this Student ID or email. Please register first.'
+        message: requestedRole === 'parent'
+          ? 'No parent account found for this Student ID, phone, or email.'
+          : 'No account found with this Student ID or email. Please register first.'
       });
     }
 
-    const row = rows[0];
-
-    // Verify Password
-    if (!verifyPassword(password, row.password_hash)) {
+    const matchedRow = rows.find(r => verifyPassword(password, r.password_hash));
+    if (!matchedRow) {
       return res.status(401).json({
         success: false,
         message: 'Invalid password. Please check your credentials.'
       });
     }
 
-    // Verify Role
-    if (role && row.role_name !== role) {
+    const row = matchedRow;
+
+    // Strictly enforce selected login portal role
+    if (row.role_name !== requestedRole) {
       return res.status(403).json({
         success: false,
-        message: `This account is registered as a ${row.role_name}, not ${role}.`
+        message: `This account is registered as a ${row.role_name}, not ${requestedRole}.`
       });
     }
 
     // Update last_login timestamp asynchronously
-    pool.query('UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE user_id = ?', [row.user_id]).catch(() => {});
+    pool.query('UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE user_id = ?', [row.user_id]).catch(() => { });
 
     // Format user profile object for client
     const user = formatUserRow(row);
@@ -214,6 +274,13 @@ export async function register(req, res, next) {
     return res.status(400).json({
       success: false,
       message: 'Name, email, and password are required for registration.'
+    });
+  }
+
+  if (formData.phone && !/^\d{1,10}$/.test(String(formData.phone).trim())) {
+    return res.status(400).json({
+      success: false,
+      message: 'Phone number must be at most 10 digits without +94.'
     });
   }
 

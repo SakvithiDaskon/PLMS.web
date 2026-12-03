@@ -13,6 +13,7 @@ import zoomRoutes from './routes/zoomRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import learningRoutes from './routes/learningRoutes.js';
 import messageRoutes from './routes/messageRoutes.js';
+import paymentRoutes from './routes/paymentRoutes.js';
 import { createLearningTables } from './scripts/create_learning_tables.js';
 
 // Auto-create learning tables on startup
@@ -63,6 +64,7 @@ app.use('/api/zoom', zoomRoutes);
 app.use('/api', adminRoutes);
 app.use('/api/lessons', learningRoutes);
 app.use('/api/messages', messageRoutes);
+app.use('/api/payments', paymentRoutes);
 
 // 404 handler for unhandled /api calls
 app.use('/api', (req, res) => {
