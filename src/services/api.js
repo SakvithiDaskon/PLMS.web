@@ -715,6 +715,36 @@ export const apiService = {
     return getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
   },
 
+  async getChildDetails(parentUserId = null, linkedStudentIds = []) {
+    try {
+      const response = await fetch('/api/parent/child', {
+        headers: getAuthHeaders()
+      });
+      const data = await response.json();
+      if (response.ok && data && data.success && data.child) {
+        return data.child;
+      }
+    } catch (e) {
+      console.warn('API getChildDetails fallback:', e.message);
+    }
+
+    if (Array.isArray(linkedStudentIds) && linkedStudentIds.length > 0) {
+      const student = await this.getStudentById(linkedStudentIds[0]);
+      if (student) return student;
+    }
+
+    await delay();
+    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
+    const parent = users.find(
+      u => u.role === 'parent' && (u.id === parentUserId || u.userId === parentUserId)
+    );
+    const targetId = parent?.linkedStudentIds?.[0];
+    if (targetId) {
+      return users.find(u => u.role === 'student' && (u.id === targetId || u.studentId === targetId)) || null;
+    }
+    return null;
+  },
+
   async getParentDashboardData(parentId = 'prn-1') {
     await delay();
     const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);

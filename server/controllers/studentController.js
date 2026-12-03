@@ -84,4 +84,55 @@ export async function updateStudentProfile(req, res, next) {
   }
 }
 
+export async function getLinkedChildForParent(req, res, next) {
+  try {
+    const parentUserId = req.user?.userId;
+    if (!parentUserId) {
+      return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
+    const pool = getPool();
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS parent_student_links (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        parent_id INT NOT NULL,
+        student_id INT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE KEY unique_parent_student (parent_id, student_id)
+      );
+    `);
+
+    const [rows] = await pool.query(`
+      SELECT 
+        sd.id,
+        sd.user_id,
+        sd.full_name AS name,
+        sd.phone_number AS phone,
+        sd.grade,
+        sd.student_id AS studentId,
+        sd.enrolled_at AS enrollmentDate,
+        sd.profile_picture AS profilePicture,
+        u.email
+      FROM parent_details pd
+      INNER JOIN parent_student_links psl ON pd.parent_id = psl.parent_id
+      INNER JOIN student_details sd ON psl.student_id = sd.id
+      INNER JOIN users u ON sd.user_id = u.user_id
+      WHERE pd.user_id = ?
+      ORDER BY psl.id ASC
+      LIMIT 1;
+    `, [parentUserId]);
+
+    if (!rows || rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'No linked student found for this parent account.' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      child: formatStudentRow(rows[0])
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export default { getStudentById, updateStudentProfile };
