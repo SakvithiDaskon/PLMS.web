@@ -3,8 +3,6 @@ import {
   BookOpen,
   Layers,
   ChevronRight,
-  ChevronDown,
-  ChevronUp,
   X,
   Check,
   PlayCircle,
@@ -280,8 +278,6 @@ export const MathematicsTopics = ({
 }) => {
   const [activeTopic, setActiveTopic] = useState(null);
   const [selectedTerm, setSelectedTerm] = useState('ALL');
-  const [isMainOpen, setIsMainOpen] = useState(true);
-  const [isSuppOpen, setIsSuppOpen] = useState(true);
 
   const gradeStr = String(studentGrade || topics[0]?.grade || '');
   const gradeNumMatch = gradeStr.match(/(\d+)/);
@@ -320,12 +316,14 @@ export const MathematicsTopics = ({
     return [];
   };
 
-  // Check if topics have multiple terms available
-  const availableTerms = Array.from(new Set(topics.map(t => getTopicTerm(t)).filter(Boolean)));
+  // Check if topics have multiple terms available (Grade 11 is shown as one unified section)
+  const availableTerms = isGrade11
+    ? []
+    : Array.from(new Set(topics.map(t => getTopicTerm(t)).filter(Boolean)));
   const hasMultipleTerms = availableTerms.length > 1;
 
   // Filter topics by selected term
-  const filteredTopics = selectedTerm === 'ALL'
+  const filteredTopics = isGrade11 || selectedTerm === 'ALL'
     ? topics
     : topics.filter(t => getTopicTerm(t) === selectedTerm);
 
@@ -386,8 +384,9 @@ export const MathematicsTopics = ({
     const lessonsCount = topic.lessonsCount || (Array.isArray(topic.modules) ? topic.modules.length : 0);
     const theme = topicThemes[index % topicThemes.length];
     const termLabel = getTopicTerm(topic);
-    const badgeText =
-      termLabel === 'Unit 1' ? 'Unit I' : termLabel === 'Unit 2' ? 'Unit II' : termLabel === 'Unit 3' ? 'Unit III' : termLabel;
+    const badgeText = isGrade11
+      ? '11 ශ්‍රේණිය'
+      : termLabel === 'Unit 1' ? 'Unit I' : termLabel === 'Unit 2' ? 'Unit II' : termLabel === 'Unit 3' ? 'Unit III' : termLabel;
 
     return (
       <div
@@ -455,13 +454,6 @@ export const MathematicsTopics = ({
       </div>
     );
   };
-
-  const grade11MainTopics = isGrade11
-    ? filteredTopics.filter(t => getTopicTerm(t) === 'ප්‍රධාන පාඩම්')
-    : [];
-  const grade11SuppTopics = isGrade11
-    ? filteredTopics.filter(t => getTopicTerm(t) !== 'ප්‍රධාන පාඩම්')
-    : [];
 
   return (
     <div className="space-y-4">
@@ -551,57 +543,6 @@ export const MathematicsTopics = ({
             {isUpperGrade ? 'පාඩම් ඉක්මනින් යාවත්කාලීන කෙරේ.' : 'Topics are being scheduled by Sir Parakum Bandara. Please check back shortly.'}
           </p>
         </div>
-      ) : isGrade11 ? (
-        /* Grade 11: Keep ප්‍රධාන පාඩම් and අතිරේක පාඩම් as two separate sections */
-        <div className="space-y-8">
-          {grade11MainTopics.length > 0 && (
-            <section className="space-y-3">
-              <button
-                type="button"
-                onClick={() => setIsMainOpen(prev => !prev)}
-                className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#e6f0f7] hover:bg-[#dceaf5] border border-[#b0d1e8] transition-colors cursor-pointer"
-              >
-                <h3 className="text-base sm:text-lg font-extrabold text-[#003153]">
-                  ප්‍රධාන පාඩම් ({grade11MainTopics.length})
-                </h3>
-                {isMainOpen ? (
-                  <ChevronUp className="w-5 h-5 text-[#003153]" />
-                ) : (
-                  <ChevronDown className="w-5 h-5 text-[#003153]" />
-                )}
-              </button>
-              {isMainOpen && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {grade11MainTopics.map((topic, index) => renderTopicCard(topic, index))}
-                </div>
-              )}
-            </section>
-          )}
-
-          {grade11SuppTopics.length > 0 && (
-            <section className="space-y-3">
-              <button
-                type="button"
-                onClick={() => setIsSuppOpen(prev => !prev)}
-                className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#e6f0f7] hover:bg-[#dceaf5] border border-[#b0d1e8] transition-colors cursor-pointer"
-              >
-                <h3 className="text-base sm:text-lg font-extrabold text-[#003153]">
-                  අතිරේක පාඩම් ({grade11SuppTopics.length})
-                </h3>
-                {isSuppOpen ? (
-                  <ChevronUp className="w-5 h-5 text-[#003153]" />
-                ) : (
-                  <ChevronDown className="w-5 h-5 text-[#003153]" />
-                )}
-              </button>
-              {isSuppOpen && (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {grade11SuppTopics.map((topic, index) => renderTopicCard(topic, index))}
-                </div>
-              )}
-            </section>
-          )}
-        </div>
       ) : (
         /* Standard Unit topic cards grid */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -622,7 +563,11 @@ export const MathematicsTopics = ({
               <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#e6f0f7] shrink-0">
                 <div>
                   <span className="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-[#e6f0f7] text-[#003153] border border-[#b0d1e8]">
-                    {isUpperGrade ? `${sinhalaCourseTitle} • ${getTopicTerm(activeTopic)}` : `${activeTopic.grade} - ${getTopicTerm(activeTopic)}`}
+                    {isGrade11
+                      ? sinhalaCourseTitle
+                      : isUpperGrade
+                      ? `${sinhalaCourseTitle} • ${getTopicTerm(activeTopic)}`
+                      : `${activeTopic.grade} - ${getTopicTerm(activeTopic)}`}
                   </span>
                   <h3 className="text-lg sm:text-xl font-bold text-slate-900 mt-1">
                     {activeTopic.name}
