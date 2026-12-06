@@ -1,15 +1,23 @@
 import { getPool } from '../config/db.js';
+import { hasApprovedPayment } from '../utils/studentAccess.js';
 
 export async function getClasses(req, res, next) {
   try {
-    const grade = req.query.grade || '';
     const pool = getPool();
+    if (req.user?.role === 'student') {
+      const approved = await hasApprovedPayment(pool, req.user);
+      if (!approved) {
+        return res.status(403).json({
+          success: false,
+          code: 'PAYMENT_APPROVAL_REQUIRED',
+          message: 'Class schedules and Zoom links are locked until an administrator approves your monthly payment.'
+        });
+      }
+    }
 
-    const match = grade.match(/Grade\s*(\d+)/i) || grade.match(/(\d+)/);
-    const gradeNum = match ? match[1] : null;
-    const pattern = gradeNum ? `%Grade ${gradeNum}%` : `%${grade}%`;
+    const rawGrade = req.query.grade || (req.user && req.user.role === 'student' ? req.user.grade : '') || '';
 
-    const [rows] = await pool.query(`
+    let query = `
       SELECT 
         class_id AS id,
         grade,
@@ -24,10 +32,20 @@ export async function getClasses(req, res, next) {
         passcode,
         is_live AS isLive
       FROM class_schedules
-      WHERE grade LIKE ? OR title LIKE ? OR ? = ''
-      ORDER BY class_date ASC;
-    `, [pattern, pattern, grade]);
+    `;
+    const params = [];
 
+    if (rawGrade) {
+      const match = rawGrade.match(/Grade\s*(\d+)/i) || rawGrade.match(/(\d+)/);
+      const gradeNum = match ? match[1] : null;
+      const pattern = gradeNum ? `%Grade ${gradeNum}%` : `%${rawGrade}%`;
+      query += ` WHERE grade LIKE ? OR title LIKE ?`;
+      params.push(pattern, pattern);
+    }
+
+    query += ` ORDER BY class_date ASC;`;
+
+    const [rows] = await pool.query(query, params);
     return res.status(200).json({ success: true, classes: rows });
   } catch (err) {
     next(err);
@@ -37,7 +55,20 @@ export async function getClasses(req, res, next) {
 export async function getZoomLinks(req, res, next) {
   try {
     const pool = getPool();
-    const [rows] = await pool.query(`
+    if (req.user?.role === 'student') {
+      const approved = await hasApprovedPayment(pool, req.user);
+      if (!approved) {
+        return res.status(403).json({
+          success: false,
+          code: 'PAYMENT_APPROVAL_REQUIRED',
+          message: 'Zoom links are locked until an administrator approves your monthly payment.'
+        });
+      }
+    }
+
+    const rawGrade = req.query.grade || (req.user && req.user.role === 'student' ? req.user.grade : '') || '';
+
+    let query = `
       SELECT 
         class_id AS id,
         grade,
@@ -52,9 +83,20 @@ export async function getZoomLinks(req, res, next) {
         passcode,
         is_live AS isLive
       FROM class_schedules
-      ORDER BY class_date ASC;
-    `);
+    `;
+    const params = [];
 
+    if (rawGrade) {
+      const match = rawGrade.match(/Grade\s*(\d+)/i) || rawGrade.match(/(\d+)/);
+      const gradeNum = match ? match[1] : null;
+      const pattern = gradeNum ? `%Grade ${gradeNum}%` : `%${rawGrade}%`;
+      query += ` WHERE grade LIKE ? OR title LIKE ?`;
+      params.push(pattern, pattern);
+    }
+
+    query += ` ORDER BY class_date ASC;`;
+
+    const [rows] = await pool.query(query, params);
     return res.status(200).json({ success: true, links: rows });
   } catch (err) {
     next(err);

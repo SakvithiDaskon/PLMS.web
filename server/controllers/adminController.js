@@ -54,14 +54,42 @@ export async function getAllStudents(req, res, next) {
         sd.phone_number AS phone,
         sd.grade,
         sd.student_id AS studentId,
-        'Currently Enrolled' AS enrollmentStatus,
-        'Paid' AS paymentStatus
+        sd.profile_picture AS profilePicture,
+        'Currently Enrolled' AS enrollmentStatus
       FROM student_details sd
       INNER JOIN users u ON sd.user_id = u.user_id
       ORDER BY sd.id ASC;
     `);
 
-    const students = rows.map(r => ({ ...r, id: 'std-' + r.id }));
+    const approvedSet = new Set();
+    const pendingSet = new Set();
+    try {
+      const [payRows] = await pool.query(
+        'SELECT student_user_id, student_id, student_index_no, status FROM student_payments;'
+      );
+      for (const p of payRows) {
+        const keys = [
+          p.student_user_id ? `u:${p.student_user_id}` : '',
+          p.student_id || '',
+          p.student_index_no || ''
+        ].filter(Boolean);
+        if (p.status === 'Approved') keys.forEach(k => approvedSet.add(k));
+        else if (p.status === 'Pending') keys.forEach(k => pendingSet.add(k));
+      }
+    } catch (_) {
+      // student_payments table might not exist yet
+    }
+
+    const students = rows.map(r => {
+      const stdId = 'std-' + r.id;
+      const keys = [`u:${r.userId}`, stdId, r.studentId || ''].filter(Boolean);
+      const paymentStatus = keys.some(k => approvedSet.has(k))
+        ? 'Approved'
+        : keys.some(k => pendingSet.has(k))
+        ? 'Pending'
+        : 'Unpaid';
+      return { ...r, id: stdId, paymentStatus };
+    });
     return res.status(200).json({ success: true, students });
   } catch (err) {
     next(err);
@@ -71,6 +99,8 @@ export async function getAllStudents(req, res, next) {
 export async function getAllParents(req, res, next) {
   try {
     const pool = getPool();
+    await ensureParentLinksTable(pool);
+
     const [rows] = await pool.query(`
       SELECT 
         pd.parent_id AS id,
@@ -83,7 +113,21 @@ export async function getAllParents(req, res, next) {
       ORDER BY pd.parent_id ASC;
     `);
 
-    const parents = rows.map(r => ({ ...r, id: 'prn-' + r.id, linkedStudentIds: ['std-1'] }));
+    const [links] = await pool.query('SELECT parent_id, student_id FROM parent_student_links;');
+    const linksByParent = {};
+    for (const link of links) {
+      if (!linksByParent[link.parent_id]) {
+        linksByParent[link.parent_id] = [];
+      }
+      linksByParent[link.parent_id].push('std-' + link.student_id);
+    }
+
+    const parents = rows.map(r => ({
+      ...r,
+      email: r.email && r.email.endsWith('@parent.plms.local') ? '' : (r.email || ''),
+      id: 'prn-' + r.id,
+      linkedStudentIds: linksByParent[r.id] || []
+    }));
     return res.status(200).json({ success: true, parents });
   } catch (err) {
     next(err);

@@ -1,6 +1,7 @@
-import React from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { apiService } from '../services/api';
 import {
   LayoutDashboard,
   User,
@@ -16,22 +17,54 @@ import {
   FilePlus,
   Home,
   ShieldCheck,
-  ChevronRight
+  ChevronRight,
+  MessageSquare,
+  ClipboardList
 } from 'lucide-react';
 
 export const Sidebar = ({ isOpen, onClose }) => {
   const { user, isAuthenticated } = useAuth();
-  const location = useLocation();
-
-  if (!isAuthenticated) return null;
+  const [messageBadgeCount, setMessageBadgeCount] = useState(0);
 
   const role = user?.role || 'student';
 
+  useEffect(() => {
+    if (!isAuthenticated || (role !== 'student' && role !== 'admin')) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    const fetchCount = async () => {
+      const res = await apiService.getStudentMessages();
+      if (cancelled || !res?.success) return;
+      const count = role === 'admin' ? Number(res.pendingCount || 0) : Number(res.unreadCount || 0);
+      setMessageBadgeCount(count);
+    };
+
+    fetchCount();
+    const onUpdated = () => fetchCount();
+    window.addEventListener('plms-messages-updated', onUpdated);
+    const intervalId = setInterval(fetchCount, 30000);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('plms-messages-updated', onUpdated);
+      clearInterval(intervalId);
+    };
+  }, [isAuthenticated, role]);
+
+  if (!isAuthenticated) return null;
+
+  const badgeText = messageBadgeCount > 0 ? (messageBadgeCount > 99 ? '99+' : String(messageBadgeCount)) : null;
 
   const studentNav = [
     { label: 'Dashboard', path: '/student', icon: LayoutDashboard },
-    { label: 'My Profile', path: '/student/profile', icon: User },
-    { label: 'Zoom Classes', path: '/student/zoom', icon: Video }
+    { label: 'Tutorials & Recordings', path: '/student/tutorials', icon: BookOpen },
+    { label: 'Quizzes', path: '/student/quizzes', icon: ClipboardList },
+    { label: 'Ask Your Teacher', path: '/student/messages', icon: MessageSquare, badge: badgeText },
+    { label: 'Zoom Classes', path: '/student/zoom', icon: Video },
+    { label: 'Payments', path: '/student/payments', icon: CreditCard },
+    { label: 'My Profile', path: '/student/profile', icon: User }
   ];
 
   // Parent Navigation Items
@@ -48,7 +81,11 @@ export const Sidebar = ({ isOpen, onClose }) => {
     { label: 'Admin Dashboard', path: '/admin', icon: LayoutDashboard },
     { label: 'Zoom Schedules', path: '/admin/zoom', icon: Video },
     { label: 'Student Management', path: '/admin/students', icon: Users },
-    { label: 'Grade Manager', path: '/admin/grades', icon: Award }
+    { label: 'Parent Management', path: '/admin/parents', icon: UserPlus },
+    { label: 'Grade Manager', path: '/admin/grades', icon: Award },
+    { label: 'Payments', path: '/admin/payments', icon: CreditCard },
+    { label: 'Learning Content', path: '/admin/learning', icon: BookOpen },
+    { label: 'Messages', path: '/admin/messages', icon: MessageSquare, badge: badgeText },
   ];
 
   const navItems = role === 'admin' ? adminNav : (role === 'parent' ? parentNav : studentNav);
@@ -72,8 +109,12 @@ export const Sidebar = ({ isOpen, onClose }) => {
         <div className="p-4 space-y-6">
           {/* User Role Card */}
           <div className="p-3.5 rounded-2xl bg-[#e6f0f7] border border-[#b0d1e8] flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-[#003153] text-white flex items-center justify-center font-bold shadow shrink-0">
-              <ShieldCheck className="w-6 h-6 text-white" />
+            <div className="w-11 h-11 rounded-2xl bg-[#003153] text-white flex items-center justify-center font-bold shadow shrink-0 overflow-hidden">
+              {user?.profilePicture ? (
+                <img src={user.profilePicture} alt={user.name} className="w-full h-full object-cover" />
+              ) : (
+                <ShieldCheck className="w-6 h-6 text-white" />
+              )}
             </div>
             <div className="overflow-hidden min-w-0">
               <p className="text-sm font-extrabold text-slate-900 truncate">{user?.name}</p>
@@ -130,7 +171,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
                   </div>
 
                   {item.badge && (
-                    <span className="px-2 py-0.5 text-[10px] font-black uppercase rounded-md bg-[#059669] text-white tracking-wider shadow-xs">
+                    <span className="min-w-[22px] h-5 px-1.5 inline-flex items-center justify-center text-[11px] font-extrabold rounded-full bg-rose-500 text-white shadow-xs">
                       {item.badge}
                     </span>
                   )}

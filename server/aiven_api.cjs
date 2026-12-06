@@ -45,56 +45,112 @@ const aivenApi = {
   async login({ email, password, role }) {
     const p = getPool();
     const query = (email || '').trim().toLowerCase();
+    const requestedRole = (role || '').trim().toLowerCase();
 
-    // Look up user by email OR student_id
-    const [rows] = await p.query(`
-      SELECT 
-        u.user_id,
-        u.email,
-        u.password_hash,
-        u.is_active,
-        r.role_name,
-        sd.id AS student_record_id,
-        sd.student_id,
-        sd.full_name AS student_name,
-        sd.grade,
-        sd.phone_number AS student_phone,
-        ad.admin_id,
-        ad.full_name AS admin_name,
-        ad.phone_number AS admin_phone,
-        ad.designation,
-        pd.parent_id,
-        pd.full_name AS parent_name,
-        pd.phone_number AS parent_phone,
-        pd.occupation
-      FROM users u
-      INNER JOIN roles r ON u.role_id = r.role_id
-      LEFT JOIN student_details sd ON u.user_id = sd.user_id
-      LEFT JOIN admin_details ad ON u.user_id = ad.user_id
-      LEFT JOIN parent_details pd ON u.user_id = pd.user_id
-      WHERE (LOWER(u.email) = ? OR LOWER(COALESCE(sd.student_id, '')) = ?)
-        AND u.is_active = TRUE
-      LIMIT 1;
-    `, [query, query]);
-
-    if (!rows || rows.length === 0) {
-      return { success: false, message: 'No account found with this Student ID or email. Please register first.' };
+    if (!requestedRole || !['student', 'parent', 'admin'].includes(requestedRole)) {
+      return { success: false, message: 'Please select a valid login role.' };
     }
 
-    const row = rows[0];
+    let rows = [];
+    if (requestedRole === 'parent') {
+      await p.query(`
+        CREATE TABLE IF NOT EXISTS parent_student_links (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          parent_id INT NOT NULL,
+          student_id INT NOT NULL,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE KEY unique_parent_student (parent_id, student_id)
+        );
+      `);
 
-    // Password verification
-    if (!verifyPassword(password, row.password_hash)) {
+      const [parentRows] = await p.query(`
+        SELECT DISTINCT
+          u.user_id,
+          u.email,
+          u.password_hash,
+          u.is_active,
+          r.role_name,
+          NULL AS student_record_id,
+          NULL AS student_id,
+          NULL AS student_name,
+          NULL AS grade,
+          NULL AS student_phone,
+          NULL AS admin_id,
+          NULL AS admin_name,
+          NULL AS admin_phone,
+          NULL AS designation,
+          pd.parent_id,
+          pd.full_name AS parent_name,
+          pd.phone_number AS parent_phone,
+          pd.occupation
+        FROM users u
+        INNER JOIN roles r ON u.role_id = r.role_id
+        INNER JOIN parent_details pd ON u.user_id = pd.user_id
+        LEFT JOIN parent_student_links psl ON pd.parent_id = psl.parent_id
+        LEFT JOIN student_details linked_sd ON psl.student_id = linked_sd.id
+        WHERE r.role_name = 'parent'
+          AND u.is_active = TRUE
+          AND (
+            LOWER(u.email) = ?
+            OR LOWER(COALESCE(pd.phone_number, '')) = ?
+            OR LOWER(COALESCE(linked_sd.student_id, '')) = ?
+          );
+      `, [query, query, query]);
+      rows = parentRows;
+    } else {
+      const [otherRows] = await p.query(`
+        SELECT 
+          u.user_id,
+          u.email,
+          u.password_hash,
+          u.is_active,
+          r.role_name,
+          sd.id AS student_record_id,
+          sd.student_id,
+          sd.full_name AS student_name,
+          sd.grade,
+          sd.phone_number AS student_phone,
+          ad.admin_id,
+          ad.full_name AS admin_name,
+          ad.phone_number AS admin_phone,
+          ad.designation,
+          pd.parent_id,
+          pd.full_name AS parent_name,
+          pd.phone_number AS parent_phone,
+          pd.occupation
+        FROM users u
+        INNER JOIN roles r ON u.role_id = r.role_id
+        LEFT JOIN student_details sd ON u.user_id = sd.user_id
+        LEFT JOIN admin_details ad ON u.user_id = ad.user_id
+        LEFT JOIN parent_details pd ON u.user_id = pd.user_id
+        WHERE (LOWER(u.email) = ? OR LOWER(COALESCE(sd.student_id, '')) = ?)
+          AND u.is_active = TRUE
+        LIMIT 1;
+      `, [query, query]);
+      rows = otherRows;
+    }
+
+    if (!rows || rows.length === 0) {
+      return {
+        success: false,
+        message: requestedRole === 'parent'
+          ? 'No parent account found for this Student ID, phone, or email.'
+          : 'No account found with this Student ID or email. Please register first.'
+      };
+    }
+
+    const row = rows.find(r => verifyPassword(password, r.password_hash));
+    if (!row) {
       return { success: false, message: 'Invalid password. Please check your credentials.' };
     }
 
-    // Role verification
-    if (role && row.role_name !== role) {
-      return { success: false, message: `This account is registered as a ${row.role_name}, not ${role}.` };
+    // Role verification (strictly enforce selected login portal role)
+    if (row.role_name !== requestedRole) {
+      return { success: false, message: `This account is registered as a ${row.role_name}, not ${requestedRole}.` };
     }
 
     // Update last login
-    p.query('UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE user_id = ?', [row.user_id]).catch(() => {});
+    p.query('UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE user_id = ?', [row.user_id]).catch(() => { });
 
     // Format authenticated user profile
     let user;
