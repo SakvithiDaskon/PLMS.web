@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { getPool } from '../config/db.js';
+import { hasApprovedPayment } from '../utils/studentAccess.js';
 
 function verifyPassword(inputPassword, storedHash) {
   if (!storedHash || !inputPassword) return false;
@@ -17,7 +18,7 @@ function verifyPassword(inputPassword, storedHash) {
   return false;
 }
 
-function formatUserRow(row) {
+function formatUserRow(row, paymentStatus = 'Unpaid') {
   if (row.role_name === 'student') {
     return {
       id: 'std-' + (row.student_record_id || row.user_id),
@@ -33,7 +34,7 @@ function formatUserRow(row) {
       enrolledAt: row.enrolled_at || null,
       enrollmentStatus: 'Currently Enrolled',
       subject: 'Mathematics',
-      paymentStatus: 'Paid',
+      paymentStatus,
       nextPaymentDue: '2026-11-15'
     };
   } else if (row.role_name === 'admin') {
@@ -194,7 +195,17 @@ export async function login(req, res, _next) {
     pool.query('UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE user_id = ?', [row.user_id]).catch(() => { });
 
     // Format user profile object for client
-    const user = formatUserRow(row);
+    let paymentStatus = 'Unpaid';
+    if (row.role_name === 'student') {
+      const approved = await hasApprovedPayment(pool, {
+        role: 'student',
+        userId: row.user_id,
+        studentRecordId: row.student_record_id,
+        studentId: row.student_id
+      });
+      paymentStatus = approved ? 'Approved' : 'Unpaid';
+    }
+    const user = formatUserRow(row, paymentStatus);
     const token = `plms-token-${row.user_id}-${Date.now()}`;
 
     return res.status(200).json({
@@ -258,7 +269,17 @@ export async function getMe(req, res, next) {
       });
     }
 
-    const user = formatUserRow(rows[0]);
+    let paymentStatus = 'Unpaid';
+    if (rows[0].role_name === 'student') {
+      const approved = await hasApprovedPayment(pool, {
+        role: 'student',
+        userId: rows[0].user_id,
+        studentRecordId: rows[0].student_record_id,
+        studentId: rows[0].student_id
+      });
+      paymentStatus = approved ? 'Approved' : 'Unpaid';
+    }
+    const user = formatUserRow(rows[0], paymentStatus);
     return res.status(200).json({
       success: true,
       user
@@ -344,7 +365,7 @@ export async function register(req, res, next) {
       enrolledAt: new Date().toISOString(),
       enrollmentStatus: 'Currently Enrolled',
       subject: 'Mathematics',
-      paymentStatus: 'Pending',
+      paymentStatus: 'Unpaid',
       nextPaymentDue: 'End of Month'
     };
 

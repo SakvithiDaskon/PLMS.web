@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { apiService } from '../../services/api';
 import {
@@ -7,7 +8,10 @@ import {
   GraduationCap,
   Sparkles,
   BookOpen,
-  UserCheck
+  UserCheck,
+  Lock,
+  CreditCard,
+  ArrowRight
 } from 'lucide-react';
 
 // Format date as '2026/oct/12' and determine its weekday
@@ -103,13 +107,15 @@ export const ZoomLinks = () => {
   const { user } = useAuth();
   const [student, setStudent] = useState(null);
   const [zoomLinks, setZoomLinks] = useState([]);
+  const [paymentStatus, setPaymentStatus] = useState('Unpaid');
+  const [hasUnlockedAccess, setHasUnlockedAccess] = useState(false);
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState(null);
 
   useEffect(() => {
     let isMounted = true;
 
-    // Load Zoom classes for the student's grade from database
+    // Load Zoom classes for the student's grade from database (only if payment approved)
     const fetchGradeClasses = async () => {
       try {
         setLoading(true);
@@ -124,11 +130,22 @@ export const ZoomLinks = () => {
         const studentRecord = await apiService.getStudentById(activeId);
         const activeStudent = studentRecord || user;
 
+        // 2. Verify payment approval before loading Zoom links
+        const payRecord = await apiService.getStudentPaymentStatus(activeStudent?.id || activeId);
+        const statusStr = payRecord?.status || 'Unpaid';
+        const unlocked = user?.role === 'admin' || /paid|approved|success/i.test(statusStr);
+
         if (isMounted) {
           setStudent(activeStudent);
+          setPaymentStatus(statusStr);
+          setHasUnlockedAccess(unlocked);
         }
 
-        // 2. Load classes for the student's grade
+        if (!unlocked) {
+          return;
+        }
+
+        // 3. Load classes for the student's grade
         const studentGrade = activeStudent?.grade || user?.grade || 'Grade 10 Mathematics';
         const classes = await apiService.getStudentClasses(activeStudent?.studentId || activeStudent?.id, studentGrade);
 
@@ -162,6 +179,36 @@ export const ZoomLinks = () => {
       <div className="flex flex-col items-center justify-center min-h-[350px] space-y-3">
         <div className="w-10 h-10 border-4 border-[#003153] border-t-transparent rounded-full animate-spin" />
         <p className="text-xs font-bold text-slate-500">Loading your grade's Zoom classes...</p>
+      </div>
+    );
+  }
+
+  if (!hasUnlockedAccess) {
+    return (
+      <div className="p-8 sm:p-10 rounded-2xl bg-white border-2 border-amber-200 shadow-sm text-center space-y-4">
+        <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center">
+          <Lock className="w-8 h-8" />
+        </div>
+        <div className="space-y-1.5 max-w-lg mx-auto">
+          <span className="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800">
+            Payment Status: {paymentStatus}
+          </span>
+          <h1 className="text-xl font-extrabold text-slate-900">
+            Live Zoom Classes Are Locked
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Live Zoom meeting links and passcodes are only visible after an administrator approves
+            your monthly tuition payment.
+          </p>
+        </div>
+        <Link
+          to="/student/payments"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-[#003153] hover:bg-[#00223d] shadow-md transition-all"
+        >
+          <CreditCard className="w-4 h-4" />
+          <span>Go to Payments &amp; Upload Fee Slip</span>
+          <ArrowRight className="w-4 h-4" />
+        </Link>
       </div>
     );
   }

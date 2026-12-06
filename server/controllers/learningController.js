@@ -2,6 +2,19 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { getPool } from '../config/db.js';
+import { hasApprovedPayment } from '../utils/studentAccess.js';
+
+async function ensureStudentPaymentApproved(pool, req, res) {
+  if ((req.user?.role || '').toLowerCase() !== 'student') return true;
+  const approved = await hasApprovedPayment(pool, req.user);
+  if (approved) return true;
+  res.status(403).json({
+    success: false,
+    code: 'PAYMENT_APPROVAL_REQUIRED',
+    message: 'Courses, lessons, and quizzes are locked until an administrator approves your monthly payment.'
+  });
+  return false;
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadsDir = path.join(__dirname, '..', 'uploads');
@@ -51,6 +64,7 @@ export async function getCurriculumHierarchy(req, res, next) {
     }
 
     const pool = getPool();
+    if (!(await ensureStudentPaymentApproved(pool, req, res))) return;
     const userId = req.user?.userId || null;
     const gradeMatch = targetGrade.match(/(\d+)/);
     const gradeNum = gradeMatch ? gradeMatch[1] : null;
@@ -132,6 +146,7 @@ export async function getLessonResources(req, res, next) {
     const lessonIndex = parseInt(req.params.lessonIndex, 10) || 0;
     const userRole = req.user?.role || 'student';
     const pool = getPool();
+    if (!(await ensureStudentPaymentApproved(pool, req, res))) return;
 
     // 1. Fetch topic to check grade and get details
     const [topicRows] = await pool.query(`
@@ -428,6 +443,7 @@ export async function submitQuizAttempt(req, res, next) {
     const studentName = req.user?.name || 'Student';
     const studentRecordId = req.user?.studentRecordId || userId || 1;
     const pool = getPool();
+    if (!(await ensureStudentPaymentApproved(pool, req, res))) return;
 
     const [quizRows] = await pool.query(`
       SELECT quiz_id, grade, subject, topic_id, lesson_index, lesson_title, total_marks, questions, assessment_type, due_date, is_published, allow_retake, allow_review
@@ -638,6 +654,7 @@ export async function saveVideoProgress(req, res, next) {
     const userId = req.user?.userId;
     const userRole = (req.user?.role || 'student').toLowerCase();
     const pool = getPool();
+    if (!(await ensureStudentPaymentApproved(pool, req, res))) return;
 
     const [recRows] = await pool.query(
       'SELECT rec_id, grade, topic_id, lesson_index FROM lesson_youtube_recommendations WHERE rec_id = ? LIMIT 1;',
@@ -1223,6 +1240,8 @@ export async function getStudentQuizzes(req, res, next) {
     let targetGrade = '';
 
     if (userRole === 'student') {
+      const poolCheck = getPool();
+      if (!(await ensureStudentPaymentApproved(poolCheck, req, res))) return;
       const studentGrade = normalizeGrade(req.user?.grade);
       if (!studentGrade) {
         return res.status(400).json({
@@ -1489,6 +1508,7 @@ export async function startQuizAttempt(req, res, next) {
     const studentRecordId = req.user?.studentRecordId || userId || 1;
     const studentName = req.user?.name || 'Student';
     const pool = getPool();
+    if (!(await ensureStudentPaymentApproved(pool, req, res))) return;
 
     const [quizRows] = await pool.query(`
       SELECT quiz_id, grade, assessment_type, title, instructions, duration_minutes, total_marks,

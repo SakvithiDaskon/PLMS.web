@@ -7,6 +7,14 @@ import {
 
 const GRADES = ['', 'Grade 6', 'Grade 7', 'Grade 8', 'Grade 9', 'Grade 10', 'Grade 11'];
 
+function matchesGradeFilter(msgGrade = '', filterGrade = '') {
+  if (!filterGrade) return true;
+  const fMatch = String(filterGrade).match(/(\d+)/);
+  const mMatch = String(msgGrade || '').match(/(\d+)/);
+  if (fMatch && mMatch) return fMatch[1] === mMatch[1];
+  return String(msgGrade || '').toLowerCase().includes(String(filterGrade).toLowerCase());
+}
+
 const StatusBadge = ({ status }) => {
   const isAnswered = status === 'answered' || status === 'replied';
   return (
@@ -48,11 +56,13 @@ const MessageCard = ({ msg, onReply, onMarkRead }) => {
       <div className={`px-5 py-4 flex flex-col sm:flex-row sm:items-start gap-3 ${isAnswered ? 'bg-emerald-50' : 'bg-amber-50'} border-b border-[#e6f0f7]`}>
         <div className="flex-1 min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1.5 text-sm font-black text-slate-800">
-              <User className="w-4 h-4 text-[#003153]" />
-              {msg.student_name || msg.studentName || 'Unknown Student'}
-              {msg.index_no && (
-                <span className="text-xs text-slate-500 font-bold">({msg.index_no})</span>
+            <div className="flex items-center gap-2 text-sm font-black text-slate-800">
+              <User className="w-4 h-4 text-[#003153] shrink-0" />
+              <span>{msg.student_name || msg.studentName || 'Unknown Student'}</span>
+              {(msg.student_index_no || msg.studentIndexNo || msg.index_no) && (
+                <span className="px-2 py-0.5 rounded-md bg-white border border-[#c0d9ec] text-[11px] font-mono font-extrabold text-[#003153]">
+                  ID: {msg.student_index_no || msg.studentIndexNo || msg.index_no}
+                </span>
               )}
             </div>
             {msg.grade && (
@@ -215,9 +225,9 @@ export const AdminMessages = ({ defaultGrade = '' }) => {
     }
   };
 
-  // Filter messages
+  // Filter messages (matches both 'Grade 11' and 'Grade 11 (O/L Mathematics)')
   const filtered = messages.filter(m => {
-    const gradeMatch = !filter.grade || m.grade === filter.grade;
+    const gradeMatch = matchesGradeFilter(m.grade, filter.grade);
     const isAnswered = m.status === 'answered' || m.status === 'replied';
     const statusMatch = !filter.status || (filter.status === 'answered' ? isAnswered : !isAnswered);
     return gradeMatch && statusMatch;

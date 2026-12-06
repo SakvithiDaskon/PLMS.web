@@ -1,9 +1,21 @@
 import { getPool } from '../config/db.js';
+import { hasApprovedPayment } from '../utils/studentAccess.js';
 
 export async function getClasses(req, res, next) {
   try {
-    const rawGrade = req.query.grade || (req.user && req.user.role === 'student' ? req.user.grade : '') || '';
     const pool = getPool();
+    if (req.user?.role === 'student') {
+      const approved = await hasApprovedPayment(pool, req.user);
+      if (!approved) {
+        return res.status(403).json({
+          success: false,
+          code: 'PAYMENT_APPROVAL_REQUIRED',
+          message: 'Class schedules and Zoom links are locked until an administrator approves your monthly payment.'
+        });
+      }
+    }
+
+    const rawGrade = req.query.grade || (req.user && req.user.role === 'student' ? req.user.grade : '') || '';
 
     let query = `
       SELECT 
@@ -42,8 +54,19 @@ export async function getClasses(req, res, next) {
 
 export async function getZoomLinks(req, res, next) {
   try {
-    const rawGrade = req.query.grade || (req.user && req.user.role === 'student' ? req.user.grade : '') || '';
     const pool = getPool();
+    if (req.user?.role === 'student') {
+      const approved = await hasApprovedPayment(pool, req.user);
+      if (!approved) {
+        return res.status(403).json({
+          success: false,
+          code: 'PAYMENT_APPROVAL_REQUIRED',
+          message: 'Zoom links are locked until an administrator approves your monthly payment.'
+        });
+      }
+    }
+
+    const rawGrade = req.query.grade || (req.user && req.user.role === 'student' ? req.user.grade : '') || '';
 
     let query = `
       SELECT 

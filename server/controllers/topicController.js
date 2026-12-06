@@ -1,4 +1,5 @@
 import { getPool } from '../config/db.js';
+import { hasApprovedPayment } from '../utils/studentAccess.js';
 
 function extractGradeNumber(gradeStr = '') {
   const match = String(gradeStr).match(/Grade\s*(\d+)/i) || String(gradeStr).match(/(\d+)/);
@@ -26,6 +27,16 @@ export async function getTopics(req, res, next) {
       userRole === 'student' && req.user?.grade ? req.user.grade : requestedGrade;
 
     const pool = getPool();
+    if (userRole === 'student') {
+      const approved = await hasApprovedPayment(pool, req.user);
+      if (!approved) {
+        return res.status(403).json({
+          success: false,
+          code: 'PAYMENT_APPROVAL_REQUIRED',
+          message: 'Courses and lessons are locked until an administrator approves your monthly payment.'
+        });
+      }
+    }
     const gradeNum = extractGradeNumber(effectiveGrade);
 
     let whereClause = '1=1';

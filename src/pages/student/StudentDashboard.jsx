@@ -21,7 +21,9 @@ import {
   Mail,
   HelpCircle,
   Inbox,
-  Sparkles
+  Sparkles,
+  Lock,
+  ArrowRight
 } from 'lucide-react';
 import StudentCalendar from '../../components/student/StudentCalendar';
 import MathematicsTopics from '../../components/student/MathematicsTopics';
@@ -195,15 +197,21 @@ export const StudentDashboard = () => {
           setSelectedCourseId(initialCourseId);
         }
 
-        // 2. Load Mathematics topics for the enrolled grade
-        const targetGrade = `Grade ${gradeNum}`;
-        const gradeTopics = await apiService.getMathematicsTopics(targetGrade);
-
-        // 3. Load scheduled classes for calendar
-        const studentClasses = await apiService.getStudentClasses(activeStudent?.id, studentGrade);
-
-        // 4. Load payment status from database
+        // 2. Load payment status from database first
         const paymentRecord = await apiService.getStudentPaymentStatus(activeStudent?.id || activeId);
+        const isPaymentApproved =
+          user?.role === 'admin' ||
+          /paid|approved|success/i.test(paymentRecord?.status || '');
+
+        let gradeTopics = [];
+        let studentClasses = [];
+        if (isPaymentApproved) {
+          const targetGrade = `Grade ${gradeNum}`;
+          [gradeTopics, studentClasses] = await Promise.all([
+            apiService.getMathematicsTopics(targetGrade),
+            apiService.getStudentClasses(activeStudent?.id, studentGrade)
+          ]);
+        }
 
         if (isMounted) {
           setTopics(gradeTopics);
@@ -471,10 +479,11 @@ export const StudentDashboard = () => {
           .split('T')[0]
       : '2026-01-10';
 
-  // Payment status
-  const paymentStatus = paymentInfo?.status || student?.paymentStatus || 'Paid';
+  // Payment status & course access lock
+  const paymentStatus = paymentInfo?.status || 'Unpaid';
   const isPaid = /paid|approved|success/i.test(paymentStatus);
   const isPending = /pending/i.test(paymentStatus);
+  const hasUnlockedAccess = user?.role === 'admin' || isPaid;
 
   // Unit topics progress calculation
   const totalLessons =
@@ -697,31 +706,87 @@ export const StudentDashboard = () => {
             </div>
           </div>
 
-          {/* Calendar & Topics Section */}
-          <div className="flex flex-col lg:flex-row gap-6 items-start">
-            {/* Calendar - Scheduled live classes */}
-            <div className="w-full lg:w-[32%] shrink-0">
-              <StudentCalendar classes={classes} studentGrade={student?.grade || user?.grade} />
+          {/* Calendar & Topics Section (Locked until Admin approves payment) */}
+          {!hasUnlockedAccess ? (
+            <div className="p-8 sm:p-10 rounded-2xl bg-white border-2 border-amber-200 shadow-sm text-center space-y-4">
+              <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center">
+                <Lock className="w-8 h-8" />
+              </div>
+              <div className="space-y-1.5 max-w-lg mx-auto">
+                <span className="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800">
+                  Payment Status: {paymentStatus}
+                </span>
+                <h3 className="text-xl font-extrabold text-slate-900">
+                  Courses, Lessons &amp; Zoom Classes Are Locked
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  To protect class access, newly registered and unpaid students cannot view lessons,
+                  tutorials, quizzes, or Zoom links until an administrator approves your monthly fee
+                  payment.
+                </p>
+              </div>
+              <Link
+                to="/student/payments"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-[#003153] hover:bg-[#00223d] shadow-md transition-all"
+              >
+                <CreditCard className="w-4 h-4" />
+                <span>Go to Payments &amp; Upload Fee Slip</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
+          ) : (
+            <div className="flex flex-col lg:flex-row gap-6 items-start">
+              {/* Calendar - Scheduled live classes */}
+              <div className="w-full lg:w-[32%] shrink-0">
+                <StudentCalendar classes={classes} studentGrade={student?.grade || user?.grade} />
+              </div>
 
-            {/* Unit topics - Mathematics syllabus and lesson progress */}
-            <div className="w-full lg:w-[68%] flex-1 min-w-0">
-              <MathematicsTopics
-                topics={topics}
-                studentGrade={activeCourse.grade}
-                loading={loading}
-                error={error}
-                onOpenCourseOverview={() => setIsOverviewOpen(true)}
-                onOpenLesson={handleOpenLesson}
-                onUpdateTopicProgress={handleUpdateTopicProgress}
-              />
+              {/* Unit topics - Mathematics syllabus and lesson progress */}
+              <div className="w-full lg:w-[68%] flex-1 min-w-0">
+                <MathematicsTopics
+                  topics={topics}
+                  studentGrade={activeCourse.grade}
+                  loading={loading}
+                  error={error}
+                  onOpenCourseOverview={() => setIsOverviewOpen(true)}
+                  onOpenLesson={handleOpenLesson}
+                  onUpdateTopicProgress={handleUpdateTopicProgress}
+                />
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
 
       {/* ── TAB 2: Tutorials & Recordings (Curriculum Browser) ── */}
       {activeTab === 'tutorials' && (
+        !hasUnlockedAccess ? (
+          <div className="p-8 sm:p-10 rounded-2xl bg-white border-2 border-amber-200 shadow-sm text-center space-y-4">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center">
+              <Lock className="w-8 h-8" />
+            </div>
+            <div className="space-y-1.5 max-w-lg mx-auto">
+              <span className="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800">
+                Payment Status: {paymentStatus}
+              </span>
+              <h3 className="text-xl font-extrabold text-slate-900">
+                Tutorials &amp; Recordings Are Locked
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Please upload your monthly payment receipt and wait for admin approval to unlock all
+                lessons, recordings, and tutorials for your grade.
+              </p>
+            </div>
+            <Link
+              to="/student/payments"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-[#003153] hover:bg-[#00223d] shadow-md transition-all"
+            >
+              <CreditCard className="w-4 h-4" />
+              <span>Go to Payments</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        ) : (
         <div className="space-y-6">
           {/* Header Card explaining hierarchy */}
           <div className="p-6 rounded-2xl bg-gradient-to-r from-[#003153] via-[#00416d] to-[#005187] text-white shadow-xl shadow-[#003153]/15 space-y-2">
@@ -756,14 +821,43 @@ export const StudentDashboard = () => {
             />
           </div>
         </div>
+        )
       )}
 
       {/* ── TAB 2B: Quizzes ── */}
       {activeTab === 'quizzes' && (
+        !hasUnlockedAccess ? (
+          <div className="p-8 sm:p-10 rounded-2xl bg-white border-2 border-amber-200 shadow-sm text-center space-y-4">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center">
+              <Lock className="w-8 h-8" />
+            </div>
+            <div className="space-y-1.5 max-w-lg mx-auto">
+              <span className="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800">
+                Payment Status: {paymentStatus}
+              </span>
+              <h3 className="text-xl font-extrabold text-slate-900">
+                Quizzes &amp; Assessments Are Locked
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Quizzes and assignments unlock automatically once an administrator approves your
+                monthly tuition payment.
+              </p>
+            </div>
+            <Link
+              to="/student/payments"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-[#003153] hover:bg-[#00223d] shadow-md transition-all"
+            >
+              <CreditCard className="w-4 h-4" />
+              <span>Go to Payments</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        ) : (
         <StudentQuizzesTab
           student={student || user}
           onProgressUpdated={handleLessonProgressUpdated}
         />
+        )
       )}
 
       {/* ── TAB 3: Ask Your Teacher (Messaging Channel) ── */}

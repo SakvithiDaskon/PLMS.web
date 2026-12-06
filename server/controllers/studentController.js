@@ -1,6 +1,7 @@
 import { getPool } from '../config/db.js';
+import { hasApprovedPayment } from '../utils/studentAccess.js';
 
-function formatStudentRow(s) {
+function formatStudentRow(s, paymentStatus = 'Unpaid') {
   const nameParts = (s.name || '').trim().split(' ');
   const firstName = s.firstName || nameParts[0] || '';
   const lastName = s.lastName || nameParts.slice(1).join(' ') || '';
@@ -22,7 +23,7 @@ function formatStudentRow(s) {
     enrollmentDate: s.enrollmentDate ? new Date(s.enrollmentDate).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
     enrolledAt: s.enrollmentDate || null,
     subject: 'Mathematics',
-    paymentStatus: 'Paid',
+    paymentStatus,
     nextPaymentDue: '2026-11-15'
   };
 }
@@ -96,7 +97,13 @@ export async function getStudentById(req, res, next) {
       });
     }
 
-    const student = formatStudentRow(s);
+    const approved = await hasApprovedPayment(pool, {
+      role: 'student',
+      userId: s.user_id,
+      studentRecordId: s.id,
+      studentId: s.studentId
+    });
+    const student = formatStudentRow(s, approved ? 'Approved' : 'Unpaid');
     return res.status(200).json({ success: true, student });
   } catch (err) {
     next(err);
@@ -204,7 +211,17 @@ export async function updateStudentProfile(req, res, next) {
       LIMIT 1;
     `, [targetStudentRecordId]);
 
-    const updatedStudent = updatedRows && updatedRows.length > 0 ? formatStudentRow(updatedRows[0]) : null;
+    let updatedStudent = null;
+    if (updatedRows && updatedRows.length > 0) {
+      const uRow = updatedRows[0];
+      const approved = await hasApprovedPayment(pool, {
+        role: 'student',
+        userId: uRow.user_id,
+        studentRecordId: uRow.id,
+        studentId: uRow.studentId
+      });
+      updatedStudent = formatStudentRow(uRow, approved ? 'Approved' : 'Unpaid');
+    }
 
     return res.status(200).json({
       success: true,

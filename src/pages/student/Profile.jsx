@@ -310,7 +310,7 @@ export const Profile = () => {
     : activeGrade.replace(/Grade\s*\d+/i, '').trim() || '(Mathematics)';
 
   // Payment status
-  const currentPaymentStatus = paymentInfo?.status || student?.paymentStatus || 'Paid';
+  const currentPaymentStatus = paymentInfo?.status || student?.paymentStatus || 'Unpaid';
   const isPaid = /paid|approved|success/i.test(currentPaymentStatus);
   const isPending = /pending/i.test(currentPaymentStatus);
   const nextPaymentDue = paymentInfo?.nextDue || student?.nextPaymentDue || '2026-11-15';

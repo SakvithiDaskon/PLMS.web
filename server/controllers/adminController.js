@@ -37,14 +37,41 @@ export async function getAllStudents(req, res, next) {
         sd.grade,
         sd.student_id AS studentId,
         sd.profile_picture AS profilePicture,
-        'Currently Enrolled' AS enrollmentStatus,
-        'Paid' AS paymentStatus
+        'Currently Enrolled' AS enrollmentStatus
       FROM student_details sd
       INNER JOIN users u ON sd.user_id = u.user_id
       ORDER BY sd.id ASC;
     `);
 
-    const students = rows.map(r => ({ ...r, id: 'std-' + r.id }));
+    const approvedSet = new Set();
+    const pendingSet = new Set();
+    try {
+      const [payRows] = await pool.query(
+        'SELECT student_user_id, student_id, student_index_no, status FROM student_payments;'
+      );
+      for (const p of payRows) {
+        const keys = [
+          p.student_user_id ? `u:${p.student_user_id}` : '',
+          p.student_id || '',
+          p.student_index_no || ''
+        ].filter(Boolean);
+        if (p.status === 'Approved') keys.forEach(k => approvedSet.add(k));
+        else if (p.status === 'Pending') keys.forEach(k => pendingSet.add(k));
+      }
+    } catch (_) {
+      // student_payments table might not exist yet
+    }
+
+    const students = rows.map(r => {
+      const stdId = 'std-' + r.id;
+      const keys = [`u:${r.userId}`, stdId, r.studentId || ''].filter(Boolean);
+      const paymentStatus = keys.some(k => approvedSet.has(k))
+        ? 'Approved'
+        : keys.some(k => pendingSet.has(k))
+        ? 'Pending'
+        : 'Unpaid';
+      return { ...r, id: stdId, paymentStatus };
+    });
     return res.status(200).json({ success: true, students });
   } catch (err) {
     next(err);

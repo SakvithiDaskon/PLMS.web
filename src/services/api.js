@@ -1130,7 +1130,7 @@ export const apiService = {
       upcomingLiveSession: zoomLinks[0] || null,
       recentRecordingsCount: recordings.length,
       latestGrade: grades[0] || null,
-      paymentStatus: payments[0]?.status || 'Paid',
+      paymentStatus: payments[0]?.status || 'Unpaid',
       totalTutorials: 8,
       pendingQuizzes: 1
     };
@@ -1199,38 +1199,21 @@ export const apiService = {
   // Payment status
   // Get student payment status from database
   async getStudentPaymentStatus(studentId) {
-    await delay();
-    if (!studentId) return { status: 'Paid', nextDue: '-', amount: 3500, month: 'October 2026' };
-    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
-    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
-    const user = users.find(u => u.id === studentId || u.studentId === studentId || (u.email && u.email.toLowerCase() === String(studentId).toLowerCase()));
-
-    const studentPayment = payments.find(p =>
-      p.studentId === studentId ||
-      (user && (p.studentName === user.name || p.studentId === user.studentId || p.studentId === user.id))
-    );
-
-    if (studentPayment) {
+    const payments = await this.getStudentPayments(studentId);
+    if (Array.isArray(payments) && payments.length > 0) {
+      const approved = payments.find(p => /approved|paid|success/i.test(String(p.status || '')));
+      const target = approved || payments[0];
       return {
-        status: studentPayment.status,
-        month: studentPayment.month || 'October 2026',
-        amount: studentPayment.amount || 3500,
-        nextDue: studentPayment.nextDue || '-'
-      };
-    }
-
-    if (user?.paymentStatus) {
-      return {
-        status: user.paymentStatus,
-        month: 'October 2026',
-        amount: 3500,
-        nextDue: user.nextPaymentDue || '-'
+        status: target.status || 'Unpaid',
+        month: target.month || '-',
+        amount: target.amount || 3500,
+        nextDue: target.nextDue || '-'
       };
     }
 
     return {
-      status: 'Paid',
-      month: 'October 2026',
+      status: 'Unpaid',
+      month: '-',
       amount: 3500,
       nextDue: '-'
     };
@@ -1867,7 +1850,11 @@ export const apiService = {
         },
         body: JSON.stringify(data)
       });
-      return await res.json();
+      const json = await res.json();
+      if (json?.success && typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('plms-messages-updated'));
+      }
+      return json;
     } catch (e) {
       return { success: false, message: e.message };
     }
@@ -1884,7 +1871,11 @@ export const apiService = {
         },
         body: JSON.stringify({ replyText })
       });
-      return await res.json();
+      const json = await res.json();
+      if (json?.success && typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('plms-messages-updated'));
+      }
+      return json;
     } catch (e) {
       return { success: false, message: e.message };
     }
@@ -1897,7 +1888,11 @@ export const apiService = {
         method: 'PUT',
         headers: token ? { 'Authorization': `Bearer ${token}` } : {}
       });
-      return await res.json();
+      const json = await res.json();
+      if (json?.success && typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('plms-messages-updated'));
+      }
+      return json;
     } catch (e) {
       return { success: false, message: e.message };
     }
@@ -2120,11 +2115,7 @@ export const apiService = {
         });
         const data = await res.json();
         if (res.ok && data && data.success && Array.isArray(data.payments)) {
-          const localPayments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
-          if (data.payments.length > 0) {
-            return data.payments;
-          }
-          return localPayments;
+          return data.payments;
         }
       }
     } catch (e) {
@@ -2143,7 +2134,7 @@ export const apiService = {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await res.json();
-        if (res.ok && data && data.success && Array.isArray(data.payments) && data.payments.length > 0) {
+        if (res.ok && data && data.success && Array.isArray(data.payments)) {
           return data.payments;
         }
       }
