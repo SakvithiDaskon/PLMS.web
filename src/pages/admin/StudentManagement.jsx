@@ -5,6 +5,7 @@ import {
   UserPlus,
   Search,
   CheckCircle2,
+  AlertCircle,
   X,
   Trash2,
   GraduationCap
@@ -16,8 +17,9 @@ export const StudentManagement = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [gradeFilter, setGradeFilter] = useState('All');
   const [showAddModal, setShowAddModal] = useState(false);
-  const [formData, setFormData] = useState({ name: '', email: '', phone: '', grade: 'Grade 11 (O/L Mathematics)' });
+  const [formData, setFormData] = useState({ name: '', email: '', phone: '', grade: 'Grade 11 (O/L Mathematics)', password: '' });
   const [successMsg, setSuccessMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
   const fetchStudents = async () => {
     const data = await apiService.getAllStudents();
@@ -31,12 +33,17 @@ export const StudentManagement = () => {
 
   const handleAddStudent = async (e) => {
     e.preventDefault();
-    await apiService.addStudent(formData);
+    setErrorMsg('');
+    const res = await apiService.addStudent(formData);
+    if (!res?.success) {
+      setErrorMsg(res?.message || 'Failed to register student.');
+      return;
+    }
     setShowAddModal(false);
-    setFormData({ name: '', email: '', phone: '', grade: 'Grade 11 (O/L Mathematics)' });
-    setSuccessMsg('New student registered successfully!');
-    fetchStudents();
-    setTimeout(() => setSuccessMsg(''), 3000);
+    setFormData({ name: '', email: '', phone: '', grade: 'Grade 11 (O/L Mathematics)', password: '' });
+    setSuccessMsg(res.message || `New student registered successfully (${res.student?.studentId || ''})!`);
+    await fetchStudents();
+    setTimeout(() => setSuccessMsg(''), 4000);
   };
 
   const handleDeleteStudent = async (studentId) => {
@@ -88,7 +95,7 @@ export const StudentManagement = () => {
           </div>
 
           <button
-            onClick={() => setShowAddModal(true)}
+            onClick={() => { setErrorMsg(''); setShowAddModal(true); }}
             className="flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-xs text-[#003153] bg-white hover:bg-[#e6f0f7] shadow-lg transition-all hover:scale-105 shrink-0"
           >
             <UserPlus className="w-4 h-4" />
@@ -109,15 +116,20 @@ export const StudentManagement = () => {
       <div className="p-6 rounded-3xl bg-white border border-[#c0d9ec] shadow-md space-y-5">
         {/* Controls Bar: Search & Grade Filter */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          <div className="relative max-w-sm w-full">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search by student name or ID..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] text-slate-900 text-xs font-semibold placeholder:text-slate-400 focus:outline-none focus:border-[#003153] focus:bg-white"
-            />
+          <div className="flex items-center gap-3 flex-1">
+            <div className="relative max-w-sm w-full">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search by student name or ID..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] text-slate-900 text-xs font-semibold placeholder:text-slate-400 focus:outline-none focus:border-[#003153] focus:bg-white"
+              />
+            </div>
+            <span className="px-3 py-1.5 rounded-xl bg-[#e6f0f7] text-[#003153] text-xs font-extrabold border border-[#b0d1e8] whitespace-nowrap">
+              {filtered.length} {filtered.length === 1 ? 'Student' : 'Students'}
+            </span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -233,6 +245,12 @@ export const StudentManagement = () => {
             </div>
 
             <form onSubmit={handleAddStudent} className="space-y-4">
+              {errorMsg && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                  <span>{errorMsg}</span>
+                </div>
+              )}
               <div>
                 <label className="block text-xs font-extrabold text-slate-700 mb-1">Student Full Name</label>
                 <input
@@ -285,6 +303,17 @@ export const StudentManagement = () => {
                   <option value="Grade 7 Mathematics">Grade 7 Mathematics</option>
                   <option value="Grade 6 Mathematics">Grade 6 Mathematics</option>
                 </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-extrabold text-slate-700 mb-1">Initial Password (optional)</label>
+                <input
+                  type="password"
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  placeholder="Default: password123"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] text-slate-900 text-xs font-semibold focus:outline-none focus:border-[#003153]"
+                />
               </div>
 
               <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">

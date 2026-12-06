@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   getAllStudents,
+  addStudent,
   deleteStudent,
   getAllParents,
   addParent,
@@ -15,6 +16,7 @@ import { authenticateToken } from '../middleware/authMiddleware.js';
 const router = Router();
 
 router.get('/students', getAllStudents);
+router.post('/students', addStudent);
 router.delete('/students/:id', deleteStudent);
 router.get('/parents', getAllParents);
 router.post('/parents', addParent);

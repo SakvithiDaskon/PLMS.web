@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { getPool } from '../config/db.js';
 import { sendPasswordResetEmail } from '../utils/mailer.js';
+import { hasApprovedPayment } from '../utils/studentAccess.js';
 
 function verifyPassword(inputPassword, storedHash) {
   if (!storedHash || !inputPassword) return false;
@@ -383,99 +384,6 @@ export async function register(req, res, next) {
     next(err);
   } finally {
     conn.release();
-  }
-}
-
-export async function getMe(req, res, next) {
-  try {
-    if (!req.user || !req.user.userId) {
-      return res.status(401).json({
-        success: false,
-        message: 'Unauthorized. No active session.'
-      });
-    }
-
-    const pool = getPool();
-    const [rows] = await pool.query(`
-      SELECT 
-        u.user_id,
-        u.email,
-        u.is_active,
-        r.role_name,
-        sd.id AS student_record_id,
-        sd.student_id,
-        sd.full_name AS student_name,
-        sd.grade,
-        sd.phone_number AS student_phone,
-        sd.profile_picture,
-        sd.enrolled_at,
-        ad.admin_id,
-        ad.full_name AS admin_name,
-        ad.phone_number AS admin_phone,
-        ad.designation,
-        pd.parent_id,
-        pd.full_name AS parent_name,
-        pd.phone_number AS parent_phone,
-        pd.occupation
-      FROM users u
-      INNER JOIN roles r ON u.role_id = r.role_id
-      LEFT JOIN student_details sd ON u.user_id = sd.user_id
-      LEFT JOIN admin_details ad ON u.user_id = ad.user_id
-      LEFT JOIN parent_details pd ON u.user_id = pd.user_id
-      WHERE u.user_id = ? AND u.is_active = TRUE
-      LIMIT 1;
-    `, [req.user.userId]);
-
-    if (!rows || rows.length === 0) {
-      return res.status(404).json({
-        success: false,
-        message: 'User account not found or has been deactivated.'
-      });
-    }
-
-    const r = rows[0];
-    let user;
-    if (r.role_name === 'student') {
-      user = {
-        id: 'std-' + (r.student_record_id || r.user_id),
-        userId: r.user_id,
-        name: r.student_name || 'Student',
-        email: r.email,
-        role: 'student',
-        phone: r.student_phone || '',
-        grade: r.grade || 'Grade 11 (O/L Mathematics)',
-        studentId: r.student_id || '',
-        indexNo: r.student_id || '',
-        profilePicture: r.profile_picture || null,
-        enrolledAt: r.enrolled_at || null,
-        enrollmentStatus: 'Currently Enrolled',
-        subject: 'Mathematics'
-      };
-    } else if (r.role_name === 'admin') {
-      user = {
-        id: 'adm-' + (r.admin_id || r.user_id),
-        userId: r.user_id,
-        name: r.admin_name || 'Sir Parakum Bandara (Admin)',
-        email: r.email,
-        role: 'admin',
-        phone: r.admin_phone || '0770001122',
-        designation: r.designation || 'Head Educator & Admin'
-      };
-    } else {
-      user = {
-        id: 'prn-' + (r.parent_id || r.user_id),
-        userId: r.user_id,
-        name: r.parent_name || 'Parent',
-        email: r.email,
-        role: 'parent',
-        phone: r.parent_phone || '',
-        occupation: r.occupation || 'Parent / Guardian'
-      };
-    }
-
-    return res.status(200).json({ success: true, user });
-  } catch (err) {
-    next(err);
   }
 }
 

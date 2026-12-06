@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { apiService } from '../../services/api';
 import {
   Users,
   UserPlus,
@@ -8,7 +9,6 @@ import {
   ArrowRight,
   ChevronDown,
   GraduationCap,
-  UserPlus,
   BookOpen,
   MessageSquare,
   CreditCard,
@@ -18,6 +18,26 @@ import {
 export const AdminDashboard = () => {
   const navigate = useNavigate();
   const [selectedGradeDropdown, setSelectedGradeDropdown] = useState('');
+  const [students, setStudents] = useState([]);
+  const [loadingCounts, setLoadingCounts] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    const loadStudents = async () => {
+      try {
+        const list = await apiService.getAllStudents();
+        if (active && Array.isArray(list)) {
+          setStudents(list);
+        }
+      } catch (e) {
+        console.error('Failed to load students for dashboard counts:', e);
+      } finally {
+        if (active) setLoadingCounts(false);
+      }
+    };
+    loadStudents();
+    return () => { active = false; };
+  }, []);
 
   const handleGradeDropdownChange = (e) => {
     const val = e.target.value;
@@ -28,16 +48,27 @@ export const AdminDashboard = () => {
   };
 
   // Student counts breakdown for Grade 6 to Grade 11
+  const gradeCounts = useMemo(() => {
+    const counts = { '6': 0, '7': 0, '8': 0, '9': 0, '10': 0, '11': 0 };
+    for (const s of students) {
+      const m = String(s?.grade || '').match(/(?:grade[\s-]*|^)(\d{1,2})\b/i);
+      if (m && Object.prototype.hasOwnProperty.call(counts, m[1])) {
+        counts[m[1]] += 1;
+      }
+    }
+    return counts;
+  }, [students]);
+
   const gradeEnrollmentData = [
-    { gradeId: 'grade-6', gradeName: 'Grade 6', label: 'Grade 6 Mathematics', studentCount: 0, color: 'from-blue-600 to-indigo-700', badgeColor: 'bg-blue-100 text-blue-900 border-blue-200' },
-    { gradeId: 'grade-7', gradeName: 'Grade 7', label: 'Grade 7 Mathematics', studentCount: 0, color: 'from-cyan-600 to-blue-700', badgeColor: 'bg-cyan-100 text-cyan-900 border-cyan-200' },
-    { gradeId: 'grade-8', gradeName: 'Grade 8', label: 'Grade 8 Mathematics', studentCount: 0, color: 'from-[#003153] to-slate-800', badgeColor: 'bg-indigo-100 text-indigo-900 border-indigo-200' },
-    { gradeId: 'grade-9', gradeName: 'Grade 9', label: 'Grade 9 Mathematics', studentCount: 0, color: 'from-teal-600 to-emerald-800', badgeColor: 'bg-emerald-100 text-emerald-900 border-emerald-200' },
-    { gradeId: 'grade-10', gradeName: 'Grade 10', label: 'Grade 10 Mathematics', studentCount: 0, color: 'from-sky-600 to-[#003153]', badgeColor: 'bg-sky-100 text-sky-900 border-sky-200' },
-    { gradeId: 'grade-11', gradeName: 'Grade 11', label: 'Grade 11 (O/L Mathematics)', studentCount: 0, color: 'from-[#003153] to-[#00192e]', badgeColor: 'bg-amber-100 text-amber-900 border-amber-200' },
+    { gradeId: 'grade-6', gradeName: 'Grade 6', label: 'Grade 6 Mathematics', studentCount: gradeCounts['6'], color: 'from-blue-600 to-indigo-700', badgeColor: 'bg-blue-100 text-blue-900 border-blue-200' },
+    { gradeId: 'grade-7', gradeName: 'Grade 7', label: 'Grade 7 Mathematics', studentCount: gradeCounts['7'], color: 'from-cyan-600 to-blue-700', badgeColor: 'bg-cyan-100 text-cyan-900 border-cyan-200' },
+    { gradeId: 'grade-8', gradeName: 'Grade 8', label: 'Grade 8 Mathematics', studentCount: gradeCounts['8'], color: 'from-[#003153] to-slate-800', badgeColor: 'bg-indigo-100 text-indigo-900 border-indigo-200' },
+    { gradeId: 'grade-9', gradeName: 'Grade 9', label: 'Grade 9 Mathematics', studentCount: gradeCounts['9'], color: 'from-teal-600 to-emerald-800', badgeColor: 'bg-emerald-100 text-emerald-900 border-emerald-200' },
+    { gradeId: 'grade-10', gradeName: 'Grade 10', label: 'Grade 10 Mathematics', studentCount: gradeCounts['10'], color: 'from-sky-600 to-[#003153]', badgeColor: 'bg-sky-100 text-sky-900 border-sky-200' },
+    { gradeId: 'grade-11', gradeName: 'Grade 11', label: 'Grade 11 (O/L Mathematics)', studentCount: gradeCounts['11'], color: 'from-[#003153] to-[#00192e]', badgeColor: 'bg-amber-100 text-amber-900 border-amber-200' },
   ];
 
-  const totalStudentsCombined = 0;
+  const totalStudentsCombined = students.length;
 
   return (
     <div className="space-y-8 pb-12">
@@ -82,7 +113,9 @@ export const AdminDashboard = () => {
       <div className="p-6 sm:p-7 rounded-3xl bg-white border border-[#c0d9ec] shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Total Active Enrolled Students</span>
-          <p className="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">0 Students</p>
+          <p className="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">
+            {loadingCounts ? '...' : `${totalStudentsCombined} ${totalStudentsCombined === 1 ? 'Student' : 'Students'}`}
+          </p>
           <p className="text-xs text-[#003153] font-bold">Grade 6 through Grade 11 Mathematics Batches</p>
         </div>
       </div>
