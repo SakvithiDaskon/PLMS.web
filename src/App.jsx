@@ -46,7 +46,7 @@ export const AppContent = () => {
     <div className="min-h-screen bg-blue-50/60 text-slate-900 flex flex-col font-sans">
       <Navbar toggleSidebar={toggleSidebar} isSidebarOpen={isSidebarOpen} showSidebarButton={isPortalRoute} />
 
-      <div className="flex-1 flex">
+      <div className="flex-1 flex pt-16">
         {isPortalRoute && <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} />}
 
         <main className={`flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full transition-all ${isPortalRoute ? 'lg:ml-64' : ''}`}>

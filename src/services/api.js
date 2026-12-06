@@ -445,8 +445,37 @@ export const apiService = {
   },
 
   async resetPassword(email) {
-    await delay();
-    return { success: true, message: `Reset link sent to ${email}` };
+    try {
+      const res = await fetch('/api/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return { success: false, message: data?.message || 'Failed to send password reset email.' };
+      }
+      return data;
+    } catch (e) {
+      return { success: false, message: e.message || 'Network error while requesting password reset.' };
+    }
+  },
+
+  async confirmPasswordReset(token, newPassword) {
+    try {
+      const res = await fetch('/api/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, newPassword })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return { success: false, message: data?.message || 'Failed to reset password.' };
+      }
+      return data;
+    } catch (e) {
+      return { success: false, message: e.message || 'Network error while resetting password.' };
+    }
   },
 
   async getStudentDashboardData(studentId = 'std-1') {
@@ -578,42 +607,44 @@ export const apiService = {
   },
 
   // Payment status
-  // Get student payment status from database
+  // Get real student payment status from database
   async getStudentPaymentStatus(studentId) {
-    await delay();
-    if (!studentId) return { status: 'Paid', nextDue: '-', amount: 3500, month: 'October 2026' };
-    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
-    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
-    const user = users.find(u => u.id === studentId || u.studentId === studentId || (u.email && u.email.toLowerCase() === String(studentId).toLowerCase()));
-
-    const studentPayment = payments.find(p =>
-      p.studentId === studentId ||
-      (user && (p.studentName === user.name || p.studentId === user.studentId || p.studentId === user.id))
-    );
-
-    if (studentPayment) {
-      return {
-        status: studentPayment.status,
-        month: studentPayment.month || 'October 2026',
-        amount: studentPayment.amount || 3500,
-        nextDue: studentPayment.nextDue || '-'
-      };
-    }
-
-    if (user?.paymentStatus) {
-      return {
-        status: user.paymentStatus,
-        month: 'October 2026',
-        amount: 3500,
-        nextDue: user.nextPaymentDue || '-'
-      };
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const query = studentId ? `?studentId=${encodeURIComponent(studentId)}` : '';
+        const res = await fetch(`/api/payments${query}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (res.ok && data && data.success && Array.isArray(data.payments)) {
+          if (data.payments.length > 0) {
+            const latest = data.payments[0];
+            return {
+              status: latest.status,
+              month: latest.month || '-',
+              amount: Number(latest.amount) || 0,
+              nextDue: latest.month || '-',
+              submittedAt: latest.submittedAt || null
+            };
+          }
+          return {
+            status: 'Unpaid',
+            month: 'No payments yet',
+            amount: 0,
+            nextDue: 'End of Month'
+          };
+        }
+      }
+    } catch (e) {
+      console.warn('getStudentPaymentStatus error:', e.message);
     }
 
     return {
-      status: 'Paid',
-      month: 'October 2026',
-      amount: 3500,
-      nextDue: '-'
+      status: 'Unpaid',
+      month: 'No payments yet',
+      amount: 0,
+      nextDue: 'End of Month'
     };
   },
 
@@ -715,6 +746,7 @@ export const apiService = {
     return getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
   },
 
+<<<<<<< Updated upstream
   async getChildDetails(parentUserId = null, linkedStudentIds = []) {
     try {
       const response = await fetch('/api/parent/child', {
@@ -751,14 +783,59 @@ export const apiService = {
     const child = users[0];
     const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
     const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+=======
+  async getParentDashboardData(_parentId = '') {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const [progRes, payRes] = await Promise.all([
+          fetch('/api/parent/child-progress', { headers: { 'Authorization': `Bearer ${token}` } }),
+          fetch('/api/payments', { headers: { 'Authorization': `Bearer ${token}` } })
+        ]);
+        const progData = await progRes.json();
+        const payData = await payRes.json();
+
+        const student = progData?.success ? progData.student : null;
+        const summary = progData?.success ? progData.summary : {};
+        const payments = payRes.ok && payData?.success && Array.isArray(payData.payments)
+          ? payData.payments
+          : [];
+        const latestPayment = payments[0] || student?.latestPayment || null;
+
+        const avg = Number(summary?.averageQuizScore) || 0;
+        const computedGrade = avg >= 75 ? 'A' : avg >= 65 ? 'B' : avg >= 50 ? 'C' : avg >= 35 ? 'S' : (summary?.completedAssessments > 0 ? 'W' : '—');
+
+        return {
+          child: student,
+          summary,
+          attendanceRate: `${summary?.overallCurriculumPct || 0}%`,
+          recentGrades: (progData?.recentAssessments || []).map((a) => ({
+            id: a.attemptId,
+            subject: 'Mathematics',
+            examName: a.title,
+            date: a.submittedAt ? new Date(a.submittedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '—',
+            score: a.score,
+            maxScore: a.totalMarks,
+            grade: a.percentage >= 75 ? 'A' : a.percentage >= 65 ? 'B' : a.percentage >= 50 ? 'C' : a.percentage >= 35 ? 'S' : 'W',
+            remarks: a.teacherFeedback || (a.status === 'graded' ? 'Graded' : 'Submitted')
+          })),
+          latestPayment,
+          overallGrade: computedGrade,
+          activeClasses: summary?.totalTopics || 0
+        };
+      }
+    } catch (e) {
+      console.warn('getParentDashboardData error:', e.message);
+    }
+>>>>>>> Stashed changes
 
     return {
-      child,
-      attendanceRate: '96%',
-      recentGrades: grades,
-      latestPayment: payments[0] || { month: 'October 2026', status: 'Approved', amount: 3500 },
-      overallGrade: 'A',
-      activeClasses: 2
+      child: null,
+      attendanceRate: '0%',
+      recentGrades: [],
+      latestPayment: null,
+      overallGrade: '—',
+      activeClasses: 0
     };
   },
 
@@ -780,9 +857,11 @@ export const apiService = {
 
   async getAllStudents() {
     try {
-      const response = await fetch('/api/students');
+      const response = await fetch('/api/students', {
+        headers: getAuthHeaders()
+      });
       const data = await response.json();
-      if (data && data.success && Array.isArray(data.students) && data.students.length > 0) {
+      if (response.ok && data && data.success && Array.isArray(data.students)) {
         return data.students;
       }
     } catch (e) {
@@ -792,6 +871,22 @@ export const apiService = {
     await delay();
     const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
     return users.filter(u => u.role === 'student');
+  },
+
+  async deleteStudent(studentId) {
+    try {
+      const response = await fetch(`/api/students/${encodeURIComponent(studentId)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        return { success: false, message: data?.message || 'Failed to delete student.' };
+      }
+      return data;
+    } catch (e) {
+      return { success: false, message: e.message || 'Network error while deleting student.' };
+    }
   },
 
   async addStudent(studentData) {
@@ -918,5 +1013,788 @@ export const apiService = {
     grades.unshift(newGrade);
     setStorageItem(STORAGE_KEYS.GRADES, grades);
     return { success: true, grade: newGrade };
+<<<<<<< Updated upstream
+=======
+  },
+
+  // ============================================================
+  // LESSON RESOURCES & CURRICULUM (Connected directly to MySQL backend)
+  // ============================================================
+  async getCurriculum(grade) {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      const url = grade ? `/api/lessons/curriculum?grade=${encodeURIComponent(grade)}` : '/api/lessons/curriculum';
+      const res = await fetch(url, {
+        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+      });
+      const data = await res.json();
+      if (data && data.success) return data;
+    } catch (e) {
+      console.warn('getCurriculum error:', e.message);
+    }
+    return { success: false, topics: [] };
+  },
+
+  async getLessonResources(topicId, lessonIndex = 0) {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      const res = await fetch(`/api/lessons/resources/${encodeURIComponent(topicId)}/${encodeURIComponent(lessonIndex)}`, {
+        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+      });
+      const data = await res.json();
+      if (data && data.success) return data;
+    } catch (e) {
+      console.warn('getLessonResources error:', e.message);
+    }
+    return { success: false, recordings: [], tutorials: [], notes: [], youtube: [], quizzes: [] };
+  },
+
+  async submitQuizAttempt(quizId, answersOrPayload) {
+    try {
+      const payload = Array.isArray(answersOrPayload) ? { answers: answersOrPayload } : (answersOrPayload || {});
+      const res = await fetch(`/api/lessons/quiz/${encodeURIComponent(quizId)}/submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async saveVideoProgress(recId, payload) {
+    try {
+      const res = await fetch(`/api/lessons/youtube/${encodeURIComponent(recId)}/progress`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(payload || {})
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async uploadLearningFile(fileName, dataUrl, category = 'documents') {
+    try {
+      const res = await fetch('/api/lessons/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify({ fileName, dataUrl, category })
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async createLessonRecording(data) {
+    try {
+      const res = await fetch('/api/lessons/recordings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async updateLessonRecording(id, data) {
+    try {
+      const res = await fetch(`/api/lessons/recordings/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async deleteLessonRecording(id) {
+    try {
+      const res = await fetch(`/api/lessons/recordings/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async createLessonTutorial(data) {
+    try {
+      const res = await fetch('/api/lessons/tutorials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async updateLessonTutorial(id, data) {
+    try {
+      const res = await fetch(`/api/lessons/tutorials/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async deleteLessonTutorial(id) {
+    try {
+      const res = await fetch(`/api/lessons/tutorials/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async createLessonNote(data) {
+    try {
+      const res = await fetch('/api/lessons/notes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async updateLessonNote(id, data) {
+    try {
+      const res = await fetch(`/api/lessons/notes/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async deleteLessonNote(id) {
+    try {
+      const res = await fetch(`/api/lessons/notes/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async createYouTubeRec(data) {
+    try {
+      const res = await fetch('/api/lessons/youtube', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async updateYouTubeRec(id, data) {
+    try {
+      const res = await fetch(`/api/lessons/youtube/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async deleteYouTubeRec(id) {
+    try {
+      const res = await fetch(`/api/lessons/youtube/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async createLessonQuiz(data) {
+    try {
+      const res = await fetch('/api/lessons/quizzes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async updateLessonQuiz(id, data) {
+    try {
+      const res = await fetch(`/api/lessons/quizzes/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async deleteLessonQuiz(id) {
+    try {
+      const res = await fetch(`/api/lessons/quizzes/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async getQuizSubmissions(quizId) {
+    try {
+      const res = await fetch(`/api/lessons/quizzes/${encodeURIComponent(quizId)}/submissions`, {
+        headers: getAuthHeaders()
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, submissions: [] };
+    }
+  },
+
+  async getStudentQuizzes(grade = '') {
+    try {
+      const q = grade ? `?grade=${encodeURIComponent(grade)}` : '';
+      const res = await fetch(`/api/lessons/student-quizzes${q}`, {
+        headers: getAuthHeaders()
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return { success: false, status: res.status, message: data?.message || 'Failed to load quizzes.' };
+      }
+      return data;
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async startQuizAttempt(quizId, draftAnswers) {
+    try {
+      const body = draftAnswers !== undefined ? { draftAnswers } : {};
+      const res = await fetch(`/api/lessons/quiz/${encodeURIComponent(quizId)}/start`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return { success: false, status: res.status, message: data?.message || 'Failed to start quiz.' };
+      }
+      return data;
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async gradeAssessmentAttempt(attemptId, score, teacherFeedback) {
+    try {
+      const res = await fetch(`/api/lessons/attempts/${encodeURIComponent(attemptId)}/grade`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+        body: JSON.stringify({ score, teacherFeedback })
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  // ============================================================
+  // STUDENT-TEACHER MESSAGING ("Ask Your Teacher")
+  // ============================================================
+  async getStudentMessages(params = {}) {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      const queryParts = [];
+      if (params.grade) queryParts.push(`grade=${encodeURIComponent(params.grade)}`);
+      if (params.status) queryParts.push(`status=${encodeURIComponent(params.status)}`);
+      if (params.topicId) queryParts.push(`topicId=${encodeURIComponent(params.topicId)}`);
+      const queryStr = queryParts.length > 0 ? `?${queryParts.join('&')}` : '';
+
+      const res = await fetch(`/api/messages${queryStr}`, {
+        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+      });
+      const data = await res.json();
+      if (data && data.success) return data;
+    } catch (e) {
+      console.warn('getStudentMessages error:', e.message);
+    }
+    return { success: false, messages: [], unreadCount: 0, pendingCount: 0 };
+  },
+
+  async sendStudentMessage(data) {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      const res = await fetch('/api/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify(data)
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async replyToMessage(messageId, replyText) {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      const res = await fetch(`/api/messages/${encodeURIComponent(messageId)}/reply`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({ replyText })
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  async markMessageRead(messageId) {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      const res = await fetch(`/api/messages/${encodeURIComponent(messageId)}/read`, {
+        method: 'PUT',
+        headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+      });
+      return await res.json();
+    } catch (e) {
+      return { success: false, message: e.message };
+    }
+  },
+
+  // ============================================================
+  // GRADES, PARENTS & PAYMENTS MANAGEMENT (Merged from peer branch)
+  // ============================================================
+  async getParentChildProgress(studentId = '') {
+    try {
+      const q = studentId ? `?studentId=${encodeURIComponent(studentId)}` : '';
+      const res = await fetch(`/api/parent/child-progress${q}`, {
+        headers: getAuthHeaders()
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return { success: false, message: data?.message || 'Failed to load academic progress.' };
+      }
+      return data;
+    } catch (e) {
+      return { success: false, message: e.message || 'Network error loading academic progress.' };
+    }
+  },
+
+  async getChildGrades(studentId = 'std-1') {
+    await delay();
+    const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
+    if (!studentId) return grades;
+    return grades.filter(g => g.studentId === studentId);
+  },
+
+  async getAllGrades() {
+    await delay();
+    return getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
+  },
+
+  async updateGrade(gradeId, gradeData) {
+    await delay();
+    const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
+    const index = grades.findIndex(g => g.id === gradeId);
+    if (index !== -1) {
+      grades[index] = { ...grades[index], ...gradeData };
+      setStorageItem(STORAGE_KEYS.GRADES, grades);
+      return { success: true, grade: grades[index] };
+    }
+    return { success: false, message: 'Grade record not found' };
+  },
+
+  async deleteGrade(gradeId) {
+    await delay();
+    let grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
+    grades = grades.filter(g => g.id !== gradeId);
+    setStorageItem(STORAGE_KEYS.GRADES, grades);
+    return { success: true };
+  },
+
+  async getAllParents() {
+    try {
+      const response = await fetch('/api/parents', {
+        headers: getAuthHeaders()
+      });
+      const data = await response.json();
+      if (response.ok && data && data.success && Array.isArray(data.parents)) {
+        return data.parents;
+      }
+    } catch (e) {
+      console.warn('API getAllParents fallback:', e.message);
+    }
+
+    await delay();
+    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
+    return users.filter(u => u.role === 'parent');
+  },
+
+  async addParent(parentData) {
+    try {
+      const response = await fetch('/api/parents', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeaders()
+        },
+        body: JSON.stringify(parentData)
+      });
+      const data = await response.json();
+      if (response.ok && data && data.success) {
+        return data;
+      }
+      if (data && data.message) {
+        return { success: false, message: data.message };
+      }
+    } catch (e) {
+      console.warn('API addParent fallback:', e.message);
+    }
+
+    await delay();
+    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
+    const trimmedEmail = (parentData.email || '').trim();
+    if (trimmedEmail && users.some(u => u.email?.toLowerCase() === trimmedEmail.toLowerCase())) {
+      return { success: false, message: 'An account with this email already exists.' };
+    }
+
+    const linkedStudentIds = [];
+    if (parentData.studentId) {
+      const query = String(parentData.studentId).trim().toLowerCase();
+      const matched = users.find(
+        u =>
+          u.role === 'student' &&
+          (String(u.id).toLowerCase() === query ||
+            String(u.studentId || '').toLowerCase() === query ||
+            String(u.indexNo || '').toLowerCase() === query)
+      );
+      if (matched) linkedStudentIds.push(matched.id);
+    }
+
+    const newParent = {
+      id: 'prn-' + Date.now(),
+      role: 'parent',
+      name: parentData.name,
+      email: parentData.email,
+      phone: parentData.phone || '',
+      occupation: parentData.occupation || '',
+      linkedStudentIds
+    };
+    users.push(newParent);
+    setStorageItem(STORAGE_KEYS.USERS, users);
+    return { success: true, parent: newParent };
+  },
+
+  async linkParentToStudent(parentId, studentId) {
+    try {
+      const response = await fetch('/api/parents/link', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeaders()
+        },
+        body: JSON.stringify({ parentId, studentId })
+      });
+      const data = await response.json();
+      if (response.ok && data && data.success) {
+        return data;
+      }
+      if (data && data.message) {
+        return { success: false, message: data.message };
+      }
+    } catch (e) {
+      console.warn('API linkParentToStudent fallback:', e.message);
+    }
+
+    await delay();
+    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
+    const parentIdx = users.findIndex(u => u.id === parentId && u.role === 'parent');
+    if (parentIdx === -1) {
+      return { success: false, message: 'Parent account not found' };
+    }
+
+    const existingLinks = Array.isArray(users[parentIdx].linkedStudentIds)
+      ? users[parentIdx].linkedStudentIds
+      : [];
+    if (!existingLinks.includes(studentId)) {
+      users[parentIdx].linkedStudentIds = [...existingLinks, studentId];
+      setStorageItem(STORAGE_KEYS.USERS, users);
+    }
+    return { success: true };
+  },
+
+  async updateParent(parentId, parentData) {
+    try {
+      const response = await fetch(`/api/parents/${encodeURIComponent(parentId)}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getAuthHeaders()
+        },
+        body: JSON.stringify(parentData)
+      });
+      const data = await response.json();
+      if (response.ok && data && data.success) {
+        return data;
+      }
+      if (data && data.message) {
+        return { success: false, message: data.message };
+      }
+    } catch (e) {
+      console.warn('API updateParent fallback:', e.message);
+    }
+
+    await delay();
+    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
+    const idx = users.findIndex(u => u.id === parentId && u.role === 'parent');
+    if (idx === -1) {
+      return { success: false, message: 'Parent account not found' };
+    }
+    users[idx] = {
+      ...users[idx],
+      name: parentData.name,
+      email: (parentData.email || '').trim(),
+      phone: parentData.phone,
+      occupation: parentData.occupation || ''
+    };
+    setStorageItem(STORAGE_KEYS.USERS, users);
+    return { success: true, parent: users[idx] };
+  },
+
+  async deleteParent(parentId) {
+    try {
+      const response = await fetch(`/api/parents/${encodeURIComponent(parentId)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+      const data = await response.json();
+      if (response.ok && data && data.success) {
+        return data;
+      }
+      if (data && data.message) {
+        return { success: false, message: data.message };
+      }
+    } catch (e) {
+      console.warn('API deleteParent fallback:', e.message);
+    }
+
+    await delay();
+    let users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
+    users = users.filter(u => !(u.id === parentId && u.role === 'parent'));
+    setStorageItem(STORAGE_KEYS.USERS, users);
+    return { success: true };
+  },
+
+  async getAllPayments() {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const res = await fetch('/api/payments', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (res.ok && data && data.success && Array.isArray(data.payments)) {
+          return data.payments;
+        }
+      }
+    } catch (e) {
+      console.warn('getAllPayments error:', e.message);
+    }
+    return [];
+  },
+
+  async getStudentPayments(studentId = '') {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const query = studentId ? `?studentId=${encodeURIComponent(studentId)}` : '';
+        const res = await fetch(`/api/payments${query}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (res.ok && data && data.success && Array.isArray(data.payments)) {
+          return data.payments;
+        }
+      }
+    } catch (e) {
+      console.warn('getStudentPayments error:', e.message);
+    }
+    return [];
+  },
+
+  async getChildPayments(studentId = '') {
+    return this.getStudentPayments(studentId);
+  },
+
+  async submitPayment(paymentData) {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const res = await fetch('/api/payments', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(paymentData)
+        });
+        const data = await res.json();
+        if (res.ok && data && data.success && data.payment) {
+          return data;
+        }
+      }
+    } catch (e) {
+      console.warn('submitPayment fallback:', e.message);
+    }
+
+    await delay();
+    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+    const newPayment = {
+      id: 'pay-' + Date.now(),
+      studentId: paymentData.studentId || 'std-1',
+      studentName: paymentData.studentName || 'Student',
+      studentIndexNo: paymentData.studentIndexNo || '',
+      grade: paymentData.grade || '',
+      month: paymentData.month,
+      amount: Number(paymentData.amount) || 3500,
+      method: paymentData.method || 'Bank Transfer',
+      referenceNo: paymentData.referenceNo || '',
+      slipUrl: paymentData.slipUrl || '',
+      notes: paymentData.notes || '',
+      status: 'Pending',
+      declineReason: '',
+      submittedAt: new Date().toISOString()
+    };
+    payments.unshift(newPayment);
+    setStorageItem(STORAGE_KEYS.PAYMENTS, payments);
+    return { success: true, payment: newPayment };
+  },
+
+  async approvePayment(paymentId) {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const res = await fetch(`/api/payments/${encodeURIComponent(paymentId)}/review`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ status: 'Approved' })
+        });
+        const data = await res.json();
+        if (res.ok && data && data.success) {
+          return data;
+        }
+      }
+    } catch (e) {
+      console.warn('approvePayment fallback:', e.message);
+    }
+
+    await delay();
+    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+    const idx = payments.findIndex(p => p.id === paymentId);
+    if (idx !== -1) {
+      payments[idx] = {
+        ...payments[idx],
+        status: 'Approved',
+        declineReason: '',
+        nextDue: '-',
+        reviewedAt: new Date().toISOString(),
+        reviewedBy: 'Sir Parakum Bandara (Admin)'
+      };
+      setStorageItem(STORAGE_KEYS.PAYMENTS, payments);
+      return { success: true, payment: payments[idx] };
+    }
+    return { success: false, message: 'Payment record not found' };
+  },
+
+  async declinePayment(paymentId, declineReason) {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const res = await fetch(`/api/payments/${encodeURIComponent(paymentId)}/review`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ status: 'Declined', declineReason })
+        });
+        const data = await res.json();
+        if (res.ok && data && data.success) {
+          return data;
+        }
+      }
+    } catch (e) {
+      console.warn('declinePayment fallback:', e.message);
+    }
+
+    await delay();
+    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+    const idx = payments.findIndex(p => p.id === paymentId);
+    if (idx !== -1) {
+      payments[idx] = {
+        ...payments[idx],
+        status: 'Declined',
+        declineReason: declineReason || 'Declined by administrator',
+        reviewedAt: new Date().toISOString(),
+        reviewedBy: 'Sir Parakum Bandara (Admin)'
+      };
+      setStorageItem(STORAGE_KEYS.PAYMENTS, payments);
+      return { success: true, payment: payments[idx] };
+    }
+    return { success: false, message: 'Payment record not found' };
+  },
+
+  async rejectPayment(paymentId, reason) {
+    return this.declinePayment(paymentId, reason);
+>>>>>>> Stashed changes
   }
 };

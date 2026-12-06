@@ -1,8 +1,14 @@
 import React, { useState, useEffect } from 'react';
+<<<<<<< Updated upstream
 import { useAuth } from '../../context/AuthContext';
 import { apiService } from '../../services/api';
 import {
   ShieldCheck,
+=======
+import { Link } from 'react-router-dom';
+import { apiService } from '../../services/api';
+import {
+>>>>>>> Stashed changes
   GraduationCap,
   CreditCard,
   Phone,
@@ -22,6 +28,7 @@ import {
 import gradCapTransparent from '../../assets/grad_cap_transparent.png';
 
 export const ChildDetails = () => {
+<<<<<<< Updated upstream
   const { user } = useAuth();
   const [child, setChild] = useState(null);
   const [paymentInfo, setPaymentInfo] = useState(null);
@@ -83,10 +90,49 @@ export const ChildDetails = () => {
       <div className="flex flex-col items-center justify-center min-h-[350px] space-y-3">
         <div className="w-10 h-10 border-4 border-[#003153] border-t-transparent rounded-full animate-spin" />
         <p className="text-xs font-bold text-slate-500">Loading child profile...</p>
+=======
+  const [data, setData] = useState(null);
+  const [selectedStudentId, setSelectedStudentId] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    apiService.getParentChildProgress(selectedStudentId).then((res) => {
+      if (cancelled) return;
+      if (!res?.success) {
+        setError(res?.message || 'Failed to load linked child profile.');
+        setData(null);
+      } else {
+        setError('');
+        setData(res);
+        if (!selectedStudentId && res.student?.id) {
+          setSelectedStudentId(res.student.id);
+        }
+      }
+      setLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedStudentId]);
+
+  const handleSelectChild = (newId) => {
+    setLoading(true);
+    setError('');
+    setSelectedStudentId(newId);
+  };
+
+  if (loading) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <div className="w-8 h-8 border-4 border-[#003153] border-t-transparent rounded-full animate-spin" />
+>>>>>>> Stashed changes
       </div>
     );
   }
 
+<<<<<<< Updated upstream
   if (!child) {
     return (
       <div className="max-w-2xl mx-auto p-8 rounded-2xl bg-white border border-[#c0d9ec] shadow-sm text-center space-y-3">
@@ -96,11 +142,36 @@ export const ChildDetails = () => {
         <h2 className="text-lg font-extrabold text-slate-900">No Linked Student Found</h2>
         <p className="text-xs sm:text-sm text-slate-600">
           {error || 'No student account is currently linked to this parent profile. Please contact Sir Parakum Bandara / Admin.'}
+=======
+  if (error) {
+    return (
+      <div className="p-5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold flex items-center gap-3">
+        <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+        <span>{error}</span>
+      </div>
+    );
+  }
+
+  const student = data?.student;
+  const linkedChildren = data?.linkedChildren || [];
+  const summary = data?.summary || {};
+
+  if (!student) {
+    return (
+      <div className="p-8 rounded-2xl bg-white border border-blue-100 shadow-sm text-center space-y-3">
+        <div className="w-12 h-12 mx-auto rounded-2xl bg-blue-50 text-[#003153] flex items-center justify-center">
+          <User className="w-6 h-6" />
+        </div>
+        <h2 className="text-lg font-extrabold text-slate-900">No Linked Student Found</h2>
+        <p className="text-xs text-slate-600 max-w-md mx-auto">
+          Your parent account is not linked to a student profile yet. Please contact the administrator to link your child&apos;s Student ID.
+>>>>>>> Stashed changes
         </p>
       </div>
     );
   }
 
+<<<<<<< Updated upstream
   // Child profile data from database (matching Student Profile)
   const activeName = child.name || 'Student';
   const nameInitial = activeName.charAt(0).toUpperCase();
@@ -141,12 +212,43 @@ export const ChildDetails = () => {
   const overallProgress = totalLessons > 0 ? Math.round((completedLessons / totalLessons) * 100) : 40;
 
   // Progress ring math
+=======
+  const activeName = student.name || 'Student';
+  const nameInitial = activeName.charAt(0).toUpperCase();
+  const activeStudentId = student.studentId || '—';
+  const activeGrade = student.grade || 'Grade 11 (O/L Mathematics)';
+  const gradeParts = activeGrade.match(/^(Grade\s*\d+)\s*(.*)$/i);
+  const gradeNumber = gradeParts ? gradeParts[1] : activeGrade;
+  const gradeSubtext = gradeParts && gradeParts[2] ? gradeParts[2].replace(/[()]/g, '').trim() : 'Mathematics';
+  const activePhone = student.phone || 'Not provided';
+  const activeEmail = student.email || 'Not provided';
+  const activeProfilePicture = student.profilePicture || null;
+  const activeSubject = 'Mathematics';
+  const activeEnrollmentDate = student.enrolledAt
+    ? new Date(student.enrolledAt).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      })
+    : 'Enrolled';
+
+  const latestPayment = student.latestPayment;
+  const payStatus = (latestPayment?.status || '').toLowerCase();
+  const isPaid = payStatus === 'approved' || payStatus === 'paid';
+  const isPending = payStatus === 'pending';
+
+  const totalLessons = Number(summary.totalModules) || 0;
+  const completedLessons = Number(summary.completedModules) || 0;
+  const overallProgress = Number(summary.overallCurriculumPct) || 0;
+
+>>>>>>> Stashed changes
   const radius = 24;
   const circumference = 2 * Math.PI * radius;
   const progressOffset = circumference - (overallProgress / 100) * circumference;
 
   return (
     <div className="space-y-6 pb-8">
+<<<<<<< Updated upstream
       {error && (
         <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm font-semibold flex items-center gap-2.5 shadow-xs">
           <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
@@ -155,6 +257,27 @@ export const ChildDetails = () => {
       )}
 
       {/* Profile Header Banner (same as Student Profile) */}
+=======
+      {/* Multi-Child Selector (only if parent has >1 linked child) */}
+      {linkedChildren.length > 1 && (
+        <div className="flex items-center justify-end gap-2">
+          <span className="text-xs font-bold text-slate-600">Select Child:</span>
+          <select
+            value={selectedStudentId}
+            onChange={(e) => handleSelectChild(e.target.value)}
+            className="px-3 py-2 rounded-xl border border-blue-200 bg-white text-xs font-bold text-slate-800 shadow-xs focus:outline-none focus:ring-2 focus:ring-[#003153]"
+          >
+            {linkedChildren.map((child) => (
+              <option key={child.id} value={child.id}>
+                {child.name} ({child.studentId})
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {/* Profile Header Banner (Matches Student Profile) */}
+>>>>>>> Stashed changes
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#002f5a] via-[#00386c] to-[#004884] text-white shadow-xl shadow-[#00223d]/20 border border-white/10 min-h-[160px] sm:min-h-[175px] flex items-center">
         <div className="absolute right-36 sm:right-60 top-1/2 -translate-y-1/2 w-64 h-64 bg-sky-400/20 rounded-full blur-3xl pointer-events-none" />
 
@@ -241,7 +364,11 @@ export const ChildDetails = () => {
           </div>
         </div>
 
+<<<<<<< Updated upstream
         {/* Banner Content */}
+=======
+        {/* Left Banner Content */}
+>>>>>>> Stashed changes
         <div className="relative z-10 flex items-center gap-5 sm:gap-6 px-6 sm:px-10 py-6 w-full max-w-xl">
           <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#2563eb] border-4 border-white shadow-xl flex items-center justify-center font-extrabold text-white text-3xl sm:text-4xl select-none overflow-hidden shrink-0">
             {activeProfilePicture ? (
@@ -256,15 +383,22 @@ export const ChildDetails = () => {
           </div>
 
           <div className="space-y-1">
+<<<<<<< Updated upstream
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 text-sky-200 text-[10px] font-bold uppercase tracking-wider">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Parent Portal • Read-Only</span>
             </div>
+=======
+>>>>>>> Stashed changes
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
               Child Profile
             </h1>
             <p className="text-xs sm:text-sm text-blue-100/90 font-medium leading-relaxed max-w-md">
+<<<<<<< Updated upstream
               View your child&apos;s personal information, enrollment, and progress details
+=======
+              View your linked student&apos;s personal information, enrollment, and status details
+>>>>>>> Stashed changes
             </p>
           </div>
         </div>
@@ -325,7 +459,11 @@ export const ChildDetails = () => {
             <p className="text-xs font-semibold text-slate-500">Enrollment Status</p>
             <div className="mt-0.5">
               <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700 inline-block">
+<<<<<<< Updated upstream
                 {activeEnrollmentStatus}
+=======
+                Active
+>>>>>>> Stashed changes
               </span>
             </div>
             <p className="text-xs font-medium text-slate-400 mt-0.5 truncate">
@@ -337,7 +475,11 @@ export const ChildDetails = () => {
 
       {/* Profile Details & Status Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<<<<<<< Updated upstream
         {/* Profile details card */}
+=======
+        {/* Left: Student Information Card */}
+>>>>>>> Stashed changes
         <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-xs space-y-6">
           <div className="flex items-center gap-4 pb-6 border-b border-slate-100">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#2563eb] text-white text-2xl sm:text-3xl font-extrabold flex items-center justify-center shadow-md border-4 border-blue-50 overflow-hidden shrink-0">
@@ -367,7 +509,10 @@ export const ChildDetails = () => {
             </div>
           </div>
 
+<<<<<<< Updated upstream
           {/* 8 Information Tiles */}
+=======
+>>>>>>> Stashed changes
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
             <div className="p-3.5 sm:p-4 rounded-xl bg-slate-50/80 border border-slate-100 flex items-center gap-3.5 transition-colors hover:bg-blue-50/40">
               <div className="w-10 h-10 rounded-xl bg-blue-100/70 text-blue-600 flex items-center justify-center shrink-0">
@@ -485,9 +630,19 @@ export const ChildDetails = () => {
           </div>
         </div>
 
+<<<<<<< Updated upstream
         {/* Payment status, student status, and quick info */}
         <div className="lg:col-span-5 space-y-5">
           <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3">
+=======
+        {/* Right: Payment status, student status, and quick info */}
+        <div className="lg:col-span-5 space-y-5">
+          {/* Payment status */}
+          <Link
+            to="/parent/child-payments"
+            className="block bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-3 hover:border-blue-200 hover:shadow-sm transition-all"
+          >
+>>>>>>> Stashed changes
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -516,13 +671,20 @@ export const ChildDetails = () => {
 
             <div className="flex items-center justify-between pt-1">
               <p className="text-xs text-slate-500 font-medium">
+<<<<<<< Updated upstream
                 Next payment due:{' '}
                 <span className="font-bold text-slate-700 ml-1">
                   {nextPaymentDue}
+=======
+                Latest payment:{' '}
+                <span className="font-bold text-slate-700 ml-1">
+                  {latestPayment?.month || 'No submissions yet'}
+>>>>>>> Stashed changes
                 </span>
               </p>
               <ChevronRight className="w-4 h-4 text-slate-400" />
             </div>
+<<<<<<< Updated upstream
           </div>
 
           <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
@@ -566,6 +728,59 @@ export const ChildDetails = () => {
               </h3>
             </div>
 
+=======
+          </Link>
+
+          {/* Student status */}
+          <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                <UserCheck className="w-5 h-5" />
+              </div>
+              <h3 className="text-sm font-extrabold text-slate-800">
+                Student Status
+              </h3>
+            </div>
+
+            <div className="bg-[#f0f7fd] border border-[#d0e5f5] rounded-xl p-4 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                  <GraduationCap className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs sm:text-sm font-extrabold text-slate-900 truncate">
+                    {activeGrade}
+                  </p>
+                  <p className="text-[11px] font-medium text-slate-500">
+                    Currently Enrolled • Sir Parakum Bandara
+                  </p>
+                </div>
+              </div>
+
+              <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700 shrink-0">
+                Active
+              </span>
+            </div>
+          </div>
+
+          {/* Quick information */}
+          <Link
+            to="/parent/child-progress"
+            className="block bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs space-y-4 hover:border-blue-200 hover:shadow-sm transition-all"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                  <Bell className="w-5 h-5" />
+                </div>
+                <h3 className="text-sm font-extrabold text-slate-800">
+                  Quick Information
+                </h3>
+              </div>
+              <ChevronRight className="w-4 h-4 text-slate-400" />
+            </div>
+
+>>>>>>> Stashed changes
             <div className="grid grid-cols-3 gap-3 items-center pt-1">
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-blue-100/70 text-blue-600 flex items-center justify-center shrink-0">
@@ -632,7 +847,11 @@ export const ChildDetails = () => {
                 </div>
               </div>
             </div>
+<<<<<<< Updated upstream
           </div>
+=======
+          </Link>
+>>>>>>> Stashed changes
         </div>
       </div>
     </div>

@@ -7,7 +7,15 @@ import {
   Video,
   ArrowRight,
   ChevronDown,
+<<<<<<< Updated upstream
   GraduationCap
+=======
+  GraduationCap,
+  BookOpen,
+  MessageSquare,
+  CreditCard,
+  Sparkles
+>>>>>>> Stashed changes
 } from 'lucide-react';
 
 export const AdminDashboard = () => {
@@ -157,13 +165,108 @@ export const AdminDashboard = () => {
       </section>
 
       {/* Admin Control Center */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-white border border-[#c0d9ec] shadow-md space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-base sm:text-lg font-black text-slate-900">Admin Control Center</h2>
-            <p className="text-xs text-slate-600">Quick management shortcuts</p>
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#f7fbff] to-[#e9f2fb] border-2 border-[#a8cde8] shadow-xl shadow-[#003153]/10">
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#003153] via-sky-500 to-[#003153]" />
+
+        <div className="p-6 sm:p-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[#d5e6f4]">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-2xl bg-[#003153] text-white shadow-md">
+                <Sparkles className="w-5 h-5 text-sky-300" />
+              </div>
+              <div>
+                <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">
+                  Admin Control Center
+                </h2>
+                <p className="text-xs font-semibold text-[#003153]">
+                  Quick management shortcuts for daily portal operations
+                </p>
+              </div>
+            </div>
+            <span className="self-start sm:self-auto px-3 py-1 rounded-full bg-[#003153] text-white text-[11px] font-extrabold tracking-wide shadow-xs">
+              7 Quick Actions
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[
+              {
+                to: '/admin/zoom',
+                title: 'Zoom Schedule',
+                desc: 'Schedule live lectures, passwords & meeting links.',
+                icon: Video,
+                iconBg: 'bg-blue-600 text-white'
+              },
+              {
+                to: '/admin/students',
+                title: 'Student Management',
+                desc: 'Add, edit & view enrolled Grade 6-11 students.',
+                icon: Users,
+                iconBg: 'bg-[#003153] text-white'
+              },
+              {
+                to: '/admin/parents',
+                title: 'Parent Management',
+                desc: 'Register parents and link them to student accounts.',
+                icon: UserPlus,
+                iconBg: 'bg-indigo-600 text-white'
+              },
+              {
+                to: '/admin/grades',
+                title: 'Grade Manager',
+                desc: 'Assign student test marks, term grades & teacher remarks.',
+                icon: Award,
+                iconBg: 'bg-amber-500 text-white'
+              },
+              {
+                to: '/admin/learning',
+                title: 'Learning Content Manager',
+                desc: 'Add recordings, tutorials, notes, YouTube recs & quizzes.',
+                icon: BookOpen,
+                iconBg: 'bg-sky-600 text-white'
+              },
+              {
+                to: '/admin/messages',
+                title: 'Student Messages',
+                desc: 'View & reply to questions from students across all grades.',
+                icon: MessageSquare,
+                iconBg: 'bg-teal-600 text-white'
+              },
+              {
+                to: '/admin/payments',
+                title: 'Student Payments',
+                desc: 'Accept or decline fee slips and view payment history.',
+                icon: CreditCard,
+                iconBg: 'bg-emerald-600 text-white'
+              }
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="p-5 rounded-2xl bg-white hover:bg-[#f0f7ff] border border-[#c0d9ec] hover:border-[#003153] transition-all duration-200 space-y-3 group shadow-sm hover:shadow-lg hover:-translate-y-0.5"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className={`p-2.5 rounded-xl shadow-sm ${item.iconBg}`}>
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <span className="w-8 h-8 rounded-full bg-[#e6f0f7] group-hover:bg-[#003153] flex items-center justify-center transition-colors">
+                      <ArrowRight className="w-4 h-4 text-[#003153] group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                    </span>
+                  </div>
+                  <div>
+                    <h3 className="text-sm font-extrabold text-slate-900 group-hover:text-[#003153] transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">{item.desc}</p>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
+<<<<<<< Updated upstream
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {/* Zoom Schedule */}
@@ -218,6 +321,9 @@ export const AdminDashboard = () => {
           </Link>
         </div>
       </div>
+=======
+      </section>
+>>>>>>> Stashed changes
     </div>
   );
 };

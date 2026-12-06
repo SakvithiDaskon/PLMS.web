@@ -8,6 +8,17 @@ import topicRoutes from './routes/topicRoutes.js';
 import classRoutes from './routes/classRoutes.js';
 import zoomRoutes from './routes/zoomRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+<<<<<<< Updated upstream
+=======
+import learningRoutes from './routes/learningRoutes.js';
+import messageRoutes from './routes/messageRoutes.js';
+import paymentRoutes from './routes/paymentRoutes.js';
+import parentRoutes from './routes/parentRoutes.js';
+import { createLearningTables } from './scripts/create_learning_tables.js';
+
+// Auto-create learning tables on startup
+createLearningTables().catch(err => console.error('Learning tables init error:', err));
+>>>>>>> Stashed changes
 
 const app = express();
 
@@ -44,6 +55,13 @@ app.use('/api/topics', topicRoutes);
 app.use('/api/classes', classRoutes);
 app.use('/api/zoom', zoomRoutes);
 app.use('/api', adminRoutes);
+<<<<<<< Updated upstream
+=======
+app.use('/api/lessons', learningRoutes);
+app.use('/api/messages', messageRoutes);
+app.use('/api/payments', paymentRoutes);
+app.use('/api/parent', parentRoutes);
+>>>>>>> Stashed changes
 
 // 404 handler for unhandled /api calls
 app.use('/api', (req, res) => {
