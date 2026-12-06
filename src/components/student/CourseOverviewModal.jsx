@@ -37,22 +37,22 @@ export const CourseOverviewModal = ({
   const gradeLabel = isUpperGrade
     ? upperMeta?.titleSinhala || `${gradeNumber} ශ්‍රේණිය - ගණිතය`
     : isGrade7
-    ? 'GRADE 7 - MATHEMATICS'
-    : 'GRADE 6 - MATHEMATICS';
+      ? 'GRADE 7 - MATHEMATICS'
+      : 'GRADE 6 - MATHEMATICS';
 
   const courseTitle = isUpperGrade
     ? upperMeta?.titleSinhala || `${gradeNumber} ශ්‍රේණිය - ගණිතය`
     : isGrade7
-    ? 'Grade 7 Mathematics (7 ශ්‍රේණිය - ගණිතය)'
-    : 'Grade 6 Mathematics (6 ශ්‍රේණිය - ගණිතය)';
+      ? 'Grade 7 Mathematics (7 ශ්‍රේණිය - ගණිතය)'
+      : 'Grade 6 Mathematics (6 ශ්‍රේණිය - ගණිතය)';
 
   const courseDescription = isGrade11
     ? `11 ශ්‍රේණිය ගණිත විෂය නිර්දේශය යටතේ පරිච්ඡේද ${topics.length || upperMeta?.chaptersCount || 25} ක් සහ අන්තර්ක්‍රියාකාරී ඉගෙනුම් මොඩියුල ඇතුළත් වේ.`
     : isUpperGrade
-    ? upperMeta?.description || `${gradeNumber} ශ්‍රේණිය ගණිත විෂය නිර්දේශය.`
-    : isGrade7
-    ? 'Official Sri Lankan Grade 7 Mathematics curriculum structured into 3 terms: Term 1, Term 2, and Term 3, covering all 29 chapters and 3 revision exercises.'
-    : 'Comprehensive Sri Lankan national school curriculum for Grade 6 Mathematics with interactive modules, worked examples, and term revisions.';
+      ? upperMeta?.description || `${gradeNumber} ශ්‍රේණිය ගණිත විෂය නිර්දේශය.`
+      : isGrade7
+        ? 'Official Sri Lankan Grade 7 Mathematics curriculum structured into 3 terms: Term 1, Term 2, and Term 3, covering all 29 chapters and 3 revision exercises.'
+        : 'Comprehensive Sri Lankan national school curriculum for Grade 6 Mathematics with interactive modules, worked examples, and term revisions.';
 
   // Helper to extract modules for a topic
   const getModulesForTopic = (topic) => {
@@ -163,7 +163,7 @@ export const CourseOverviewModal = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-[#003153]/60 backdrop-blur-xs animate-in fade-in overflow-y-auto">
       <div className="relative w-full max-w-5xl my-auto bg-white rounded-2xl shadow-2xl border border-[#c0d9ec] flex flex-col max-h-[92vh] overflow-hidden">
-        
+
         {/* Top Header */}
         <div className="p-4 sm:p-6 bg-gradient-to-r from-[#003153] via-[#003c66] to-[#004e84] text-white flex items-start justify-between gap-4 shrink-0">
           <div className="space-y-1.5 min-w-0">
@@ -256,9 +256,8 @@ export const CourseOverviewModal = ({
             </div>
             <div className="w-full h-3 rounded-full bg-[#e6f0f7] overflow-hidden p-0.5 border border-[#b0d1e8]">
               <div
-                className={`h-full rounded-full transition-all duration-500 ${
-                  overallPercentage === 100 ? 'bg-emerald-600' : 'bg-gradient-to-r from-[#003153] to-[#0284c7]'
-                }`}
+                className={`h-full rounded-full transition-all duration-500 ${overallPercentage === 100 ? 'bg-emerald-600' : 'bg-gradient-to-r from-[#003153] to-[#0284c7]'
+                  }`}
                 style={{ width: `${Math.min(Math.max(overallPercentage, 0), 100)}%` }}
               />
             </div>
@@ -272,35 +271,33 @@ export const CourseOverviewModal = ({
             <button
               type="button"
               onClick={() => setSelectedTerm('ALL')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                isGrade11 || selectedTerm === 'ALL'
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${isGrade11 || selectedTerm === 'ALL'
                   ? 'bg-[#003153] text-white shadow-xs'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-              }`}
+                }`}
             >
               {isUpperGrade ? `සියල්ල (${topics.length})` : `All Terms (${topics.length})`}
             </button>
             {!isGrade11 && (isUpperGrade
               ? [
-                  { key: '1 වාරය', label: '1 වාරය' },
-                  { key: '2 වාරය', label: '2 වාරය' },
-                  { key: '3 වාරය', label: '3 වාරය' },
-                ]
+                { key: '1 වාරය', label: '1 වාරය' },
+                { key: '2 වාරය', label: '2 වාරය' },
+                { key: '3 වාරය', label: '3 වාරය' },
+              ]
               : [
-                  { key: 'Term 1', label: 'Term 1 (පළමු වාරය)' },
-                  { key: 'Term 2', label: 'Term 2 (දෙවන වාරය)' },
-                  { key: 'Term 3', label: 'Term 3 (තුන්වන වාරය)' },
-                ]
+                { key: 'Term 1', label: 'Term 1 (පළමු වාරය)' },
+                { key: 'Term 2', label: 'Term 2 (දෙවන වාරය)' },
+                { key: 'Term 3', label: 'Term 3 (තුන්වන වාරය)' },
+              ]
             ).map(t => (
               <button
                 key={t.key}
                 type="button"
                 onClick={() => setSelectedTerm(t.key)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  selectedTerm === t.key
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${selectedTerm === t.key
                     ? 'bg-[#003153] text-white shadow-xs'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
-                }`}
+                  }`}
               >
                 {t.label}
               </button>
@@ -491,11 +488,10 @@ export const CourseOverviewModal = ({
                                       e.stopPropagation();
                                       handleToggleModuleComplete(topic, modIdx);
                                     }}
-                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
-                                      isModCompleted
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${isModCompleted
                                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-300 hover:bg-emerald-100'
                                         : 'bg-white text-slate-600 border border-slate-300 hover:bg-slate-100'
-                                    }`}
+                                      }`}
                                     title={isModCompleted ? 'Click to mark incomplete' : 'Click to mark completed'}
                                   >
                                     {isModCompleted ? (
