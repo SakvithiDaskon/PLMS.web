@@ -746,15 +746,14 @@ export const apiService = {
     return getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
   },
 
-<<<<<<< Updated upstream
   async getChildDetails(parentUserId = null, linkedStudentIds = []) {
     try {
-      const response = await fetch('/api/parent/child', {
+      const response = await fetch('/api/parent/child-progress', {
         headers: getAuthHeaders()
       });
       const data = await response.json();
-      if (response.ok && data && data.success && data.child) {
-        return data.child;
+      if (response.ok && data && data.success && data.student) {
+        return data.student;
       }
     } catch (e) {
       console.warn('API getChildDetails fallback:', e.message);
@@ -777,13 +776,6 @@ export const apiService = {
     return null;
   },
 
-  async getParentDashboardData(parentId = 'prn-1') {
-    await delay();
-    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
-    const child = users[0];
-    const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
-    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
-=======
   async getParentDashboardData(_parentId = '') {
     try {
       const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
@@ -827,7 +819,6 @@ export const apiService = {
     } catch (e) {
       console.warn('getParentDashboardData error:', e.message);
     }
->>>>>>> Stashed changes
 
     return {
       child: null,
@@ -1013,8 +1004,6 @@ export const apiService = {
     grades.unshift(newGrade);
     setStorageItem(STORAGE_KEYS.GRADES, grades);
     return { success: true, grade: newGrade };
-<<<<<<< Updated upstream
-=======
   },
 
   // ============================================================
@@ -1795,6 +1784,5 @@ export const apiService = {
 
   async rejectPayment(paymentId, reason) {
     return this.declinePayment(paymentId, reason);
->>>>>>> Stashed changes
   }
 };

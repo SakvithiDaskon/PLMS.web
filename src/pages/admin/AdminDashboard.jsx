@@ -7,15 +7,12 @@ import {
   Video,
   ArrowRight,
   ChevronDown,
-<<<<<<< Updated upstream
-  GraduationCap
-=======
   GraduationCap,
+  UserPlus,
   BookOpen,
   MessageSquare,
   CreditCard,
   Sparkles
->>>>>>> Stashed changes
 } from 'lucide-react';
 
 export const AdminDashboard = () => {
@@ -266,64 +263,7 @@ export const AdminDashboard = () => {
             })}
           </div>
         </div>
-<<<<<<< Updated upstream
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          {/* Zoom Schedule */}
-          <Link
-            to="/admin/zoom"
-            className="p-5 rounded-2xl bg-[#f4f8fb] hover:bg-[#e6f0f7] border border-[#c0d9ec] transition-all space-y-3 group shadow-xs hover:shadow-md"
-          >
-            <div className="flex items-center justify-between">
-              <div className="p-2.5 rounded-xl bg-[#003153] text-white shadow-sm">
-                <Video className="w-5 h-5 text-blue-200" />
-              </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#003153] transition-colors" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">Zoom Schedule</h3>
-              <p className="text-xs text-slate-600 mt-1">Schedule live lectures, passwords & meeting links.</p>
-            </div>
-          </Link>
-
-          {/* Student Management */}
-          <Link
-            to="/admin/students"
-            className="p-5 rounded-2xl bg-[#f4f8fb] hover:bg-[#e6f0f7] border border-[#c0d9ec] transition-all space-y-3 group shadow-xs hover:shadow-md"
-          >
-            <div className="flex items-center justify-between">
-              <div className="p-2.5 rounded-xl bg-[#003153] text-white shadow-sm">
-                <Users className="w-5 h-5 text-blue-200" />
-              </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#003153] transition-colors" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">Student Management</h3>
-              <p className="text-xs text-slate-600 mt-1">Add, edit & view enrolled Grade 6-11 students.</p>
-            </div>
-          </Link>
-
-          {/* Grade Manager */}
-          <Link
-            to="/admin/grades"
-            className="p-5 rounded-2xl bg-[#f4f8fb] hover:bg-[#e6f0f7] border border-[#c0d9ec] transition-all space-y-3 group shadow-xs hover:shadow-md"
-          >
-            <div className="flex items-center justify-between">
-              <div className="p-2.5 rounded-xl bg-[#003153] text-white shadow-sm">
-                <Award className="w-5 h-5 text-blue-200" />
-              </div>
-              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#003153] transition-colors" />
-            </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">Grade Manager</h3>
-              <p className="text-xs text-slate-600 mt-1">Assign student test marks, term grades & teacher remarks.</p>
-            </div>
-          </Link>
-        </div>
-      </div>
-=======
       </section>
->>>>>>> Stashed changes
     </div>
   );
 };

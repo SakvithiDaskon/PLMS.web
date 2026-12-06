@@ -1,7 +1,3 @@
-<<<<<<< Updated upstream
-import { getPool } from '../config/db.js';
-
-=======
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -46,8 +42,6 @@ async function resolveStudentRecordId(pool, studentIdentifier) {
   );
   return rows[0]?.id || null;
 }
-
->>>>>>> Stashed changes
 export async function getAllStudents(req, res, next) {
   try {
     const pool = getPool();
@@ -96,8 +90,6 @@ export async function getAllParents(req, res, next) {
   }
 }
 
-<<<<<<< Updated upstream
-=======
 export async function addParent(req, res, next) {
   const { name, email, phone, occupation, password, studentId } = req.body || {};
   if (!name || !String(name).trim() || !phone || !String(phone).trim() || !password || !String(password).trim()) {
@@ -391,7 +383,6 @@ export async function deleteParent(req, res, next) {
   }
 }
 
->>>>>>> Stashed changes
 export async function getStats(req, res, next) {
   try {
     const pool = getPool();
@@ -414,8 +405,4 @@ export async function getStats(req, res, next) {
   }
 }
 
-<<<<<<< Updated upstream
-export default { getAllStudents, getAllParents, getStats };
-=======
 export default { getAllStudents, deleteStudent, getAllParents, addParent, updateParent, deleteParent, linkParentToStudent, getStats };
->>>>>>> Stashed changes
