@@ -8,7 +8,6 @@ import {
   ArrowRight,
   ChevronDown,
   GraduationCap,
-  UserPlus,
   BookOpen,
   MessageSquare,
   CreditCard,
