@@ -81,3 +81,99 @@
 .katex-html {
   color: #003153;
 }
+
+/* Home Page MathBackground Animations */
+.animate-float-slow {
+  animation: floatSlow 8s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 10s ease-in-out infinite;
+}
+
+.animate-spin-very-slow {
+  animation: spinVerySlow 45s linear infinite;
+}
+
+.animate-drift-math {
+  animation: driftMath 11s ease-in-out infinite;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-16px) translateX(10px) rotate(3deg);
+  }
+}
+
+@keyframes floatReverse {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(14px) translateX(-10px) rotate(-3deg);
+  }
+}
+
+@keyframes spinVerySlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes driftMath {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1) rotate(0deg);
+    opacity: 0.12;
+  }
+  50% {
+    transform: translate(16px, -20px) scale(1.06) rotate(4deg);
+    opacity: 0.22;
+  }
+}
+
+.animate-portal-btn {
+  animation: portalGlow 2.4s ease-in-out infinite;
+}
+
+.animate-shimmer-sweep {
+  animation: shimmerSweep 2.6s ease-in-out infinite;
+}
+
+.animate-portal-card {
+  animation: portalCardFloat 4s ease-in-out infinite;
+}
+
+@keyframes portalCardFloat {
+  0%, 100% {
+    box-shadow: 0 4px 16px -2px rgba(0, 49, 83, 0.08);
+  }
+  50% {
+    box-shadow: 0 12px 28px -4px rgba(0, 49, 83, 0.16);
+  }
+}
+
+@keyframes portalGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45), 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    transform: translateY(0px);
+  }
+  50% {
+    box-shadow: 0 0 24px 5px rgba(56, 189, 248, 0.65), 0 14px 28px -5px rgba(0, 0, 0, 0.35);
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}

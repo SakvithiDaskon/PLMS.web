@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import logoImg from '../../assets/logo.jpeg';
+import MathBackground from '../../components/MathBackground';
 import {
   GraduationCap,
   Users,
@@ -57,7 +58,9 @@ export const Login = () => {
   };
 
   return (
-    <div className="max-w-md mx-auto py-10 space-y-6">
+    <div className="relative">
+      <MathBackground />
+      <div className="relative z-10 max-w-md mx-auto py-10 space-y-6">
       <div className="text-center space-y-2">
         <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white shadow-md mb-2 overflow-hidden border border-[#c0d9ec]">
           <img src={logoImg} alt="PLMS Logo" className="w-full h-full object-cover" />
@@ -138,7 +141,7 @@ export const Login = () => {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                {selectedRole === 'student' ? 'Student ID' : selectedRole === 'admin' ? 'Admin Email' : 'Student ID or Parent Email'}
+                {selectedRole === 'student' ? 'Student ID' : selectedRole === 'admin' ? 'Admin Email' : 'Student ID or Parent Phone / Email'}
               </label>
               <div className="relative">
                 {selectedRole === 'student' ? (
@@ -161,7 +164,7 @@ export const Login = () => {
                       ? 'Enter Student ID (e.g. 0001)'
                       : selectedRole === 'admin'
                       ? 'admin@plms.com'
-                      : 'Enter Student ID (e.g. 0001) or Email'
+                      : 'Enter Student ID (e.g. 0001), Phone, or Email'
                   }
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] text-slate-900 text-xs placeholder:text-slate-400 focus:outline-none focus:border-[#003153] focus:ring-2 focus:ring-[#003153]/15 focus:bg-white transition-all font-mono"
                 />
@@ -171,9 +174,11 @@ export const Login = () => {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="block text-xs font-bold text-slate-700">Password</label>
-                <Link to="/reset-password" className="text-[11px] font-semibold text-[#003153] hover:underline">
-                  Forgot password?
-                </Link>
+                {selectedRole === 'student' && (
+                  <Link to="/reset-password" className="text-[11px] font-semibold text-[#003153] hover:underline">
+                    Forgot password?
+                  </Link>
+                )}
               </div>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -215,11 +220,24 @@ export const Login = () => {
       </div>
 
       <p className="text-center text-xs text-slate-600">
-        New Student?{' '}
-        <Link to="/register" className="font-bold text-[#003153] hover:underline">
-          Create Student Account
-        </Link>
+        {selectedRole === 'parent' ? (
+          <span>
+            Need Parent Portal access? Please contact{' '}
+            <a href="mailto:plms.web.lk@gmail.com" className="font-bold text-[#003153] hover:underline">
+              Support
+            </a>{' '}
+            or <strong>Sir Parakum Bandara</strong>.
+          </span>
+        ) : (
+          <>
+            New Student?{' '}
+            <Link to="/register" className="font-bold text-[#003153] hover:underline">
+              Create Student Account
+            </Link>
+          </>
+        )}
       </p>
+      </div>
     </div>
   );
 };

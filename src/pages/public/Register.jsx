@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import logoImg from '../../assets/logo.jpeg';
+import MathBackground from '../../components/MathBackground';
 
 import {
   ArrowRight,
@@ -28,9 +29,10 @@ export const Register = () => {
   const [registeredStudent, setRegisteredStudent] = useState(null);
 
   const handleChange = (e) => {
+    const { name, value } = e.target;
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [name]: name === 'phone' ? value.replace(/\D/g, '').slice(0, 10) : value
     });
   };
 
@@ -55,7 +57,9 @@ export const Register = () => {
   // Success view
   if (registeredStudent) {
     return (
-      <div className="max-w-md mx-auto py-10 space-y-6">
+      <div className="relative">
+        <MathBackground />
+        <div className="relative z-10 max-w-md mx-auto py-10 space-y-6">
         <div className="p-8 rounded-2xl bg-white border border-[#c0d9ec] shadow-xl text-center space-y-6">
           <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shadow-sm">
             <CheckCircle2 className="w-9 h-9" />
@@ -111,12 +115,15 @@ export const Register = () => {
             </button>
           </div>
         </div>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-xl mx-auto py-8 space-y-6">
+    <div className="relative">
+      <MathBackground />
+      <div className="relative z-10 max-w-xl mx-auto py-8 space-y-6">
 
       {/* Page Header */}
       <div className="text-center space-y-2">
@@ -201,9 +208,11 @@ export const Register = () => {
                 type="tel"
                 name="phone"
                 required
+                maxLength={10}
+                inputMode="numeric"
                 value={formData.phone}
                 onChange={handleChange}
-                placeholder="+94 77 123 4567"
+                placeholder="0771234567"
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] text-slate-900 text-xs focus:outline-none focus:border-[#003153]"
               />
             </div>
@@ -315,6 +324,7 @@ export const Register = () => {
         </Link>
       </p>
 
+      </div>
     </div>
   );
 };
