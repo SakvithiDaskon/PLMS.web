@@ -3,6 +3,8 @@ import {
   BookOpen,
   Layers,
   ChevronRight,
+  ChevronDown,
+  ChevronUp,
   X,
   Check,
   PlayCircle,
@@ -278,6 +280,8 @@ export const MathematicsTopics = ({
 }) => {
   const [activeTopic, setActiveTopic] = useState(null);
   const [selectedTerm, setSelectedTerm] = useState('ALL');
+  const [isMainOpen, setIsMainOpen] = useState(true);
+  const [isSuppOpen, setIsSuppOpen] = useState(true);
 
   const gradeStr = String(studentGrade || topics[0]?.grade || '');
   const gradeNumMatch = gradeStr.match(/(\d+)/);
@@ -552,27 +556,49 @@ export const MathematicsTopics = ({
         <div className="space-y-8">
           {grade11MainTopics.length > 0 && (
             <section className="space-y-3">
-              <div className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#e6f0f7] border border-[#b0d1e8]">
+              <button
+                type="button"
+                onClick={() => setIsMainOpen(prev => !prev)}
+                className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#e6f0f7] hover:bg-[#dceaf5] border border-[#b0d1e8] transition-colors cursor-pointer"
+              >
                 <h3 className="text-base sm:text-lg font-extrabold text-[#003153]">
                   ප්‍රධාන පාඩම් ({grade11MainTopics.length})
                 </h3>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {grade11MainTopics.map((topic, index) => renderTopicCard(topic, index))}
-              </div>
+                {isMainOpen ? (
+                  <ChevronUp className="w-5 h-5 text-[#003153]" />
+                ) : (
+                  <ChevronDown className="w-5 h-5 text-[#003153]" />
+                )}
+              </button>
+              {isMainOpen && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {grade11MainTopics.map((topic, index) => renderTopicCard(topic, index))}
+                </div>
+              )}
             </section>
           )}
 
           {grade11SuppTopics.length > 0 && (
             <section className="space-y-3">
-              <div className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#e6f0f7] border border-[#b0d1e8]">
+              <button
+                type="button"
+                onClick={() => setIsSuppOpen(prev => !prev)}
+                className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#e6f0f7] hover:bg-[#dceaf5] border border-[#b0d1e8] transition-colors cursor-pointer"
+              >
                 <h3 className="text-base sm:text-lg font-extrabold text-[#003153]">
                   අතිරේක පාඩම් ({grade11SuppTopics.length})
                 </h3>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {grade11SuppTopics.map((topic, index) => renderTopicCard(topic, index))}
-              </div>
+                {isSuppOpen ? (
+                  <ChevronUp className="w-5 h-5 text-[#003153]" />
+                ) : (
+                  <ChevronDown className="w-5 h-5 text-[#003153]" />
+                )}
+              </button>
+              {isSuppOpen && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {grade11SuppTopics.map((topic, index) => renderTopicCard(topic, index))}
+                </div>
+              )}
             </section>
           )}
         </div>

@@ -25,7 +25,7 @@ export const Navbar = ({ toggleSidebar, isSidebarOpen, showSidebarButton = true 
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#003153] text-white shadow-md border-b border-[#00223d]">
+    <header className="fixed top-0 left-0 right-0 z-40 w-full bg-[#003153] text-white shadow-md border-b border-[#00223d]">
       <div className="flex h-16 items-center justify-between px-4 sm:px-6">
         {/* Brand & Mobile Menu */}
         <div className="flex items-center gap-3">

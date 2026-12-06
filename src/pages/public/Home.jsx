@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import logoImg from '../../assets/logo.png';
 import posterImg from '../../assets/poster.jpeg';
+import poster1Img from '../../assets/poster 1.jpg';
+import poster2Img from '../../assets/poster 2.jpg';
 import { useAuth } from '../../context/AuthContext';
+import MathBackground from '../../components/MathBackground';
 
 import {
   GraduationCap,
@@ -11,21 +14,98 @@ import {
   Award
 } from 'lucide-react';
 
+const ANNOUNCEMENT_SLIDES = [
+  {
+    src: posterImg,
+    alt: 'Mr Parakum Bandara Mathematics Class Poster'
+  },
+  {
+    src: poster1Img,
+    alt: 'PLMS Class Announcement Poster 1'
+  },
+  {
+    src: poster2Img,
+    alt: 'PLMS Class Announcement Poster 2'
+  }
+];
+
+const SINHALA_TAGLINE =
+  '6–11 ශ්‍රේණි සිසුන් සඳහා වූ මාර්ගගත ගණිත ඉගෙනුම් අවකාශය. සජීවී පන්තිවලට සහභාගී වන්න, පටිගත කළ පාඩම් නරඹන්න, ඔබේ ප්‍රගතිය නිරීක්ෂණය කරන්න සියල්ල එකම තැනකින්!';
+
+const SINHALA_GRAPHEMES = (() => {
+  if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+    const segmenter = new Intl.Segmenter('si', { granularity: 'grapheme' });
+    return Array.from(segmenter.segment(SINHALA_TAGLINE), (s) => s.segment);
+  }
+  return Array.from(SINHALA_TAGLINE);
+})();
+
 export const Home = () => {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated: _isAuthenticated, user: _user } = useAuth();
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [typedCount, setTypedCount] = useState(0);
+
+  useEffect(() => {
+    if (ANNOUNCEMENT_SLIDES.length <= 1) return undefined;
+    const timer = setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % ANNOUNCEMENT_SLIDES.length);
+    }, 10000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let timeoutId;
+    if (typedCount < SINHALA_GRAPHEMES.length) {
+      timeoutId = setTimeout(() => {
+        setTypedCount((prev) => prev + 1);
+      }, 45);
+    } else {
+      timeoutId = setTimeout(() => {
+        setTypedCount(0);
+      }, 4500);
+    }
+    return () => clearTimeout(timeoutId);
+  }, [typedCount]);
+
+  const typedSinhalaText = SINHALA_GRAPHEMES.slice(0, typedCount).join('');
 
   return (
-    <div className="space-y-10 pb-12">
+    <div className="relative space-y-10 pb-12">
+      <MathBackground />
+
       {/* Hero Banner */}
-      <section className="relative overflow-hidden pt-12 pb-16 md:pt-18 md:pb-22 rounded-3xl bg-[#002c4b] bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(56,189,248,0.2),rgba(0,0,0,0))] text-white shadow-2xl p-6 sm:p-10 md:p-14 border border-[#004575]">
-        {/* Ambient background glows */}
-        <div className="absolute -top-32 -left-32 w-80 h-80 bg-blue-400/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-32 -right-32 w-80 h-80 bg-cyan-400/15 rounded-full blur-3xl pointer-events-none" />
+      <section className="relative z-10 overflow-hidden pt-12 pb-16 md:pt-18 md:pb-22 rounded-3xl bg-gradient-to-br from-[#00223d] via-[#002c4b] to-[#003d66] text-white shadow-2xl p-6 sm:p-10 md:p-14 border border-amber-400/25">
+        {/* Sri Lankan Traditional Top Filigree Accent Line */}
+        <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-amber-500 via-yellow-300 to-amber-500 opacity-85" />
+
+        {/* Ambient Animated Glows */}
+        <div className="absolute -top-28 -left-28 w-80 h-80 bg-amber-400/15 rounded-full blur-3xl pointer-events-none animate-float-slow" />
+        <div className="absolute -bottom-28 -right-28 w-80 h-80 bg-cyan-400/20 rounded-full blur-3xl pointer-events-none animate-float-reverse" />
+
+        {/* Decorative Mathematics Formula Watermarks in Hero */}
+        <div
+          className="absolute left-6 bottom-6 text-white/10 font-mono font-bold text-lg sm:text-2xl pointer-events-none select-none animate-float-slow"
+          aria-hidden="true"
+        >
+          a² + b² = c²
+        </div>
+        <div
+          className="absolute right-8 top-8 text-white/10 font-mono font-bold text-base sm:text-xl pointer-events-none select-none animate-float-reverse"
+          aria-hidden="true"
+        >
+          sin²θ + cos²θ = 1
+        </div>
+        <div
+          className="absolute right-10 bottom-8 text-sky-200/10 font-serif font-bold text-4xl sm:text-5xl pointer-events-none select-none animate-float-slow"
+          aria-hidden="true"
+        >
+          ∑ π √x
+        </div>
 
         <div className="relative z-10 max-w-4xl mx-auto text-center space-y-6 sm:space-y-7">
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white leading-tight">
             Transform Your Mathematics Journey: Grade 6 to 11 with{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-200 via-sky-200 to-cyan-300">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-100 to-sky-200">
               Mr Parakum Bandara
             </span>
           </h1>
@@ -35,8 +115,12 @@ export const Home = () => {
               Your online Mathematics learning portal for Grades 6–11. Join live classes, watch recorded lessons, and track your progress all in one place!
             </p>
 
-            <p className="text-blue-100/90 text-xs sm:text-sm md:text-base leading-relaxed">
-              6–11 ශ්‍රේණි සිසුන් සඳහා වූ මාර්ගගත ගණිත ඉගෙනුම් අවකාශය. සජීවී පන්තිවලට සහභාගී වන්න, පටිගත කළ පාඩම් නරඹන්න, ඔබේ ප්‍රගතිය නිරීක්ෂණය කරන්න සියල්ල එකම තැනකින්!
+            <p className="text-blue-100/90 text-xs sm:text-sm md:text-base leading-relaxed min-h-[3.5rem] sm:min-h-[3rem]">
+              <span>{typedSinhalaText}</span>
+              <span
+                aria-hidden="true"
+                className="inline-block w-[2px] h-[1em] bg-amber-300 ml-1 align-middle animate-pulse"
+              />
             </p>
           </div>
 
@@ -50,10 +134,14 @@ export const Home = () => {
                   el.scrollIntoView({ behavior: 'smooth' });
                 }
               }}
-              className="group flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-bold text-[#003153] bg-white hover:bg-[#e6f0f7] shadow-xl hover:shadow-cyan-500/20 transition-all hover:scale-[1.02] border border-white cursor-pointer"
+              className="group relative overflow-hidden flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-extrabold text-[#003153] bg-white hover:bg-[#e6f0f7] transition-all hover:scale-105 active:scale-95 border border-white cursor-pointer animate-portal-btn"
             >
-              <span>Access Portal</span>
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-sky-200/70 to-transparent animate-shimmer-sweep"
+              />
+              <span className="relative z-10">Access Portal</span>
+              <ArrowRight className="relative z-10 w-4 h-4 animate-arrow-nudge" />
             </a>
 
             <Link
@@ -68,7 +156,7 @@ export const Home = () => {
       </section>
 
       {/* Registration Guidance Banner */}
-      <section className="p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-[#003153] to-[#00223d] text-white shadow-xl border border-[#004575] flex flex-col md:flex-row items-center justify-between gap-6">
+      <section className="relative z-10 p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-[#003153] to-[#00223d] text-white shadow-xl border border-[#004575] flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="space-y-2 text-center md:text-left">
           <h2 className="text-xl sm:text-2xl font-bold">New to PLMS? Learn How to Register</h2>
           <p className="text-xs sm:text-sm text-blue-100 max-w-xl">
@@ -86,94 +174,96 @@ export const Home = () => {
       </section>
 
       {/* Official Class Poster Section */}
-      <section className="relative overflow-hidden rounded-3xl bg-white border border-[#c0d9ec] shadow-xl p-6 sm:p-8 space-y-6">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-[#c0d9ec]/60">
-          <div className="flex items-center gap-3">
-            <img
-              src={logoImg}
-              alt="PLMS Logo"
-              className="w-10 h-10 rounded-xl object-cover border border-[#c0d9ec] shadow-sm shrink-0"
-            />
-            <div>
-              <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
-                Official Class Announcement
-              </h3>
-              <p className="text-xs text-slate-600">
-                Mathematics classes for Grade 6 to 11 conducted by Mr Parakum Bandara
-              </p>
-            </div>
-          </div>
-          <span className="text-xs sm:text-sm font-bold text-[#003153] tracking-wide">
-            2026 Academic Session
-          </span>
-        </div>
-
+      <section className="relative z-10 overflow-hidden rounded-3xl bg-white border border-[#c0d9ec] shadow-xl p-6 sm:p-8">
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#003153] via-amber-500 to-[#003153]" />
         {/* Poster Showcase Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-1">
-          {/* Left Column: Highlights & Quick Info */}
-          <div className="lg:col-span-7 space-y-5">
-            <div className="space-y-2.5">
-              <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#003153] bg-[#e6f0f7] px-3 py-1 rounded-none border border-[#b0d1e8]">
-                Class Details
-              </span>
-              <h4 className="text-2xl font-extrabold text-slate-900 leading-snug">
-                Mathematics Classes for Grade 6 to 11
-              </h4>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Mathematics classes for Grade 6 to 11 conducted by Mr Parakum Bandara. Join live Zoom sessions, access recorded modules, and build strong problem solving skills.
-              </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          {/* Left Column: Header, Highlights & Quick Info */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="flex items-center gap-3 pb-4 border-b border-[#c0d9ec]/60">
+              <img
+                src={logoImg}
+                alt="PLMS Logo"
+                className="w-10 h-10 rounded-xl object-cover border border-[#c0d9ec] shadow-sm shrink-0"
+              />
+              <div>
+                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                  Official Class Announcement
+                </h3>
+                <p className="text-xs text-slate-600">
+                  Mathematics classes for Grade 6 to 11 conducted by Mr Parakum Bandara
+                </p>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-3.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#003153] text-white flex items-center justify-center font-extrabold text-xs shrink-0 shadow-xs">
-                  6-11
-                </div>
-                <div>
-                  <h5 className="text-xs font-bold text-slate-900">Grades 6 to 11</h5>
-                  <p className="text-[11px] text-slate-500 font-medium">Full Mathematics Syllabus</p>
-                </div>
+            <div className="space-y-5">
+              <div className="space-y-2.5">
+                <span className="inline-block text-xs font-bold uppercase tracking-wider text-[#003153] bg-[#e6f0f7] px-3 py-1 rounded-none border border-[#b0d1e8]">
+                  Class Details
+                </span>
+                <h4 className="text-2xl font-extrabold text-slate-900 leading-snug">
+                  Mathematics Classes for Grade 6 to 11
+                </h4>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Mathematics classes for Grade 6 to 11 conducted by Mr Parakum Bandara. Join live Zoom sessions, access recorded modules, and build strong problem solving skills.
+                </p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#003153] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
-                  <Video className="w-4 h-4 text-blue-200" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#003153] text-white flex items-center justify-center font-extrabold text-xs shrink-0 shadow-xs">
+                    6-11
+                  </div>
+                  <div>
+                    <h5 className="text-xs font-bold text-slate-900">Grades 6 to 11</h5>
+                    <p className="text-[11px] text-slate-500 font-medium">Full Mathematics Syllabus</p>
+                  </div>
                 </div>
-                <div>
-                  <h5 className="text-xs font-bold text-slate-900">Live Zoom & Recorded</h5>
-                  <p className="text-[11px] text-slate-500 font-medium">HD Recording Access</p>
-                </div>
-              </div>
 
-              <div className="p-3.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#003153] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
-                  <Award className="w-4 h-4 text-blue-200" />
+                <div className="p-3.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#003153] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+                    <Video className="w-4 h-4 text-blue-200" />
+                  </div>
+                  <div>
+                    <h5 className="text-xs font-bold text-slate-900">Live Zoom & Recorded</h5>
+                    <p className="text-[11px] text-slate-500 font-medium">HD Recording Access</p>
+                  </div>
                 </div>
-                <div>
-                  <h5 className="text-xs font-bold text-slate-900">O/L Paper Practice</h5>
-                  <p className="text-[11px] text-slate-500 font-medium">Model Papers & Evaluation</p>
+
+                <div className="p-3.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#003153] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+                    <Award className="w-4 h-4 text-blue-200" />
+                  </div>
+                  <div>
+                    <h5 className="text-xs font-bold text-slate-900">O/L Paper Practice</h5>
+                    <p className="text-[11px] text-slate-500 font-medium">Model Papers & Evaluation</p>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Right Column: Normal picture in a box, no click expand */}
+          {/* Right Column: Clean Auto-Sliding Photos extending to top (no frame, no count) */}
           <div className="lg:col-span-5 flex justify-center">
-            <div className="w-full max-w-xs sm:max-w-sm rounded-2xl bg-[#00223d] p-2.5 sm:p-3 shadow-md border border-[#004575]">
-              <div className="overflow-hidden rounded-xl bg-slate-950 flex items-center justify-center max-h-[400px]">
+            <div className="relative w-full max-w-sm sm:max-w-md h-[400px] sm:h-[500px] overflow-hidden rounded-xl">
+              {ANNOUNCEMENT_SLIDES.map((slide, idx) => (
                 <img
-                  src={posterImg}
-                  alt="Mr Parakum Bandara Mathematics Class Poster"
-                  className="w-full h-auto max-h-[380px] object-contain rounded-xl"
+                  key={slide.alt}
+                  src={slide.src}
+                  alt={slide.alt}
+                  decoding="async"
+                  className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-1000 ease-in-out ${
+                    idx === slideIndex ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                  }`}
                 />
-              </div>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
       {/* User Portals Section */}
-      <section id="user-portals" className="space-y-6 scroll-mt-10">
+      <section id="user-portals" className="relative z-10 space-y-6 scroll-mt-10">
         <div className="text-center max-w-xl mx-auto">
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             User Portals

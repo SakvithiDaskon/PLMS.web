@@ -25,6 +25,8 @@ export const CourseOverviewModal = ({
 }) => {
   const [selectedTerm, setSelectedTerm] = useState('ALL');
   const [expandedChapterIds, setExpandedChapterIds] = useState({});
+  const [isMainOpen, setIsMainOpen] = useState(true);
+  const [isSuppOpen, setIsSuppOpen] = useState(true);
 
   const gradeStr = String(course?.grade || topics[0]?.grade || 'Grade 7');
   const gradeMatch = gradeStr.match(/(\d+)/);
@@ -530,22 +532,44 @@ export const CourseOverviewModal = ({
                   <div className="space-y-6">
                     {mainList.length > 0 && (
                       <div className="space-y-3">
-                        <div className="px-4 py-2 rounded-xl bg-[#e6f0f7] border border-[#b0d1e8]">
+                        <button
+                          type="button"
+                          onClick={() => setIsMainOpen(prev => !prev)}
+                          className="w-full flex items-center justify-between px-4 py-2 rounded-xl bg-[#e6f0f7] hover:bg-[#dceaf5] border border-[#b0d1e8] transition-colors cursor-pointer"
+                        >
                           <h3 className="text-sm sm:text-base font-extrabold text-[#003153]">
                             ප්‍රධාන පාඩම් ({mainList.length})
                           </h3>
-                        </div>
-                        <div className="space-y-3">{mainList.map(renderChapterAccordion)}</div>
+                          {isMainOpen ? (
+                            <ChevronUp className="w-4 h-4 text-[#003153]" />
+                          ) : (
+                            <ChevronDown className="w-4 h-4 text-[#003153]" />
+                          )}
+                        </button>
+                        {isMainOpen && (
+                          <div className="space-y-3">{mainList.map(renderChapterAccordion)}</div>
+                        )}
                       </div>
                     )}
                     {suppList.length > 0 && (
                       <div className="space-y-3">
-                        <div className="px-4 py-2 rounded-xl bg-[#e6f0f7] border border-[#b0d1e8]">
+                        <button
+                          type="button"
+                          onClick={() => setIsSuppOpen(prev => !prev)}
+                          className="w-full flex items-center justify-between px-4 py-2 rounded-xl bg-[#e6f0f7] hover:bg-[#dceaf5] border border-[#b0d1e8] transition-colors cursor-pointer"
+                        >
                           <h3 className="text-sm sm:text-base font-extrabold text-[#003153]">
                             අතිරේක පාඩම් ({suppList.length})
                           </h3>
-                        </div>
-                        <div className="space-y-3">{suppList.map(renderChapterAccordion)}</div>
+                          {isSuppOpen ? (
+                            <ChevronUp className="w-4 h-4 text-[#003153]" />
+                          ) : (
+                            <ChevronDown className="w-4 h-4 text-[#003153]" />
+                          )}
+                        </button>
+                        {isSuppOpen && (
+                          <div className="space-y-3">{suppList.map(renderChapterAccordion)}</div>
+                        )}
                       </div>
                     )}
                   </div>

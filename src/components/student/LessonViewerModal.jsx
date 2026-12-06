@@ -309,17 +309,8 @@ const RecordingSection = ({ recordings = [] }) => {
                     <Video className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                     <span className="font-bold truncate">{title}</span>
                   </div>
-                  <a
-                    href={videoUrl}
-                    download
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-300 hover:text-white shrink-0"
-                  >
-                    <Download className="w-3 h-3" /> බාගත කරන්න
-                  </a>
                 </div>
-                <video controls playsInline preload="metadata" className="w-full bg-black max-h-[420px]">
+                <video controls controlsList="nodownload" playsInline preload="metadata" className="w-full bg-black max-h-[420px]">
                   <source src={videoUrl} />
                   ඔබගේ බ්‍රව්සරය වීඩියෝ ධාවනය සඳහා සහය නොදක්වයි.
                 </video>
@@ -416,7 +407,7 @@ const TutorialsSection = ({ tutorials = [] }) => {
                       className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#e6f0f7] text-[#003153] border border-[#b0d1e8] text-xs font-bold hover:bg-[#d6e7f4] transition-colors cursor-pointer"
                     >
                       {isPreviewOpen ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                      <span>{isPreviewOpen ? 'පෙරදසුන වසන්න' : 'පෙරදසුන'}</span>
+                      <span>{isPreviewOpen ? 'Close Preview' : 'Preview'}</span>
                     </button>
                   )}
                   <a
@@ -426,7 +417,7 @@ const TutorialsSection = ({ tutorials = [] }) => {
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#003153] text-white text-xs font-bold hover:bg-[#00223d] transition-colors shrink-0 shadow-xs"
                   >
-                    <Download className="w-3.5 h-3.5" /> බාගත කරන්න
+                    <Download className="w-3.5 h-3.5" /> Download
                   </a>
                 </div>
               )}
@@ -519,7 +510,7 @@ const NotesSection = ({ notes = [] }) => {
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#e6f0f7] text-[#003153] border border-[#b0d1e8] text-xs font-bold hover:bg-[#d6e7f4] transition-colors cursor-pointer"
                       >
                         {isPdfOpen ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                        {isPdfOpen ? 'PDF පෙරදසුන වසන්න' : 'PDF සටහන පෙරදසුන් කරන්න'}
+                        {isPdfOpen ? 'Close PDF Preview' : 'Preview PDF Note'}
                       </button>
                       <a
                         href={pdfUrl}
@@ -528,7 +519,7 @@ const NotesSection = ({ notes = [] }) => {
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 transition-colors"
                       >
-                        <Download className="w-3.5 h-3.5" /> PDF සටහන බාගත කරන්න
+                        <Download className="w-3.5 h-3.5" /> Download PDF Note
                       </a>
                     </div>
                     {isPdfOpen && (
@@ -893,7 +884,7 @@ const AssessmentCard = ({ quiz, fallbackAttempt = null, onSubmitted }) => {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#003153] text-white text-xs font-bold hover:bg-[#00223d] cursor-pointer"
                 >
                   {showAttachmentPreview ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                  {showAttachmentPreview ? 'ඇමුණුම සඟවන්න' : 'පැවරුම් පත්‍රිකාව පෙරදසුන් කරන්න'}
+                  {showAttachmentPreview ? 'Hide Attachment' : 'Preview Assignment Sheet'}
                 </button>
                 <a
                   href={attachmentUrl}
@@ -902,7 +893,7 @@ const AssessmentCard = ({ quiz, fallbackAttempt = null, onSubmitted }) => {
                   download
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#003153] border border-[#003153]/30 text-xs font-bold hover:bg-slate-50"
                 >
-                  <Download className="w-3.5 h-3.5" /> බාගත කරන්න
+                  <Download className="w-3.5 h-3.5" /> Download
                 </a>
               </div>
               {showAttachmentPreview && (
