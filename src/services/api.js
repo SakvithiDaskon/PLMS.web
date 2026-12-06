@@ -1116,7 +1116,85 @@ export const apiService = {
 
   async resetPassword(email) {
     await delay();
-    return { success: true, message: `Reset link sent to ${email}` };
+    const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
+    const existing = users.find(u => u.email.toLowerCase() === formData.email.toLowerCase());
+    if (existing) {
+      return { success: false, message: 'An account with this email address already exists. Please log in.' };
+    }
+    const newStudentId = String(users.filter(u => u.role === 'student').length + 1).padStart(4, '0');
+    const nameParts = (formData.name || '').trim().split(' ');
+    const firstName = nameParts[0] || '';
+    const lastName = nameParts.slice(1).join(' ') || '';
+    const newUser = {
+      id: 'std-' + Date.now(),
+      name: formData.name,
+      firstName,
+      lastName,
+      email: formData.email,
+      password: formData.password,
+      role: 'student',
+      phone: formData.phone || '',
+      grade: formData.grade || 'Grade 11 (O/L Mathematics)',
+      studentId: newStudentId,
+      indexNo: newStudentId,
+      parentId: null,
+      enrollmentStatus: 'Currently Enrolled',
+      paymentStatus: 'Pending',
+      nextPaymentDue: 'End of Month'
+    };
+    users.push(newUser);
+    setStorageItem(STORAGE_KEYS.USERS, users);
+
+    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+    payments.unshift({
+      id: 'pay-' + Date.now(),
+      studentId: newUser.id,
+      studentName: newUser.name,
+      month: 'October 2026',
+      amount: 3500,
+      status: 'Pending',
+      nextDue: 'End of Month',
+      slipUrl: null,
+      submittedAt: new Date().toLocaleDateString(),
+      notes: 'Initial registration fee verification'
+    });
+    setStorageItem(STORAGE_KEYS.PAYMENTS, payments);
+
+    return { success: true, user: newUser };
+  },
+
+  async resetPassword(email) {
+    try {
+      const res = await fetch('/api/forgot-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return { success: false, message: data?.message || 'Failed to send password reset email.' };
+      }
+      return data;
+    } catch (e) {
+      return { success: false, message: e.message || 'Network error while requesting password reset.' };
+    }
+  },
+
+  async confirmPasswordReset(token, newPassword) {
+    try {
+      const res = await fetch('/api/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token, newPassword })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return { success: false, message: data?.message || 'Failed to reset password.' };
+      }
+      return data;
+    } catch (e) {
+      return { success: false, message: e.message || 'Network error while resetting password.' };
+    }
   },
 
   async getStudentDashboardData(studentId = 'std-1') {
@@ -1197,25 +1275,44 @@ export const apiService = {
   },
 
   // Payment status
-  // Get student payment status from database
+  // Get real student payment status from database
   async getStudentPaymentStatus(studentId) {
-    const payments = await this.getStudentPayments(studentId);
-    if (Array.isArray(payments) && payments.length > 0) {
-      const approved = payments.find(p => /approved|paid|success/i.test(String(p.status || '')));
-      const target = approved || payments[0];
-      return {
-        status: target.status || 'Unpaid',
-        month: target.month || '-',
-        amount: target.amount || 3500,
-        nextDue: target.nextDue || '-'
-      };
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const query = studentId ? `?studentId=${encodeURIComponent(studentId)}` : '';
+        const res = await fetch(`/api/payments${query}`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (res.ok && data && data.success && Array.isArray(data.payments)) {
+          if (data.payments.length > 0) {
+            const latest = data.payments[0];
+            return {
+              status: latest.status,
+              month: latest.month || '-',
+              amount: Number(latest.amount) || 0,
+              nextDue: latest.month || '-',
+              submittedAt: latest.submittedAt || null
+            };
+          }
+          return {
+            status: 'Unpaid',
+            month: 'No payments yet',
+            amount: 0,
+            nextDue: 'End of Month'
+          };
+        }
+      }
+    } catch (e) {
+      console.warn('getStudentPaymentStatus error:', e.message);
     }
 
     return {
       status: 'Unpaid',
-      month: '-',
-      amount: 3500,
-      nextDue: '-'
+      month: 'No payments yet',
+      amount: 0,
+      nextDue: 'End of Month'
     };
   },
 
@@ -1321,20 +1418,87 @@ export const apiService = {
     return getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
   },
 
-  async getParentDashboardData(parentId = 'prn-1') {
+  async getChildDetails(parentUserId = null, linkedStudentIds = []) {
+    try {
+      const response = await fetch('/api/parent/child-progress', {
+        headers: getAuthHeaders()
+      });
+      const data = await response.json();
+      if (response.ok && data && data.success && data.student) {
+        return data.student;
+      }
+    } catch (e) {
+      console.warn('API getChildDetails fallback:', e.message);
+    }
+
+    if (Array.isArray(linkedStudentIds) && linkedStudentIds.length > 0) {
+      const student = await this.getStudentById(linkedStudentIds[0]);
+      if (student) return student;
+    }
+
     await delay();
     const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
-    const child = users[0];
-    const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
-    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+    const parent = users.find(
+      u => u.role === 'parent' && (u.id === parentUserId || u.userId === parentUserId)
+    );
+    const targetId = parent?.linkedStudentIds?.[0];
+    if (targetId) {
+      return users.find(u => u.role === 'student' && (u.id === targetId || u.studentId === targetId)) || null;
+    }
+    return null;
+  },
+
+  async getParentDashboardData(_parentId = '') {
+    try {
+      const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
+      if (token) {
+        const [progRes, payRes] = await Promise.all([
+          fetch('/api/parent/child-progress', { headers: { 'Authorization': `Bearer ${token}` } }),
+          fetch('/api/payments', { headers: { 'Authorization': `Bearer ${token}` } })
+        ]);
+        const progData = await progRes.json();
+        const payData = await payRes.json();
+
+        const student = progData?.success ? progData.student : null;
+        const summary = progData?.success ? progData.summary : {};
+        const payments = payRes.ok && payData?.success && Array.isArray(payData.payments)
+          ? payData.payments
+          : [];
+        const latestPayment = payments[0] || student?.latestPayment || null;
+
+        const avg = Number(summary?.averageQuizScore) || 0;
+        const computedGrade = avg >= 75 ? 'A' : avg >= 65 ? 'B' : avg >= 50 ? 'C' : avg >= 35 ? 'S' : (summary?.completedAssessments > 0 ? 'W' : '—');
+
+        return {
+          child: student,
+          summary,
+          attendanceRate: `${summary?.overallCurriculumPct || 0}%`,
+          recentGrades: (progData?.recentAssessments || []).map((a) => ({
+            id: a.attemptId,
+            subject: 'Mathematics',
+            examName: a.title,
+            date: a.submittedAt ? new Date(a.submittedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '—',
+            score: a.score,
+            maxScore: a.totalMarks,
+            grade: a.percentage >= 75 ? 'A' : a.percentage >= 65 ? 'B' : a.percentage >= 50 ? 'C' : a.percentage >= 35 ? 'S' : 'W',
+            remarks: a.teacherFeedback || (a.status === 'graded' ? 'Graded' : 'Submitted')
+          })),
+          latestPayment,
+          overallGrade: computedGrade,
+          activeClasses: summary?.totalTopics || 0
+        };
+      }
+    } catch (e) {
+      console.warn('getParentDashboardData error:', e.message);
+    }
 
     return {
-      child,
-      attendanceRate: '96%',
-      recentGrades: grades,
-      latestPayment: payments[0] || { month: 'October 2026', status: 'Approved', amount: 3500 },
-      overallGrade: 'A',
-      activeClasses: 2
+      child: null,
+      attendanceRate: '0%',
+      recentGrades: [],
+      latestPayment: null,
+      overallGrade: '—',
+      activeClasses: 0
     };
   },
 
@@ -1356,9 +1520,11 @@ export const apiService = {
 
   async getAllStudents() {
     try {
-      const response = await fetch('/api/students');
+      const response = await fetch('/api/students', {
+        headers: getAuthHeaders()
+      });
       const data = await response.json();
-      if (data && data.success && Array.isArray(data.students) && data.students.length > 0) {
+      if (response.ok && data && data.success && Array.isArray(data.students)) {
         return data.students;
       }
     } catch (e) {
@@ -1368,6 +1534,22 @@ export const apiService = {
     await delay();
     const users = getStorageItem(STORAGE_KEYS.USERS, initialUsers);
     return users.filter(u => u.role === 'student');
+  },
+
+  async deleteStudent(studentId) {
+    try {
+      const response = await fetch(`/api/students/${encodeURIComponent(studentId)}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        return { success: false, message: data?.message || 'Failed to delete student.' };
+      }
+      return data;
+    } catch (e) {
+      return { success: false, message: e.message || 'Network error while deleting student.' };
+    }
   },
 
   async addStudent(studentData) {
@@ -1850,11 +2032,7 @@ export const apiService = {
         },
         body: JSON.stringify(data)
       });
-      const json = await res.json();
-      if (json?.success && typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('plms-messages-updated'));
-      }
-      return json;
+      return await res.json();
     } catch (e) {
       return { success: false, message: e.message };
     }
@@ -1871,11 +2049,7 @@ export const apiService = {
         },
         body: JSON.stringify({ replyText })
       });
-      const json = await res.json();
-      if (json?.success && typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('plms-messages-updated'));
-      }
-      return json;
+      return await res.json();
     } catch (e) {
       return { success: false, message: e.message };
     }
@@ -1888,11 +2062,7 @@ export const apiService = {
         method: 'PUT',
         headers: token ? { 'Authorization': `Bearer ${token}` } : {}
       });
-      const json = await res.json();
-      if (json?.success && typeof window !== 'undefined') {
-        window.dispatchEvent(new Event('plms-messages-updated'));
-      }
-      return json;
+      return await res.json();
     } catch (e) {
       return { success: false, message: e.message };
     }
@@ -1901,6 +2071,22 @@ export const apiService = {
   // ============================================================
   // GRADES, PARENTS & PAYMENTS MANAGEMENT (Merged from peer branch)
   // ============================================================
+  async getParentChildProgress(studentId = '') {
+    try {
+      const q = studentId ? `?studentId=${encodeURIComponent(studentId)}` : '';
+      const res = await fetch(`/api/parent/child-progress${q}`, {
+        headers: getAuthHeaders()
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        return { success: false, message: data?.message || 'Failed to load academic progress.' };
+      }
+      return data;
+    } catch (e) {
+      return { success: false, message: e.message || 'Network error loading academic progress.' };
+    }
+  },
+
   async getChildGrades(studentId = 'std-1') {
     await delay();
     const grades = getStorageItem(STORAGE_KEYS.GRADES, initialGrades);
@@ -2119,13 +2305,12 @@ export const apiService = {
         }
       }
     } catch (e) {
-      console.warn('getAllPayments fallback:', e.message);
+      console.warn('getAllPayments error:', e.message);
     }
-    await delay();
-    return getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
+    return [];
   },
 
-  async getStudentPayments(studentId) {
+  async getStudentPayments(studentId = '') {
     try {
       const token = typeof localStorage !== 'undefined' ? localStorage.getItem('plms_auth_token') : null;
       if (token) {
@@ -2139,20 +2324,12 @@ export const apiService = {
         }
       }
     } catch (e) {
-      console.warn('getStudentPayments fallback:', e.message);
+      console.warn('getStudentPayments error:', e.message);
     }
-
-    await delay();
-    const payments = getStorageItem(STORAGE_KEYS.PAYMENTS, initialPayments);
-    if (!studentId) return payments;
-    const target = String(studentId).toLowerCase();
-    return payments.filter(p =>
-      String(p.studentId || '').toLowerCase() === target ||
-      String(p.studentIndexNo || '').toLowerCase() === target
-    );
+    return [];
   },
 
-  async getChildPayments(studentId = 'std-1') {
+  async getChildPayments(studentId = '') {
     return this.getStudentPayments(studentId);
   },
 

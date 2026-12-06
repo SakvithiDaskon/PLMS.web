@@ -49,7 +49,7 @@ export const Home = () => {
     if (ANNOUNCEMENT_SLIDES.length <= 1) return undefined;
     const timer = setInterval(() => {
       setSlideIndex((prev) => (prev + 1) % ANNOUNCEMENT_SLIDES.length);
-    }, 10000);
+    }, 4500);
     return () => clearInterval(timer);
   }, []);
 
@@ -134,14 +134,15 @@ export const Home = () => {
                   el.scrollIntoView({ behavior: 'smooth' });
                 }
               }}
-              className="group relative overflow-hidden flex items-center gap-2 px-7 py-3.5 rounded-xl text-sm font-extrabold text-[#003153] bg-white hover:bg-[#e6f0f7] transition-all hover:scale-105 active:scale-95 border border-white cursor-pointer animate-portal-btn"
+              className="group relative overflow-hidden flex items-center justify-center px-8 py-3.5 rounded-xl text-sm font-extrabold text-[#003153] bg-white hover:bg-[#e6f0f7] transition-all hover:scale-105 active:scale-95 border border-white ring-2 ring-sky-300/60 cursor-pointer animate-portal-btn"
             >
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-sky-200/70 to-transparent animate-shimmer-sweep"
               />
-              <span className="relative z-10">Access Portal</span>
-              <ArrowRight className="relative z-10 w-4 h-4 animate-arrow-nudge" />
+              <span className="relative z-10 font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-[#00223d] via-[#0284c7] to-[#003153] drop-shadow-xs">
+                Access Portal
+              </span>
             </a>
 
             <Link
@@ -246,96 +247,74 @@ export const Home = () => {
           {/* Right Column: Clean Auto-Sliding Photos extending to top (no frame, no count) */}
           <div className="lg:col-span-5 flex justify-center">
             <div className="relative w-full max-w-sm sm:max-w-md h-[400px] sm:h-[500px] overflow-hidden rounded-xl">
-              {ANNOUNCEMENT_SLIDES.map((slide, idx) => (
-                <img
-                  key={slide.alt}
-                  src={slide.src}
-                  alt={slide.alt}
-                  decoding="async"
-                  className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-1000 ease-in-out ${
-                    idx === slideIndex ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
-                  }`}
-                />
-              ))}
+              <div
+                className="flex h-full transition-transform duration-700 ease-in-out"
+                style={{ transform: `translateX(-${slideIndex * 100}%)` }}
+              >
+                {ANNOUNCEMENT_SLIDES.map((slide) => (
+                  <div key={slide.alt} className="w-full h-full shrink-0 flex items-center justify-center">
+                    <img
+                      src={slide.src}
+                      alt={slide.alt}
+                      decoding="async"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* User Portals Section */}
-      <section id="user-portals" className="relative z-10 space-y-6 scroll-mt-10">
+      <section
+        id="user-portals"
+        className="relative z-10 overflow-hidden rounded-3xl bg-gradient-to-br from-[#00223d] via-[#002c4b] to-[#003d66] text-white shadow-2xl p-6 sm:p-10 border border-[#004575] space-y-8 scroll-mt-10"
+      >
         <div className="text-center max-w-xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
             User Portals
           </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Student Portal */}
-          <Link
-            to="/login"
-            className="group relative p-7 sm:p-8 rounded-2xl bg-white hover:bg-[#f8fbfe] text-slate-900 border-2 border-[#d9e8f5] hover:border-[#003153] shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between space-y-6 cursor-pointer text-left overflow-hidden"
-          >
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#003153] via-sky-500 to-cyan-400" />
-            <div className="space-y-3">
-              <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 group-hover:text-[#003153] transition-colors">
-                Student Portal
+          {[
+            {
+              title: 'Student Portal',
+              cta: 'Login to Student Portal'
+            },
+            {
+              title: 'Parent Portal',
+              cta: 'Login to Parent Portal'
+            },
+            {
+              title: 'Admin Portal',
+              cta: 'Login to Admin Portal'
+            }
+          ].map((portal) => (
+            <Link
+              key={portal.title}
+              to="/login"
+              className="group relative p-7 sm:p-8 rounded-2xl bg-[#001a30]/80 hover:bg-[#002444] text-white border border-sky-400/25 hover:border-sky-300/70 shadow-lg hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between space-y-6 cursor-pointer text-left overflow-hidden animate-portal-card"
+            >
+              <h3 className="text-xl sm:text-2xl font-extrabold text-white group-hover:text-sky-200 transition-colors">
+                {portal.title}
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                Access live Zoom classes, recorded lesson video library, and term test marks.
-              </p>
-            </div>
 
-            <div className="pt-2">
-              <div className="w-full py-3 px-4 rounded-none bg-[#003153] group-hover:bg-[#00223d] text-white text-xs sm:text-sm font-bold flex items-center justify-center transition-all shadow-sm group-hover:shadow-md">
-                <span>Login to Student Portal</span>
+              <div className="pt-2">
+                <div className="relative overflow-hidden w-full py-3 px-4 rounded-xl bg-white group-hover:bg-sky-100 text-[#003153] text-xs sm:text-sm font-extrabold flex items-center justify-center transition-all duration-300 shadow-md">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-sky-200/70 to-transparent animate-shimmer-sweep"
+                  />
+                  <span className="relative z-10 font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-[#00223d] via-[#0284c7] to-[#003153]">
+                    {portal.cta}
+                  </span>
+                </div>
               </div>
-            </div>
-          </Link>
-
-          {/* Parent Portal */}
-          <Link
-            to="/login"
-            className="group relative p-7 sm:p-8 rounded-2xl bg-white hover:bg-[#f8fbfe] text-slate-900 border-2 border-[#d9e8f5] hover:border-[#003153] shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between space-y-6 cursor-pointer text-left overflow-hidden"
-          >
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#003153] via-blue-500 to-sky-400" />
-            <div className="space-y-3">
-              <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 group-hover:text-[#003153] transition-colors">
-                Parent Portal
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                Monitor student academic progress, attendance records, and term reports.
-              </p>
-            </div>
-
-            <div className="pt-2">
-              <div className="w-full py-3 px-4 rounded-none bg-[#003153] group-hover:bg-[#00223d] text-white text-xs sm:text-sm font-bold flex items-center justify-center transition-all shadow-sm group-hover:shadow-md">
-                <span>Login to Parent Portal</span>
-              </div>
-            </div>
-          </Link>
-
-          {/* Admin */}
-          <Link
-            to="/login"
-            className="group relative p-7 sm:p-8 rounded-2xl bg-white hover:bg-[#f8fbfe] text-slate-900 border-2 border-[#d9e8f5] hover:border-[#003153] shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between space-y-6 cursor-pointer text-left overflow-hidden"
-          >
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#00223d] via-[#003153] to-cyan-500" />
-            <div className="space-y-3">
-              <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 group-hover:text-[#003153] transition-colors">
-                Admin
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                Manage Grade 6–11 classes, schedules, and students.
-              </p>
-            </div>
-
-            <div className="pt-2">
-              <div className="w-full py-3 px-4 rounded-none bg-[#003153] group-hover:bg-[#00223d] text-white text-xs sm:text-sm font-bold flex items-center justify-center transition-all shadow-sm group-hover:shadow-md">
-                <span>Login to Admin Portal</span>
-              </div>
-            </div>
-          </Link>
+            </Link>
+          ))}
         </div>
       </section>
     </div >

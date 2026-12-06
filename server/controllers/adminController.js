@@ -1,5 +1,24 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import bcrypt from 'bcryptjs';
 import { getPool } from '../config/db.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const uploadsRoot = path.join(__dirname, '..', 'uploads');
+
+function removeLocalUpload(urlPath) {
+  if (!urlPath || typeof urlPath !== 'string' || !urlPath.startsWith('/uploads/')) return;
+  try {
+    const relative = urlPath.replace(/^\/uploads\//, '');
+    const target = path.resolve(uploadsRoot, relative);
+    if (target.startsWith(uploadsRoot) && fs.existsSync(target)) {
+      fs.unlinkSync(target);
+    }
+  } catch {
+    // Ignore file cleanup errors
+  }
+}
 
 async function ensureParentLinksTable(pool) {
   await pool.query(`
@@ -23,7 +42,6 @@ async function resolveStudentRecordId(pool, studentIdentifier) {
   );
   return rows[0]?.id || null;
 }
-
 export async function getAllStudents(req, res, next) {
   try {
     const pool = getPool();
@@ -289,6 +307,92 @@ export async function updateParent(req, res, next) {
   }
 }
 
+export async function deleteStudent(req, res, next) {
+  const { id } = req.params;
+  const rawId = String(id || '').trim();
+  const cleanRecordId = rawId.replace(/^std-/, '');
+  const pool = getPool();
+  await ensureParentLinksTable(pool);
+  const conn = await pool.getConnection();
+
+  try {
+    await conn.beginTransaction();
+
+    const [studentRows] = await conn.query(
+      'SELECT id, user_id, student_id AS indexNo FROM student_details WHERE id = ? OR LOWER(student_id) = LOWER(?) LIMIT 1;',
+      [cleanRecordId, rawId]
+    );
+
+    if (!studentRows || studentRows.length === 0) {
+      await conn.rollback();
+      return res.status(404).json({ success: false, message: 'Student account not found.' });
+    }
+
+    const recordId = studentRows[0].id;
+    const userId = studentRows[0].user_id;
+    const indexNo = studentRows[0].indexNo || '';
+    const stdIdStr = `std-${recordId}`;
+
+    // Collect uploaded files to remove from disk after commit
+    const filesToDelete = [];
+    try {
+      const [payFiles] = await conn.query(
+        'SELECT slip_url FROM student_payments WHERE student_user_id = ? OR student_id = ? OR (student_index_no <> "" AND student_index_no = ?);',
+        [userId, stdIdStr, indexNo]
+      );
+      payFiles.forEach((r) => r.slip_url && filesToDelete.push(r.slip_url));
+    } catch { /* table may not exist */ }
+
+    try {
+      const [quizFiles] = await conn.query(
+        'SELECT submission_file_url FROM student_quiz_attempts WHERE user_id = ? OR student_id = ?;',
+        [userId, recordId]
+      );
+      quizFiles.forEach((r) => r.submission_file_url && filesToDelete.push(r.submission_file_url));
+    } catch { /* table may not exist */ }
+
+    try {
+      const [msgFiles] = await conn.query(
+        'SELECT attachment_url FROM student_teacher_messages WHERE student_user_id = ? OR student_id = ? OR (student_index_no <> "" AND student_index_no = ?);',
+        [userId, recordId, indexNo]
+      );
+      msgFiles.forEach((r) => r.attachment_url && filesToDelete.push(r.attachment_url));
+    } catch { /* table may not exist */ }
+
+    await conn.query('DELETE FROM parent_student_links WHERE student_id = ?;', [recordId]);
+    await conn.query('DELETE FROM student_enrollments WHERE student_id = ?;', [recordId]);
+
+    const optionalCleanups = [
+      ['DELETE FROM student_topic_progress WHERE user_id = ?;', [userId]],
+      ['DELETE FROM student_video_progress WHERE user_id = ?;', [userId]],
+      ['DELETE FROM student_quiz_attempts WHERE user_id = ? OR student_id = ?;', [userId, recordId]],
+      ['DELETE FROM student_teacher_messages WHERE student_user_id = ? OR student_id = ? OR (student_index_no <> "" AND student_index_no = ?);', [userId, recordId, indexNo]],
+      ['DELETE FROM student_payments WHERE student_user_id = ? OR student_id = ? OR (student_index_no <> "" AND student_index_no = ?);', [userId, stdIdStr, indexNo]],
+      ['DELETE FROM password_reset_tokens WHERE user_id = ?;', [userId]]
+    ];
+
+    for (const [sql, params] of optionalCleanups) {
+      try {
+        await conn.query(sql, params);
+      } catch {
+        // Ignore if optional table does not exist yet
+      }
+    }
+
+    await conn.query('DELETE FROM student_details WHERE id = ?;', [recordId]);
+    await conn.query('DELETE FROM users WHERE user_id = ?;', [userId]);
+
+    await conn.commit();
+    filesToDelete.forEach(removeLocalUpload);
+    return res.status(200).json({ success: true, message: 'Student and all related records permanently deleted.' });
+  } catch (err) {
+    await conn.rollback();
+    next(err);
+  } finally {
+    conn.release();
+  }
+}
+
 export async function deleteParent(req, res, next) {
   const { id } = req.params;
   const cleanParentId = String(id).replace(/^prn-/, '');
@@ -345,4 +449,4 @@ export async function getStats(req, res, next) {
   }
 }
 
-export default { getAllStudents, getAllParents, addParent, updateParent, deleteParent, linkParentToStudent, getStats };
+export default { getAllStudents, deleteStudent, getAllParents, addParent, updateParent, deleteParent, linkParentToStudent, getStats };

@@ -14,6 +14,7 @@ import adminRoutes from './routes/adminRoutes.js';
 import learningRoutes from './routes/learningRoutes.js';
 import messageRoutes from './routes/messageRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
+import parentRoutes from './routes/parentRoutes.js';
 import { createLearningTables } from './scripts/create_learning_tables.js';
 
 // Auto-create learning tables on startup
@@ -65,6 +66,7 @@ app.use('/api', adminRoutes);
 app.use('/api/lessons', learningRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/payments', paymentRoutes);
+app.use('/api/parent', parentRoutes);
 
 // 404 handler for unhandled /api calls
 app.use('/api', (req, res) => {
@@ -72,7 +74,7 @@ app.use('/api', (req, res) => {
 });
 
 // Global centralized error handling middleware
-app.use((err, req, res, next) => {
+app.use((err, req, res, _next) => {
   console.error('API Error:', err);
   const status = err.status || err.statusCode || 500;
   res.status(status).json({

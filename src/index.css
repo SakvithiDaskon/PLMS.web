@@ -69,9 +69,8 @@
     --primary-blue-border: #b0d1e8;
   }
 
-  html,
   body {
-    font-family: 'Inter', 'Abhaya Libre', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-sans);
     background-color: #f4f8fb;
     /* Soft Light Slate/Blue Page Background */
     color: #003153;
@@ -158,7 +157,23 @@
   color: #003153;
 }
 
-/* Whole-Page Black Mathematics Formulas & Sri Lankan Home Animations */
+/* Home Page MathBackground Animations */
+.animate-float-slow {
+  animation: floatSlow 8s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 10s ease-in-out infinite;
+}
+
+.animate-spin-very-slow {
+  animation: spinVerySlow 45s linear infinite;
+}
+
+.animate-drift-math {
+  animation: driftMath 11s ease-in-out infinite;
+}
+
 @keyframes floatSlow {
   0%, 100% {
     transform: translateY(0px) translateX(0px) rotate(0deg);
@@ -197,20 +212,25 @@
   }
 }
 
-.animate-float-slow {
-  animation: floatSlow 8s ease-in-out infinite;
+.animate-portal-btn {
+  animation: portalGlow 2.4s ease-in-out infinite;
 }
 
-.animate-float-reverse {
-  animation: floatReverse 10s ease-in-out infinite;
+.animate-shimmer-sweep {
+  animation: shimmerSweep 2.6s ease-in-out infinite;
 }
 
-.animate-spin-very-slow {
-  animation: spinVerySlow 45s linear infinite;
+.animate-portal-card {
+  animation: portalCardFloat 4s ease-in-out infinite;
 }
 
-.animate-drift-math {
-  animation: driftMath 11s ease-in-out infinite;
+@keyframes portalCardFloat {
+  0%, 100% {
+    box-shadow: 0 4px 16px -2px rgba(0, 49, 83, 0.08);
+  }
+  50% {
+    box-shadow: 0 12px 28px -4px rgba(0, 49, 83, 0.16);
+  }
 }
 
 @keyframes portalGlow {
@@ -219,7 +239,7 @@
     transform: translateY(0px);
   }
   50% {
-    box-shadow: 0 0 22px 4px rgba(56, 189, 248, 0.65), 0 14px 28px -5px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 0 24px 5px rgba(56, 189, 248, 0.65), 0 14px 28px -5px rgba(0, 0, 0, 0.35);
     transform: translateY(-2px);
   }
 }
@@ -231,25 +251,4 @@
   100% {
     transform: translateX(220%) skewX(-20deg);
   }
-}
-
-@keyframes arrowNudge {
-  0%, 100% {
-    transform: translateX(0px);
-  }
-  50% {
-    transform: translateX(4px);
-  }
-}
-
-.animate-portal-btn {
-  animation: portalGlow 2.6s ease-in-out infinite;
-}
-
-.animate-shimmer-sweep {
-  animation: shimmerSweep 2.8s ease-in-out infinite;
-}
-
-.animate-arrow-nudge {
-  animation: arrowNudge 1.4s ease-in-out infinite;
 }

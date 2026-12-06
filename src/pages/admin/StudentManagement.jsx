@@ -39,11 +39,17 @@ export const StudentManagement = () => {
     setTimeout(() => setSuccessMsg(''), 3000);
   };
 
-  const handleDeleteStudent = (studentId) => {
-    if (confirm('Are you sure you want to remove this student?')) {
+  const handleDeleteStudent = async (studentId) => {
+    if (!confirm('Are you sure you want to permanently remove this student from the database?')) {
+      return;
+    }
+    const res = await apiService.deleteStudent(studentId);
+    if (res?.success) {
       setStudents(prev => prev.filter(s => s.id !== studentId && s.studentId !== studentId));
-      setSuccessMsg('Student removed successfully.');
+      setSuccessMsg(res.message || 'Student removed from database successfully.');
       setTimeout(() => setSuccessMsg(''), 3000);
+    } else {
+      alert(res?.message || 'Failed to remove student from database.');
     }
   };
 

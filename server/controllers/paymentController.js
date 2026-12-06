@@ -128,25 +128,61 @@ export async function getPayments(req, res, next) {
       return res.status(200).json({ success: true, payments: rows.map(mapRow) });
     }
 
-    // Parent can query linked student; Admin can filter or view all
+    // Parent can query linked student(s) via parent_student_links; Admin can filter or view all
     if (role === 'parent') {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS parent_student_links (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          parent_id INT NOT NULL,
+          student_id INT NOT NULL,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE KEY unique_parent_student (parent_id, student_id)
+        );
+      `);
+
       const [links] = await pool.query(
-        `SELECT sd.id, sd.user_id, sd.student_id
+        `SELECT DISTINCT sd.id, sd.user_id, sd.student_id
          FROM parent_details pd
-         LEFT JOIN student_details sd ON sd.student_id = pd.linked_student_id OR sd.id = pd.linked_student_id
+         INNER JOIN parent_student_links psl ON pd.parent_id = psl.parent_id
+         INNER JOIN student_details sd ON psl.student_id = sd.id
          WHERE pd.user_id = ?;`,
         [req.user?.userId || 0]
       );
       if (!links.length) {
         return res.status(200).json({ success: true, payments: [] });
       }
-      const linkedUserIds = links.map(l => l.user_id).filter(Boolean);
-      const linkedStdIds = links.map(l => (l.id ? `std-${l.id}` : '')).filter(Boolean);
+
+      let targetLinks = links;
+      if (studentIdQuery) {
+        const q = String(studentIdQuery).trim().toLowerCase();
+        const cleanQ = q.replace(/^std-/, '');
+        const filtered = links.filter(
+          (l) =>
+            String(l.id) === cleanQ ||
+            `std-${l.id}` === q ||
+            String(l.student_id || '').toLowerCase() === q
+        );
+        if (!filtered.length) {
+          return res.status(403).json({
+            success: false,
+            message: 'Access denied: Requested student is not linked to your parent account.'
+          });
+        }
+        targetLinks = filtered;
+      }
+
+      const linkedUserIds = targetLinks.map(l => l.user_id).filter(Boolean);
+      const linkedStdIds = targetLinks.map(l => (l.id ? `std-${l.id}` : '')).filter(Boolean);
+      const linkedIndexNos = targetLinks.map(l => l.student_id).filter(Boolean);
       const [rows] = await pool.query(
         `SELECT * FROM student_payments
-         WHERE student_user_id IN (?) OR student_id IN (?)
+         WHERE student_user_id IN (?) OR student_id IN (?) OR student_index_no IN (?)
          ORDER BY payment_id DESC;`,
-        [linkedUserIds.length ? linkedUserIds : [0], linkedStdIds.length ? linkedStdIds : ['']]
+        [
+          linkedUserIds.length ? linkedUserIds : [0],
+          linkedStdIds.length ? linkedStdIds : [''],
+          linkedIndexNos.length ? linkedIndexNos : ['']
+        ]
       );
       return res.status(200).json({ success: true, payments: rows.map(mapRow) });
     }

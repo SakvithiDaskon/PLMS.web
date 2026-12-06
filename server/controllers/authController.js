@@ -1,6 +1,7 @@
+import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { getPool } from '../config/db.js';
-import { hasApprovedPayment } from '../utils/studentAccess.js';
+import { sendPasswordResetEmail } from '../utils/mailer.js';
 
 function verifyPassword(inputPassword, storedHash) {
   if (!storedHash || !inputPassword) return false;
@@ -385,4 +386,245 @@ export async function register(req, res, next) {
   }
 }
 
-export default { login, getMe, register };
+export async function getMe(req, res, next) {
+  try {
+    if (!req.user || !req.user.userId) {
+      return res.status(401).json({
+        success: false,
+        message: 'Unauthorized. No active session.'
+      });
+    }
+
+    const pool = getPool();
+    const [rows] = await pool.query(`
+      SELECT 
+        u.user_id,
+        u.email,
+        u.is_active,
+        r.role_name,
+        sd.id AS student_record_id,
+        sd.student_id,
+        sd.full_name AS student_name,
+        sd.grade,
+        sd.phone_number AS student_phone,
+        sd.profile_picture,
+        sd.enrolled_at,
+        ad.admin_id,
+        ad.full_name AS admin_name,
+        ad.phone_number AS admin_phone,
+        ad.designation,
+        pd.parent_id,
+        pd.full_name AS parent_name,
+        pd.phone_number AS parent_phone,
+        pd.occupation
+      FROM users u
+      INNER JOIN roles r ON u.role_id = r.role_id
+      LEFT JOIN student_details sd ON u.user_id = sd.user_id
+      LEFT JOIN admin_details ad ON u.user_id = ad.user_id
+      LEFT JOIN parent_details pd ON u.user_id = pd.user_id
+      WHERE u.user_id = ? AND u.is_active = TRUE
+      LIMIT 1;
+    `, [req.user.userId]);
+
+    if (!rows || rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'User account not found or has been deactivated.'
+      });
+    }
+
+    const r = rows[0];
+    let user;
+    if (r.role_name === 'student') {
+      user = {
+        id: 'std-' + (r.student_record_id || r.user_id),
+        userId: r.user_id,
+        name: r.student_name || 'Student',
+        email: r.email,
+        role: 'student',
+        phone: r.student_phone || '',
+        grade: r.grade || 'Grade 11 (O/L Mathematics)',
+        studentId: r.student_id || '',
+        indexNo: r.student_id || '',
+        profilePicture: r.profile_picture || null,
+        enrolledAt: r.enrolled_at || null,
+        enrollmentStatus: 'Currently Enrolled',
+        subject: 'Mathematics'
+      };
+    } else if (r.role_name === 'admin') {
+      user = {
+        id: 'adm-' + (r.admin_id || r.user_id),
+        userId: r.user_id,
+        name: r.admin_name || 'Sir Parakum Bandara (Admin)',
+        email: r.email,
+        role: 'admin',
+        phone: r.admin_phone || '0770001122',
+        designation: r.designation || 'Head Educator & Admin'
+      };
+    } else {
+      user = {
+        id: 'prn-' + (r.parent_id || r.user_id),
+        userId: r.user_id,
+        name: r.parent_name || 'Parent',
+        email: r.email,
+        role: 'parent',
+        phone: r.parent_phone || '',
+        occupation: r.occupation || 'Parent / Guardian'
+      };
+    }
+
+    return res.status(200).json({ success: true, user });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function ensurePasswordResetTable(pool) {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS password_reset_tokens (
+      id INT AUTO_INCREMENT PRIMARY KEY,
+      user_id INT NOT NULL,
+      token_hash VARCHAR(64) NOT NULL,
+      expires_at DATETIME NOT NULL,
+      used BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      INDEX idx_reset_token_hash (token_hash),
+      INDEX idx_reset_user (user_id)
+    );
+  `);
+}
+
+export async function forgotPassword(req, res, next) {
+  try {
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a valid email address.'
+      });
+    }
+
+    const pool = getPool();
+    await ensurePasswordResetTable(pool);
+
+    const [rows] = await pool.query(
+      `SELECT u.user_id, u.email, sd.full_name
+       FROM users u
+       INNER JOIN roles r ON u.role_id = r.role_id
+       INNER JOIN student_details sd ON u.user_id = sd.user_id
+       WHERE LOWER(u.email) = ? AND r.role_name = 'student' AND u.is_active = TRUE
+       LIMIT 1;`,
+      [email]
+    );
+
+    if (!rows || rows.length === 0) {
+      return res.status(404).json({
+        success: false,
+        message: 'No registered student account found with this email address.'
+      });
+    }
+
+    const student = rows[0];
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+
+    // Invalidate any previous unused tokens for this user
+    await pool.query(
+      'UPDATE password_reset_tokens SET used = TRUE WHERE user_id = ? AND used = FALSE;',
+      [student.user_id]
+    );
+
+    // Save new token valid for 30 minutes
+    await pool.query(
+      `INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
+       VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE));`,
+      [student.user_id, tokenHash]
+    );
+
+    const baseUrl = req.headers.origin || process.env.APP_URL || 'http://127.0.0.1:5173';
+    const resetUrl = `${baseUrl.replace(/\/$/, '')}/reset-password?token=${rawToken}`;
+
+    await sendPasswordResetEmail({
+      to: student.email,
+      studentName: student.full_name || 'Student',
+      resetUrl
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Password reset link has been sent to your email.'
+    });
+  } catch (err) {
+    console.error('Forgot password error:', err);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to send password reset email: ' + (err.message || 'Mail service error')
+    });
+  }
+}
+
+export async function resetPassword(req, res, next) {
+  const token = String(req.body?.token || '').trim();
+  const newPassword = String(req.body?.newPassword || '');
+
+  if (!token) {
+    return res.status(400).json({
+      success: false,
+      message: 'Reset token is missing.'
+    });
+  }
+
+  if (newPassword.length < 6) {
+    return res.status(400).json({
+      success: false,
+      message: 'Password must be at least 6 characters long.'
+    });
+  }
+
+  const pool = getPool();
+  const conn = await pool.getConnection();
+
+  try {
+    await ensurePasswordResetTable(pool);
+    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+
+    const [rows] = await conn.query(
+      `SELECT id, user_id
+       FROM password_reset_tokens
+       WHERE token_hash = ? AND used = FALSE AND expires_at > NOW()
+       ORDER BY id DESC
+       LIMIT 1;`,
+      [tokenHash]
+    );
+
+    if (!rows || rows.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'This reset link is invalid or has expired. Please request a new one.'
+      });
+    }
+
+    const record = rows[0];
+    const hashedPassword = bcrypt.hashSync(newPassword, 10);
+
+    await conn.beginTransaction();
+    await conn.query('UPDATE users SET password_hash = ? WHERE user_id = ?;', [
+      hashedPassword,
+      record.user_id
+    ]);
+    await conn.query('UPDATE password_reset_tokens SET used = TRUE WHERE id = ?;', [record.id]);
+    await conn.commit();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Your password has been reset successfully. You can now sign in.'
+    });
+  } catch (err) {
+    await conn.rollback();
+    next(err);
+  } finally {
+    conn.release();
+  }
+}
+
+export default { login, getMe, register, forgotPassword, resetPassword };
