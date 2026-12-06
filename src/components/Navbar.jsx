@@ -1,50 +1,35 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import logoImg from '../assets/logo.jpeg';
 import {
-  GraduationCap,
   LogOut,
   User,
-  ShieldCheck,
-  Users,
-  UserCheck,
   Menu,
   X,
   ChevronDown
 } from 'lucide-react';
 
-export const Navbar = ({ toggleSidebar, isSidebarOpen }) => {
-  const { user, isAuthenticated, logout, switchRole } = useAuth();
+export const Navbar = ({ toggleSidebar, isSidebarOpen, showSidebarButton = true }) => {
+  const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
-  const [showRoleMenu, setShowRoleMenu] = useState(false);
+  const location = useLocation();
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+
+  // Check if current page is inside a portal (Student, Parent, or Admin)
+  const isPortalPage = (showSidebarButton || location.pathname.startsWith('/student') || location.pathname.startsWith('/parent') || location.pathname.startsWith('/admin')) && location.pathname !== '/';
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
 
-  const getRoleBadge = (role) => {
-    switch (role) {
-      case 'admin':
-        return { label: 'Sir / Admin', icon: ShieldCheck };
-      case 'parent':
-        return { label: 'Parent View', icon: Users };
-      case 'student':
-      default:
-        return { label: 'Student View', icon: UserCheck };
-    }
-  };
-
-  const currentRoleInfo = getRoleBadge(user?.role);
-  const RoleIcon = currentRoleInfo.icon;
-
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#003153] text-white shadow-md border-b border-[#00223d]">
+    <header className="fixed top-0 left-0 right-0 z-40 w-full bg-[#003153] text-white shadow-md border-b border-[#00223d]">
       <div className="flex h-16 items-center justify-between px-4 sm:px-6">
         {/* Brand & Mobile Menu */}
         <div className="flex items-center gap-3">
-          {isAuthenticated && (
+          {isAuthenticated && showSidebarButton && (
             <button
               onClick={toggleSidebar}
               className="p-2 text-white hover:bg-[#00223d] rounded-lg transition-colors lg:hidden"
@@ -55,15 +40,12 @@ export const Navbar = ({ toggleSidebar, isSidebarOpen }) => {
           )}
 
           <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-xl bg-white text-[#003153] flex items-center justify-center font-bold shadow">
-              <GraduationCap className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center font-bold shadow overflow-hidden border border-white/20">
+              <img src={logoImg} alt="PLMS Logo" className="w-full h-full object-cover" />
             </div>
             <div>
               <span className="text-xl font-extrabold text-white tracking-tight">
                 PLMS
-              </span>
-              <span className="hidden sm:inline-block text-[10px] font-bold text-blue-100 uppercase tracking-widest ml-1.5 px-2 py-0.5 rounded bg-[#00223d] border border-[#004575]">
-                Private LMS
               </span>
             </div>
           </Link>
@@ -71,82 +53,25 @@ export const Navbar = ({ toggleSidebar, isSidebarOpen }) => {
 
         {/* Right Action Menu */}
         <div className="flex items-center gap-3">
-          {/* Role Switcher Pill */}
-          {isAuthenticated && (
-            <div className="relative">
-              <button
-                onClick={() => setShowRoleMenu(!showRoleMenu)}
-                className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-[#00223d] text-white border border-[#004575] text-xs font-bold shadow-sm transition-all hover:bg-[#00192e]"
-              >
-                <RoleIcon className="w-4 h-4" />
-                <span>{currentRoleInfo.label}</span>
-                <ChevronDown className="w-3 h-3 opacity-90" />
-              </button>
 
-              {showRoleMenu && (
-                <div
-                  className="absolute right-0 mt-2 w-48 rounded-xl bg-white text-slate-900 border border-blue-100 shadow-2xl py-2 z-50"
-                  onMouseLeave={() => setShowRoleMenu(false)}
-                >
-                  <div className="px-3 py-1.5 text-[10px] font-bold text-[#003153] uppercase tracking-wider border-b border-blue-50">
-                    Switch Role
-                  </div>
-
-                  <button
-                    onClick={() => {
-                      switchRole('student');
-                      setShowRoleMenu(false);
-                      navigate('/student');
-                    }}
-                    className={`w-full text-left px-3 py-2 text-xs flex items-center gap-2 hover:bg-[#e6f0f7] font-semibold ${
-                      user?.role === 'student' ? 'text-[#003153] bg-[#e6f0f7] font-bold' : 'text-slate-700'
-                    }`}
-                  >
-                    <UserCheck className="w-4 h-4 text-[#003153]" /> Student View
-                  </button>
-
-                  {/* Parent View option - Looks normal, does nothing on click */}
-                  <button
-                    onClick={() => {
-                      setShowRoleMenu(false);
-                    }}
-                    className={`w-full text-left px-3 py-2 text-xs flex items-center gap-2 hover:bg-[#e6f0f7] font-semibold ${
-                      user?.role === 'parent' ? 'text-[#003153] bg-[#e6f0f7] font-bold' : 'text-slate-700'
-                    }`}
-                  >
-                    <Users className="w-4 h-4 text-[#003153]" /> Parent View
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      switchRole('admin');
-                      setShowRoleMenu(false);
-                      navigate('/admin');
-                    }}
-                    className={`w-full text-left px-3 py-2 text-xs flex items-center gap-2 hover:bg-[#e6f0f7] font-semibold ${
-                      user?.role === 'admin' ? 'text-[#003153] bg-[#e6f0f7] font-bold' : 'text-slate-700'
-                    }`}
-                  >
-                    <ShieldCheck className="w-4 h-4 text-[#003153]" /> Sir / Admin View
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* User Account Menu */}
-          {isAuthenticated ? (
+          {/* User Account Menu (Portal Pages) vs Login & Signup Buttons (Home & Public Pages) */}
+          {isAuthenticated && isPortalPage ? (
             <div className="relative">
               <button
                 onClick={() => setShowProfileMenu(!showProfileMenu)}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#00223d] hover:bg-[#00192e] border border-[#004575] text-white transition-colors"
+                className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#00223d] hover:bg-[#00192e] border border-[#004575] text-white shadow-sm transition-all"
               >
-                <div className="w-6 h-6 rounded-full bg-white text-[#003153] flex items-center justify-center font-bold text-xs">
-                  {user?.name ? user.name.charAt(0).toUpperCase() : 'U'}
+                <div className="w-6 h-6 rounded-full bg-white text-[#003153] flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden">
+                  {user?.profilePicture ? (
+                    <img src={user.profilePicture} alt={user.name} className="w-full h-full object-cover" />
+                  ) : (
+                    user?.name ? user.name.charAt(0).toUpperCase() : 'U'
+                  )}
                 </div>
-                <span className="hidden md:inline-block text-xs font-bold text-white">
+                <span className="text-xs font-extrabold text-white tracking-wide">
                   {user?.name}
                 </span>
+                <ChevronDown className="w-3.5 h-3.5 text-blue-200" />
               </button>
 
               {showProfileMenu && (
@@ -179,18 +104,19 @@ export const Navbar = ({ toggleSidebar, isSidebarOpen }) => {
               )}
             </div>
           ) : (
+            /* Login & Signup Buttons (Home & Public Pages) */
             <div className="flex items-center gap-2">
               <Link
                 to="/login"
-                className="px-3.5 py-1.5 text-xs font-bold text-white hover:text-blue-100 transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-bold text-white hover:bg-white/10 transition-all border border-white/20"
               >
-                Sign In
+                Login
               </Link>
               <Link
                 to="/register"
-                className="px-4 py-2 text-xs font-bold text-[#003153] bg-white hover:bg-blue-50 rounded-lg shadow transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-bold text-[#003153] bg-white hover:bg-[#e6f0f7] shadow-md transition-all hover:scale-105"
               >
-                Register
+                Signup
               </Link>
             </div>
           )}

@@ -1,13 +1,13 @@
-import React from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { apiService } from '../services/api';
 import {
   LayoutDashboard,
   User,
   Video,
   PlaySquare,
   BookOpen,
-  FileQuestion,
   Award,
   CreditCard,
   Users,
@@ -17,43 +17,78 @@ import {
   FilePlus,
   Home,
   ShieldCheck,
-  ChevronRight
+  ChevronRight,
+  MessageSquare,
+  ClipboardList
 } from 'lucide-react';
 
 export const Sidebar = ({ isOpen, onClose }) => {
   const { user, isAuthenticated } = useAuth();
-  const location = useLocation();
-
-  if (!isAuthenticated) return null;
+  const [messageBadgeCount, setMessageBadgeCount] = useState(0);
 
   const role = user?.role || 'student';
 
-  // Student Navigation Items
+  useEffect(() => {
+    if (!isAuthenticated || (role !== 'student' && role !== 'admin')) {
+      return undefined;
+    }
+
+    let cancelled = false;
+    const fetchCount = async () => {
+      const res = await apiService.getStudentMessages();
+      if (cancelled || !res?.success) return;
+      const count = role === 'admin' ? Number(res.pendingCount || 0) : Number(res.unreadCount || 0);
+      setMessageBadgeCount(count);
+    };
+
+    fetchCount();
+    const onUpdated = () => fetchCount();
+    window.addEventListener('plms-messages-updated', onUpdated);
+    const intervalId = setInterval(fetchCount, 30000);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('plms-messages-updated', onUpdated);
+      clearInterval(intervalId);
+    };
+  }, [isAuthenticated, role]);
+
+  if (!isAuthenticated) return null;
+
+  const badgeText = messageBadgeCount > 0 ? (messageBadgeCount > 99 ? '99+' : String(messageBadgeCount)) : null;
+
   const studentNav = [
     { label: 'Dashboard', path: '/student', icon: LayoutDashboard },
-    { label: 'My Profile', path: '/student/profile', icon: User },
-    { label: 'Zoom Classes', path: '/student/zoom', icon: Video, badge: 'Live' },
-    { label: 'Class Recordings', path: '/student/recordings', icon: PlaySquare },
-    { label: 'Tutorial Modules', path: '/student/tutorials', icon: BookOpen },
-    { label: 'Quizzes & Tests', path: '/student/quizzes', icon: FileQuestion },
-    { label: 'Grades & Results', path: '/student/grades', icon: Award },
-    { label: 'Payments & Slips', path: '/student/payments', icon: CreditCard }
+    { label: 'Tutorials & Recordings', path: '/student/tutorials', icon: BookOpen },
+    { label: 'Quizzes', path: '/student/quizzes', icon: ClipboardList },
+    { label: 'Ask Your Teacher', path: '/student/messages', icon: MessageSquare, badge: badgeText },
+    { label: 'Zoom Classes', path: '/student/zoom', icon: Video },
+    { label: 'Payments', path: '/student/payments', icon: CreditCard },
+    { label: 'My Profile', path: '/student/profile', icon: User }
   ];
 
-  // Admin Navigation Items (Zoom Schedules is NOW ACTIVE)
+  // Parent Navigation Items
+  const parentNav = [
+    { label: 'Parent Dashboard', path: '/parent', icon: LayoutDashboard },
+    { label: 'Child Details', path: '/parent/child-details', icon: User },
+    { label: 'Academic Progress', path: '/parent/child-progress', icon: BookOpen },
+    { label: 'Grades & Results', path: '/parent/child-grades', icon: Award },
+    { label: 'Payments & Fee Slips', path: '/parent/child-payments', icon: CreditCard }
+  ];
+
+  // Streamlined Admin Navigation Items
   const adminNav = [
-    { label: 'Admin Dashboard', path: '/admin', icon: LayoutDashboard, active: true },
-    { label: 'Student Mgmt', path: '/admin/students', icon: Users, active: true },
-    { label: 'Parent Mgmt', path: '#', icon: UserPlus, active: false },
-    { label: 'Zoom Schedules', path: '/admin/zoom', icon: Radio, active: true, badge: 'Live' },
-    { label: 'Recording Uploads', path: '/admin/recordings', icon: PlaySquare, active: true },
-    { label: 'Tutorial Creator', path: '#', icon: BookOpen, active: false },
-    { label: 'Quiz Builder', path: '#', icon: FilePlus, active: false },
-    { label: 'Grade Mgmt', path: '/admin/grades', icon: Award, active: true },
-    { label: 'Payment Verification', path: '#', icon: CheckSquare, active: false }
+    { label: 'Admin Dashboard', path: '/admin', icon: LayoutDashboard },
+    { label: 'Zoom Schedules', path: '/admin/zoom', icon: Video },
+    { label: 'Student Management', path: '/admin/students', icon: Users },
+    { label: 'Parent Management', path: '/admin/parents', icon: UserPlus },
+    { label: 'Grade Manager', path: '/admin/grades', icon: Award },
+    { label: 'Payments', path: '/admin/payments', icon: CreditCard },
+    { label: 'Learning Content', path: '/admin/learning', icon: BookOpen },
+    { label: 'Messages', path: '/admin/messages', icon: MessageSquare, badge: badgeText },
   ];
 
-  const navItems = role === 'admin' ? adminNav : studentNav;
+  const navItems = role === 'admin' ? adminNav : (role === 'parent' ? parentNav : studentNav);
 
   return (
     <>
@@ -73,21 +108,25 @@ export const Sidebar = ({ isOpen, onClose }) => {
       >
         <div className="p-4 space-y-6">
           {/* User Role Card */}
-          <div className="p-3.5 rounded-xl bg-[#e6f0f7] border border-[#b0d1e8] flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-[#003153] text-white flex items-center justify-center font-bold shadow">
-              <ShieldCheck className="w-5 h-5" />
+          <div className="p-3.5 rounded-2xl bg-[#e6f0f7] border border-[#b0d1e8] flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-2xl bg-[#003153] text-white flex items-center justify-center font-bold shadow shrink-0 overflow-hidden">
+              {user?.profilePicture ? (
+                <img src={user.profilePicture} alt={user.name} className="w-full h-full object-cover" />
+              ) : (
+                <ShieldCheck className="w-6 h-6 text-white" />
+              )}
             </div>
-            <div className="overflow-hidden">
-              <p className="text-xs font-bold text-slate-900 truncate">{user?.name}</p>
-              <p className="text-[10px] text-[#003153] font-extrabold uppercase tracking-wider">
+            <div className="overflow-hidden min-w-0">
+              <p className="text-sm font-extrabold text-slate-900 truncate">{user?.name}</p>
+              <p className="text-[10px] text-[#003153] font-black uppercase tracking-wider">
                 {role} Portal
               </p>
             </div>
           </div>
 
           {/* Navigation Items */}
-          <nav className="space-y-1">
-            <p className="px-3 text-[10px] font-bold text-[#003153] uppercase tracking-widest mb-2">
+          <nav className="space-y-2">
+            <p className="px-3 text-xs font-black text-[#003153] uppercase tracking-wider mb-2.5">
               System Menu
             </p>
 
@@ -101,37 +140,38 @@ export const Sidebar = ({ isOpen, onClose }) => {
                     key={idx}
                     type="button"
                     onClick={(e) => e.preventDefault()}
-                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:text-[#003153] hover:bg-[#e6f0f7] transition-all"
+                    className="w-full flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-extrabold text-slate-700 hover:text-[#003153] hover:bg-[#e6f0f7] transition-all"
                   >
                     <div className="flex items-center gap-3">
-                      <Icon className="w-4 h-4" />
+                      <Icon className="w-5 h-5 text-slate-600" />
                       <span>{item.label}</span>
                     </div>
                   </button>
                 );
               }
 
-              // Active route link
+              // Active route link with exact matching (end={true})
               return (
                 <NavLink
                   key={item.path}
                   to={item.path}
+                  end={true}
                   onClick={onClose}
                   className={({ isActive }) =>
-                    `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    `flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-extrabold transition-all ${
                       isActive
-                        ? 'bg-[#003153] text-white shadow-md font-bold'
-                        : 'text-slate-700 hover:text-[#003153] hover:bg-[#e6f0f7]'
+                        ? 'bg-[#003153] text-white shadow-md'
+                        : 'text-slate-800 hover:text-[#003153] hover:bg-[#e6f0f7]'
                     }`
                   }
                 >
                   <div className="flex items-center gap-3">
-                    <Icon className="w-4 h-4" />
+                    <Icon className="w-5 h-5 shrink-0" />
                     <span>{item.label}</span>
                   </div>
 
                   {item.badge && (
-                    <span className="px-1.5 py-0.5 text-[9px] font-extrabold uppercase rounded bg-emerald-600 text-white shadow-sm">
+                    <span className="min-w-[22px] h-5 px-1.5 inline-flex items-center justify-center text-[11px] font-extrabold rounded-full bg-rose-500 text-white shadow-xs">
                       {item.badge}
                     </span>
                   )}

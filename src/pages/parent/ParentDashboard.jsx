@@ -40,7 +40,13 @@ export const ParentDashboard = () => {
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white">Welcome, {user?.name}!</h1>
             <p className="text-xs sm:text-sm text-blue-100">
-              Monitoring Student: <span className="text-white font-extrabold">{child?.name}</span> ({child?.grade})
+              {child ? (
+                <>
+                  Monitoring Student: <span className="text-white font-extrabold">{child.name}</span> ({child.grade})
+                </>
+              ) : (
+                'No linked student profile found yet'
+              )}
             </p>
           </div>
 
@@ -58,11 +64,11 @@ export const ParentDashboard = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-4 rounded-xl bg-white border border-blue-100 shadow-sm space-y-2">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-bold">Child Attendance</span>
+            <span className="text-xs font-bold">Curriculum Progress</span>
             <CheckCircle2 className="w-4 h-4 text-blue-600" />
           </div>
-          <p className="text-2xl font-extrabold text-slate-900">{data?.attendanceRate || '96%'}</p>
-          <p className="text-[11px] text-blue-700 font-bold">Excellent Attendance</p>
+          <p className="text-2xl font-extrabold text-slate-900">{data?.attendanceRate || '0%'}</p>
+          <p className="text-[11px] text-blue-700 font-bold">Overall Topic Mastery</p>
         </div>
 
         <div className="p-4 rounded-xl bg-white border border-blue-100 shadow-sm space-y-2">
@@ -70,17 +76,17 @@ export const ParentDashboard = () => {
             <span className="text-xs font-bold">Academic Grade</span>
             <Award className="w-4 h-4 text-blue-600" />
           </div>
-          <p className="text-2xl font-extrabold text-slate-900">{data?.overallGrade || 'A'}</p>
-          <p className="text-[11px] text-blue-700 font-bold">Top Batch Performer</p>
+          <p className="text-2xl font-extrabold text-slate-900">{data?.overallGrade || '—'}</p>
+          <p className="text-[11px] text-blue-700 font-bold">Based on Quiz Average</p>
         </div>
 
         <div className="p-4 rounded-xl bg-white border border-blue-100 shadow-sm space-y-2">
           <div className="flex items-center justify-between text-slate-500">
-            <span className="text-xs font-bold">Enrolled Streams</span>
+            <span className="text-xs font-bold">Curriculum Topics</span>
             <BookOpen className="w-4 h-4 text-blue-600" />
           </div>
-          <p className="text-2xl font-extrabold text-slate-900">{data?.activeClasses || 2}</p>
-          <p className="text-[11px] text-slate-600 font-medium">Maths & Physics</p>
+          <p className="text-2xl font-extrabold text-slate-900">{data?.activeClasses ?? 0}</p>
+          <p className="text-[11px] text-slate-600 font-medium">{child?.grade || 'Mathematics'}</p>
         </div>
 
         <div className="p-4 rounded-xl bg-white border border-blue-100 shadow-sm space-y-2">
@@ -89,11 +95,23 @@ export const ParentDashboard = () => {
             <CreditCard className="w-4 h-4 text-blue-600" />
           </div>
           <div>
-            <span className="px-2.5 py-1 text-xs font-bold rounded-md bg-blue-100 text-blue-800 border border-blue-300">
-              {data?.latestPayment?.status || 'Approved'}
+            <span
+              className={`px-2.5 py-1 text-xs font-bold rounded-md border ${
+                data?.latestPayment?.status === 'Approved'
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  : data?.latestPayment?.status === 'Pending'
+                  ? 'bg-amber-50 text-amber-700 border-amber-200'
+                  : data?.latestPayment?.status === 'Declined'
+                  ? 'bg-rose-50 text-rose-700 border-rose-200'
+                  : 'bg-slate-100 text-slate-600 border-slate-200'
+              }`}
+            >
+              {data?.latestPayment?.status || 'Unpaid'}
             </span>
           </div>
-          <p className="text-[11px] text-slate-600 font-medium">{data?.latestPayment?.month || 'October 2026'}</p>
+          <p className="text-[11px] text-slate-600 font-medium">
+            {data?.latestPayment?.month || 'No submissions yet'}
+          </p>
         </div>
       </div>
 

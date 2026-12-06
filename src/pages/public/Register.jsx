@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import logoImg from '../../assets/logo.jpeg';
+import MathBackground from '../../components/MathBackground';
+
 import {
-  UserPlus,
-  Mail,
-  Lock,
-  Phone,
-  BookOpen,
   ArrowRight,
+  AlertCircle,
+  IdCard,
   CheckCircle2,
-  AlertCircle
+  LogIn
 } from 'lucide-react';
 
 export const Register = () => {
@@ -20,15 +20,20 @@ export const Register = () => {
     name: '',
     email: '',
     phone: '',
-    grade: 'Grade 13 (A/L Combined Maths)',
+    grade: 'Grade 11 (O/L Mathematics)',
     password: '',
     confirmPassword: ''
   });
 
   const [errorMsg, setErrorMsg] = useState('');
+  const [registeredStudent, setRegisteredStudent] = useState(null);
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData({
+      ...formData,
+      [name]: name === 'phone' ? value.replace(/\D/g, '').slice(0, 10) : value
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -41,48 +46,143 @@ export const Register = () => {
     }
 
     const res = await register(formData);
+
     if (res.success) {
-      navigate('/student');
+      setRegisteredStudent(res.user);
     } else {
       setErrorMsg(res.message || 'Registration failed');
     }
   };
 
-  return (
-    <div className="max-w-xl mx-auto py-8 space-y-6">
-      <div className="text-center space-y-2">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 text-indigo-400 mb-1">
-          <UserPlus className="w-6 h-6" />
+  // Success view
+  if (registeredStudent) {
+    return (
+      <div className="relative">
+        <MathBackground />
+        <div className="relative z-10 max-w-md mx-auto py-10 space-y-6">
+        <div className="p-8 rounded-2xl bg-white border border-[#c0d9ec] shadow-xl text-center space-y-6">
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shadow-sm">
+            <CheckCircle2 className="w-9 h-9" />
+          </div>
+
+          <div className="space-y-1">
+            <h1 className="text-2xl font-extrabold text-slate-900">Registration Complete!</h1>
+            <p className="text-xs text-slate-600">
+              Welcome to Sir Parakum Bandara's PLMS classes, <strong>{registeredStudent.name}</strong>.
+            </p>
+          </div>
+
+          {/* Student ID */}
+          <div className="p-5 rounded-2xl bg-[#f4f8fb] border-2 border-[#003153]/20 space-y-2">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#003153] text-white text-[11px] font-bold">
+              <IdCard className="w-3.5 h-3.5" />
+              <span>Official Student ID</span>
+            </div>
+
+            <div className="text-4xl font-extrabold font-mono text-[#003153] tracking-wider py-1">
+              {registeredStudent.studentId}
+            </div>
+
+            <p className="text-xs text-slate-600 font-medium">
+              Please take note of your <strong>Student ID: {registeredStudent.studentId}</strong>.
+              You will enter this ID instead of an email address on the Sign In page.
+            </p>
+          </div>
+
+          {/* Actions */}
+          <div className="space-y-3 pt-2">
+            <button
+              onClick={() =>
+                navigate('/login', {
+                  state: {
+                    studentId: registeredStudent.studentId,
+                    message: `Registration successful! Your Student ID is ${registeredStudent.studentId}.`
+                  }
+                })
+              }
+              className="w-full py-3.5 rounded-xl font-extrabold text-xs text-white bg-[#003153] hover:bg-[#00223d] shadow-md transition-all flex items-center justify-center gap-2"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>Go to Sign In (Enter Student ID)</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+
+            <button
+              onClick={() => navigate('/student')}
+              className="w-full py-2.5 rounded-xl font-bold text-xs text-[#003153] hover:bg-[#e6f0f7] transition-all"
+            >
+              Continue directly to Dashboard
+            </button>
+          </div>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">Student Registration</h1>
-        <p className="text-xs sm:text-sm text-slate-400">Join Sir Daskon's PLMS Private Learning Platform</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative">
+      <MathBackground />
+      <div className="relative z-10 max-w-xl mx-auto py-8 space-y-6">
+
+      {/* Page Header */}
+      <div className="text-center space-y-2">
+
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white shadow-md mb-1 overflow-hidden border border-slate-700">
+          <img
+            src={logoImg}
+            alt="PLMS Logo"
+            className="w-full h-full object-cover"
+          />
+        </div>
+
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Student Registration
+        </h1>
+
+        <p className="text-xs sm:text-sm text-slate-600">
+          Grade 6 to 11 Mathematics Classes conducted by Sir Parakum Bandara
+        </p>
+
       </div>
 
-      <div className="p-6 rounded-2xl bg-slate-900/90 border border-slate-800 shadow-xl space-y-6">
+      {/* Registration Form Card */}
+      <div className="p-6 rounded-2xl bg-white border border-[#c0d9ec] shadow-xl space-y-6">
+
+        {/* Error Message */}
         {errorMsg && (
-          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-rose-400" />
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-rose-600" />
             <span>{errorMsg}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+
+          {/* Name and Email */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Full Name</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Full Name
+              </label>
+
               <input
                 type="text"
                 name="name"
                 required
                 value={formData.name}
                 onChange={handleChange}
-                placeholder="e.g. Kasun Perera"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs placeholder:text-slate-600 focus:outline-none focus:border-indigo-500"
+                placeholder="Enter your full name"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] text-slate-900 text-xs focus:outline-none focus:border-[#003153]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Email Address</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Email Address
+              </label>
+
               <input
                 type="email"
                 name="email"
@@ -90,44 +190,80 @@ export const Register = () => {
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="student@domain.com"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs placeholder:text-slate-600 focus:outline-none focus:border-indigo-500"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] text-slate-900 text-xs focus:outline-none focus:border-[#003153]"
               />
             </div>
+
           </div>
 
+          {/* Phone and Grade */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Contact Number (WhatsApp)</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Contact Number (WhatsApp)
+              </label>
+
               <input
                 type="tel"
                 name="phone"
                 required
+                maxLength={10}
+                inputMode="numeric"
                 value={formData.phone}
                 onChange={handleChange}
-                placeholder="+94 77 123 4567"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs placeholder:text-slate-600 focus:outline-none focus:border-indigo-500"
+                placeholder="0771234567"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] text-slate-900 text-xs focus:outline-none focus:border-[#003153]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Grade / Subject Batch</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Enrolled Grade
+              </label>
+
               <select
                 name="grade"
                 value={formData.grade}
                 onChange={handleChange}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-indigo-500"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] text-slate-900 text-xs font-semibold focus:outline-none focus:border-[#003153]"
               >
-                <option value="Grade 13 (A/L Combined Maths)">Grade 13 (A/L Combined Maths)</option>
-                <option value="Grade 13 (A/L Physics)">Grade 13 (A/L Physics)</option>
-                <option value="Grade 12 (A/L Combined Maths)">Grade 12 (A/L Combined Maths)</option>
-                <option value="Grade 12 (A/L Physics)">Grade 12 (A/L Physics)</option>
+                <option value="Grade 11 (O/L Mathematics)">
+                  Grade 11 (O/L Mathematics)
+                </option>
+
+                <option value="Grade 10 Mathematics">
+                  Grade 10 Mathematics
+                </option>
+
+                <option value="Grade 9 Mathematics">
+                  Grade 9 Mathematics
+                </option>
+
+                <option value="Grade 8 Mathematics">
+                  Grade 8 Mathematics
+                </option>
+
+                <option value="Grade 7 Mathematics">
+                  Grade 7 Mathematics
+                </option>
+
+                <option value="Grade 6 Mathematics">
+                  Grade 6 Mathematics
+                </option>
               </select>
             </div>
+
           </div>
 
+          {/* Password Fields */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Password</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Password
+              </label>
+
               <input
                 type="password"
                 name="password"
@@ -136,12 +272,15 @@ export const Register = () => {
                 value={formData.password}
                 onChange={handleChange}
                 placeholder="Minimum 6 characters"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-indigo-500"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] text-slate-900 text-xs focus:outline-none focus:border-[#003153]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Confirm Password</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Confirm Password
+              </label>
+
               <input
                 type="password"
                 name="confirmPassword"
@@ -149,15 +288,17 @@ export const Register = () => {
                 value={formData.confirmPassword}
                 onChange={handleChange}
                 placeholder="Re-enter password"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-xs focus:outline-none focus:border-indigo-500"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#f4f8fb] border border-[#c0d9ec] text-slate-900 text-xs focus:outline-none focus:border-[#003153]"
               />
             </div>
+
           </div>
 
+          {/* Submit Button */}
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 mt-2 rounded-xl font-semibold text-xs text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 shadow-lg shadow-indigo-600/30 transition-all flex items-center justify-center gap-2"
+            className="w-full py-3 mt-2 rounded-xl font-extrabold text-xs text-white bg-[#003153] hover:bg-[#00223d] shadow-md transition-all flex items-center justify-center gap-2"
           >
             {loading ? (
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -168,15 +309,22 @@ export const Register = () => {
               </>
             )}
           </button>
+
         </form>
       </div>
 
-      <p className="text-center text-xs text-slate-400">
+      {/* Login Link */}
+      <p className="text-center text-xs text-slate-600">
         Already registered?{' '}
-        <Link to="/login" className="font-semibold text-indigo-400 hover:underline">
+        <Link
+          to="/login"
+          className="font-bold text-[#003153] hover:underline"
+        >
           Sign In Here
         </Link>
       </p>
+
+      </div>
     </div>
   );
 };

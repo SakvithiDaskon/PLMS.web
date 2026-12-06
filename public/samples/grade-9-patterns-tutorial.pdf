@@ -1,0 +1,48 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 463 >>
+stream
+BT
+/F1 18 Tf
+50 760 Td
+(PLMS Grade 9 Mathematics - Sample Tutorial \(Number Patterns\)) Tj
+/F1 11 Tf
+0 -28 Td
+(Sample / Demo Tutorial - Chapter 01: Arithmetic Number Sequences) Tj
+0 -18 Td
+(General Term of an Arithmetic Sequence: Tn = a + \(n - 1\)d) Tj
+0 -18 Td
+(Where a = first term, d = common difference.) Tj
+0 -18 Td
+(Example: Sequence 5, 9, 13, 17, ... -> a = 5, d = 4, Tn = 4n + 1.) Tj
+0 -18 Td
+(Exercise: Find T10 and which term equals 81.) Tj
+0 -18 Td
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+825
+%%EOF

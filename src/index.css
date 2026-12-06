@@ -1,23 +1,100 @@
+@import url('https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
+
+/* Sinhala Unicode font definition with size-adjust: 130% for enlarged, legible Sinhala glyphs */
+@font-face {
+  font-family: 'Abhaya Libre';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/abhayalibre/v18/e3tmeuGtX-Co5MNzeAOqinEQYUnXkvc.woff2) format('woff2');
+  unicode-range: U+0964-0965, U+0D81-0DF4, U+1CF2, U+200C-200D, U+25CC, U+111E1-111F4;
+  size-adjust: 130%;
+}
+
+@font-face {
+  font-family: 'Abhaya Libre';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/abhayalibre/v18/e3t5euGtX-Co5MNzeAOqinEYj2rCsNZJ2oY.woff2) format('woff2');
+  unicode-range: U+0964-0965, U+0D81-0DF4, U+1CF2, U+200C-200D, U+25CC, U+111E1-111F4;
+  size-adjust: 130%;
+}
+
+@font-face {
+  font-family: 'Abhaya Libre';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/abhayalibre/v18/e3t5euGtX-Co5MNzeAOqinEYo23CsNZJ2oY.woff2) format('woff2');
+  unicode-range: U+0964-0965, U+0D81-0DF4, U+1CF2, U+200C-200D, U+25CC, U+111E1-111F4;
+  size-adjust: 130%;
+}
+
+@font-face {
+  font-family: 'Abhaya Libre';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/abhayalibre/v18/e3t5euGtX-Co5MNzeAOqinEYx2zCsNZJ2oY.woff2) format('woff2');
+  unicode-range: U+0964-0965, U+0D81-0DF4, U+1CF2, U+200C-200D, U+25CC, U+111E1-111F4;
+  size-adjust: 130%;
+}
+
+@font-face {
+  font-family: 'Abhaya Libre';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/abhayalibre/v18/e3t5euGtX-Co5MNzeAOqinEY22_CsNZJ2oY.woff2) format('woff2');
+  unicode-range: U+0964-0965, U+0D81-0DF4, U+1CF2, U+200C-200D, U+25CC, U+111E1-111F4;
+  size-adjust: 130%;
+}
+
+@theme {
+  --font-sans: 'Inter', 'Abhaya Libre', system-ui, -apple-system, sans-serif;
+  --font-sinhala: 'Abhaya Libre', serif;
+}
 
 /* PLMS Prussian Blue (#003153) & White Theme */
 @layer base {
   :root {
-    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Inter', 'Abhaya Libre', system-ui, -apple-system, sans-serif;
+    --font-sinhala: 'Abhaya Libre', serif;
     --primary-blue: #003153;
     --primary-blue-hover: #00223d;
     --primary-blue-light: #e6f0f7;
     --primary-blue-border: #b0d1e8;
   }
-  
+
   body {
     font-family: var(--font-sans);
-    background-color: #f4f8fb; /* Soft Light Slate/Blue Page Background */
-    color: #003153;           /* #003153 Primary Dark Text */
+    background-color: #f4f8fb;
+    /* Soft Light Slate/Blue Page Background */
+    color: #003153;
+    /* #003153 Primary Dark Text */
     min-height: 100vh;
     overflow-x: hidden;
   }
+
+  button,
+  input,
+  select,
+  textarea,
+  optgroup {
+    font-family: inherit;
+  }
+}
+
+/* Sinhala Unicode targeting - ensures Abhaya Libre renders all Sinhala glyphs with larger optical size */
+.font-sinhala,
+[lang="si"],
+:lang(si) {
+  font-family: 'Abhaya Libre', serif;
+  font-size: 1.18em;
+  line-height: 1.5;
 }
 
 /* Custom Prussian Blue (#003153) Utilities */
@@ -78,4 +155,100 @@
 
 .katex-html {
   color: #003153;
+}
+
+/* Home Page MathBackground Animations */
+.animate-float-slow {
+  animation: floatSlow 8s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 10s ease-in-out infinite;
+}
+
+.animate-spin-very-slow {
+  animation: spinVerySlow 45s linear infinite;
+}
+
+.animate-drift-math {
+  animation: driftMath 11s ease-in-out infinite;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-16px) translateX(10px) rotate(3deg);
+  }
+}
+
+@keyframes floatReverse {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(14px) translateX(-10px) rotate(-3deg);
+  }
+}
+
+@keyframes spinVerySlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes driftMath {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1) rotate(0deg);
+    opacity: 0.12;
+  }
+  50% {
+    transform: translate(16px, -20px) scale(1.06) rotate(4deg);
+    opacity: 0.22;
+  }
+}
+
+.animate-portal-btn {
+  animation: portalGlow 2.4s ease-in-out infinite;
+}
+
+.animate-shimmer-sweep {
+  animation: shimmerSweep 2.6s ease-in-out infinite;
+}
+
+.animate-portal-card {
+  animation: portalCardFloat 4s ease-in-out infinite;
+}
+
+@keyframes portalCardFloat {
+  0%, 100% {
+    box-shadow: 0 4px 16px -2px rgba(0, 49, 83, 0.08);
+  }
+  50% {
+    box-shadow: 0 12px 28px -4px rgba(0, 49, 83, 0.16);
+  }
+}
+
+@keyframes portalGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45), 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    transform: translateY(0px);
+  }
+  50% {
+    box-shadow: 0 0 24px 5px rgba(56, 189, 248, 0.65), 0 14px 28px -5px rgba(0, 0, 0, 0.35);
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
 }
