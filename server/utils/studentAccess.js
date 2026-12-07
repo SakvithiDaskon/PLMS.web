@@ -1,5 +1,6 @@
 /**
- * Checks whether a student has at least one Admin-approved payment in `student_payments`.
+ * Checks whether a student has at least one active Admin-approved payment in `student_payments`
+ * within the 35-day unlock window (30 days + 5 extra days).
  * Admins and parents are never blocked by this check.
  */
 export async function hasApprovedPayment(pool, user) {
@@ -18,6 +19,10 @@ export async function hasApprovedPayment(pool, user) {
        FROM student_payments
        WHERE status = 'Approved'
          AND (
+           (access_expires_at IS NOT NULL AND access_expires_at > NOW())
+           OR (access_expires_at IS NULL AND COALESCE(reviewed_at, submitted_at) >= DATE_SUB(NOW(), INTERVAL 35 DAY))
+         )
+         AND (
            student_user_id = ?
            OR (? <> '' AND student_id = ?)
            OR (? <> '' AND student_index_no = ?)
@@ -29,4 +34,23 @@ export async function hasApprovedPayment(pool, user) {
   } catch {
     return false;
   }
+}
+
+/**
+ * Middleware-style helper for controllers: blocks unpaid students with 403 PAYMENT_APPROVAL_REQUIRED.
+ * Returns true if the request is allowed to proceed, false if a 403 response was sent.
+ */
+export async function ensureStudentPaymentApproved(pool, req, res, customMessage) {
+  const role = (req.user?.role || '').toLowerCase();
+  if (role !== 'student') return true;
+  const approved = await hasApprovedPayment(pool, req.user);
+  if (approved) return true;
+  res.status(403).json({
+    success: false,
+    code: 'PAYMENT_APPROVAL_REQUIRED',
+    message:
+      customMessage ||
+      'Lessons, tutorials, quizzes, and class resources are locked until an administrator approves your monthly payment.'
+  });
+  return false;
 }

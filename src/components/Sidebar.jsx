@@ -19,14 +19,65 @@ import {
   ShieldCheck,
   ChevronRight,
   MessageSquare,
-  ClipboardList
+  ClipboardList,
+  Lock
 } from 'lucide-react';
 
 export const Sidebar = ({ isOpen, onClose }) => {
   const { user, isAuthenticated } = useAuth();
   const [messageBadgeCount, setMessageBadgeCount] = useState(0);
+  const [livePaymentStatus, setLivePaymentStatus] = useState(user?.paymentStatus || 'Not Paid');
+  const [hasPendingPayments, setHasPendingPayments] = useState(false);
 
   const role = user?.role || 'student';
+
+  useEffect(() => {
+    setLivePaymentStatus(user?.paymentStatus || 'Not Paid');
+  }, [user?.paymentStatus]);
+
+  useEffect(() => {
+    if (!isAuthenticated || role !== 'student') return undefined;
+    let cancelled = false;
+    const syncPaymentStatus = async () => {
+      const res = await apiService.getStudentPaymentStatus(user?.id || user?.userId || 'me');
+      if (!cancelled && res?.status) {
+        setLivePaymentStatus(res.status);
+      }
+    };
+    syncPaymentStatus();
+    const onPaymentUpdated = () => syncPaymentStatus();
+    window.addEventListener('plms-payment-updated', onPaymentUpdated);
+    const intervalId = setInterval(syncPaymentStatus, 15000);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('plms-payment-updated', onPaymentUpdated);
+      clearInterval(intervalId);
+    };
+  }, [isAuthenticated, role, user?.id, user?.userId]);
+
+  useEffect(() => {
+    if (!isAuthenticated || role !== 'admin') return undefined;
+    let cancelled = false;
+    const syncPendingPayments = async () => {
+      try {
+        const payments = await apiService.getAllPayments();
+        if (!cancelled && Array.isArray(payments)) {
+          setHasPendingPayments(payments.some(p => p.status === 'Pending'));
+        }
+      } catch {
+        // ignore background poll errors
+      }
+    };
+    syncPendingPayments();
+    const onPaymentUpdated = () => syncPendingPayments();
+    window.addEventListener('plms-payment-updated', onPaymentUpdated);
+    const intervalId = setInterval(syncPendingPayments, 15000);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('plms-payment-updated', onPaymentUpdated);
+      clearInterval(intervalId);
+    };
+  }, [isAuthenticated, role]);
 
   useEffect(() => {
     if (!isAuthenticated || (role !== 'student' && role !== 'admin')) {
@@ -57,12 +108,14 @@ export const Sidebar = ({ isOpen, onClose }) => {
 
   const badgeText = messageBadgeCount > 0 ? (messageBadgeCount > 99 ? '99+' : String(messageBadgeCount)) : null;
 
+  const isStudentLocked = role === 'student' && !/^(paid|approved|success)$/i.test(String(livePaymentStatus || '').trim());
+
   const studentNav = [
     { label: 'Dashboard', path: '/student', icon: LayoutDashboard },
-    { label: 'Tutorials & Recordings', path: '/student/tutorials', icon: BookOpen },
-    { label: 'Quizzes', path: '/student/quizzes', icon: ClipboardList },
+    { label: 'Tutorials & Recordings', path: '/student/tutorials', icon: BookOpen, locked: isStudentLocked },
+    { label: 'Quizzes', path: '/student/quizzes', icon: ClipboardList, locked: isStudentLocked },
     { label: 'Ask Your Teacher', path: '/student/messages', icon: MessageSquare, badge: badgeText },
-    { label: 'Zoom Classes', path: '/student/zoom', icon: Video },
+    { label: 'Zoom Classes', path: '/student/zoom', icon: Video, locked: isStudentLocked },
     { label: 'Payments', path: '/student/payments', icon: CreditCard },
     { label: 'My Profile', path: '/student/profile', icon: User }
   ];
@@ -83,7 +136,7 @@ export const Sidebar = ({ isOpen, onClose }) => {
     { label: 'Student Management', path: '/admin/students', icon: Users },
     { label: 'Parent Management', path: '/admin/parents', icon: UserPlus },
     { label: 'Grade Manager', path: '/admin/grades', icon: Award },
-    { label: 'Payments', path: '/admin/payments', icon: CreditCard },
+    { label: 'Payments', path: '/admin/payments', icon: CreditCard, dot: hasPendingPayments },
     { label: 'Learning Content', path: '/admin/learning', icon: BookOpen },
     { label: 'Messages', path: '/admin/messages', icon: MessageSquare, badge: badgeText },
   ];
@@ -102,9 +155,8 @@ export const Sidebar = ({ isOpen, onClose }) => {
 
       {/* Sidebar Panel */}
       <aside
-        className={`fixed top-16 bottom-0 left-0 z-30 w-64 bg-white border-r border-[#c0d9ec] transition-transform duration-300 ease-in-out lg:translate-x-0 ${
-          isOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
-        } flex flex-col justify-between overflow-y-auto`}
+        className={`fixed top-16 bottom-0 left-0 z-30 w-64 bg-white border-r border-[#c0d9ec] transition-transform duration-300 ease-in-out lg:translate-x-0 ${isOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
+          } flex flex-col justify-between overflow-y-auto`}
       >
         <div className="p-4 space-y-6">
           {/* User Role Card */}
@@ -158,10 +210,9 @@ export const Sidebar = ({ isOpen, onClose }) => {
                   end={true}
                   onClick={onClose}
                   className={({ isActive }) =>
-                    `flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-extrabold transition-all ${
-                      isActive
-                        ? 'bg-[#003153] text-white shadow-md'
-                        : 'text-slate-800 hover:text-[#003153] hover:bg-[#e6f0f7]'
+                    `flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-extrabold transition-all ${isActive
+                      ? 'bg-[#003153] text-white shadow-md'
+                      : 'text-slate-800 hover:text-[#003153] hover:bg-[#e6f0f7]'
                     }`
                   }
                 >
@@ -174,6 +225,15 @@ export const Sidebar = ({ isOpen, onClose }) => {
                     <span className="min-w-[22px] h-5 px-1.5 inline-flex items-center justify-center text-[11px] font-extrabold rounded-full bg-rose-500 text-white shadow-xs">
                       {item.badge}
                     </span>
+                  )}
+                  {!item.badge && item.dot && (
+                    <span
+                      className="w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-rose-200 animate-pulse shrink-0"
+                      title="Pending payments awaiting review"
+                    />
+                  )}
+                  {!item.badge && item.locked && (
+                    <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                   )}
                 </NavLink>
               );

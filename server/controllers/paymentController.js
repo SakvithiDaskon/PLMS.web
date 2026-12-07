@@ -64,31 +64,62 @@ async function ensurePaymentsTable(pool) {
       decline_reason TEXT NULL,
       reviewed_by VARCHAR(150) NULL,
       reviewed_at DATETIME NULL,
+      access_expires_at DATETIME NULL,
       submitted_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
   `);
+  try {
+    const [cols] = await pool.query("SHOW COLUMNS FROM student_payments LIKE 'access_expires_at'");
+    if (!cols || cols.length === 0) {
+      await pool.query('ALTER TABLE student_payments ADD COLUMN access_expires_at DATETIME NULL');
+    }
+  } catch {
+    // ignore if already present
+  }
   tableInitialized = true;
 }
 
-const mapRow = (row) => ({
-  id: 'pay-' + row.payment_id,
-  paymentId: row.payment_id,
-  studentId: row.student_id,
-  studentName: row.student_name,
-  studentIndexNo: row.student_index_no || '',
-  grade: row.grade || '',
-  month: row.month,
-  amount: Number(row.amount) || 0,
-  method: row.payment_method || 'Bank Transfer',
-  referenceNo: row.reference_no || '',
-  slipUrl: row.slip_url || '',
-  notes: row.notes || '',
-  status: row.status || 'Pending',
-  declineReason: row.decline_reason || '',
-  reviewedBy: row.reviewed_by || '',
-  reviewedAt: row.reviewed_at ? new Date(row.reviewed_at).toISOString() : null,
-  submittedAt: row.submitted_at ? new Date(row.submitted_at).toISOString() : new Date().toISOString()
-});
+const UNLOCK_DAYS = 35;
+
+const mapRow = (row) => {
+  let expiresAtDate = row.access_expires_at ? new Date(row.access_expires_at) : null;
+  if (!expiresAtDate && row.status === 'Approved') {
+    const baseDate = row.reviewed_at || row.submitted_at;
+    if (baseDate) {
+      expiresAtDate = new Date(new Date(baseDate).getTime() + UNLOCK_DAYS * 24 * 60 * 60 * 1000);
+    }
+  }
+  const nowMs = Date.now();
+  const expiresMs = expiresAtDate ? expiresAtDate.getTime() : 0;
+  const isExpired = row.status === 'Approved' && expiresAtDate ? expiresMs <= nowMs : false;
+  const daysRemaining =
+    row.status === 'Approved' && expiresAtDate && expiresMs > nowMs
+      ? Math.max(1, Math.ceil((expiresMs - nowMs) / (24 * 60 * 60 * 1000)))
+      : 0;
+
+  return {
+    id: 'pay-' + row.payment_id,
+    paymentId: row.payment_id,
+    studentId: row.student_id,
+    studentName: row.student_name,
+    studentIndexNo: row.student_index_no || '',
+    grade: row.grade || '',
+    month: row.month,
+    amount: Number(row.amount) || 0,
+    method: row.payment_method || 'Bank Transfer',
+    referenceNo: row.reference_no || '',
+    slipUrl: row.slip_url || '',
+    notes: row.notes || '',
+    status: row.status || 'Pending',
+    declineReason: row.decline_reason || '',
+    reviewedBy: row.reviewed_by || '',
+    reviewedAt: row.reviewed_at ? new Date(row.reviewed_at).toISOString() : null,
+    accessExpiresAt: expiresAtDate ? expiresAtDate.toISOString() : null,
+    isExpired,
+    daysRemaining,
+    submittedAt: row.submitted_at ? new Date(row.submitted_at).toISOString() : new Date().toISOString()
+  };
+};
 
 export async function getPayments(req, res, next) {
   try {
@@ -338,9 +369,13 @@ export async function reviewPayment(req, res, next) {
     const reviewer = req.user?.name || 'Admin';
     await pool.query(
       `UPDATE student_payments 
-       SET status = ?, decline_reason = ?, reviewed_by = ?, reviewed_at = NOW() 
+       SET status = ?,
+           decline_reason = ?,
+           reviewed_by = ?,
+           reviewed_at = NOW(),
+           access_expires_at = CASE WHEN ? = 'Approved' THEN DATE_ADD(NOW(), INTERVAL 35 DAY) ELSE NULL END
        WHERE payment_id = ?;`,
-      [status, status === 'Declined' ? String(declineReason).trim() : null, reviewer, rawId]
+      [status, status === 'Declined' ? String(declineReason).trim() : null, reviewer, status, rawId]
     );
 
     const [rows] = await pool.query('SELECT * FROM student_payments WHERE payment_id = ?;', [rawId]);

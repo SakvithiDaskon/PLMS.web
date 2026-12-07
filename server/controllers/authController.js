@@ -20,7 +20,7 @@ function verifyPassword(inputPassword, storedHash) {
   return false;
 }
 
-function formatUserRow(row, paymentStatus = 'Unpaid') {
+function formatUserRow(row, paymentStatus = 'Not Paid') {
   if (row.role_name === 'student') {
     return {
       id: 'std-' + (row.student_record_id || row.user_id),
@@ -37,7 +37,7 @@ function formatUserRow(row, paymentStatus = 'Unpaid') {
       enrollmentStatus: 'Currently Enrolled',
       subject: 'Mathematics',
       paymentStatus,
-      nextPaymentDue: '2026-11-15'
+      nextPaymentDue: paymentStatus === 'Approved' ? '35 Days Active' : 'Payment Required'
     };
   } else if (row.role_name === 'admin') {
     return {
@@ -197,7 +197,7 @@ export async function login(req, res, _next) {
     pool.query('UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE user_id = ?', [row.user_id]).catch(() => { });
 
     // Format user profile object for client
-    let paymentStatus = 'Unpaid';
+    let paymentStatus = 'Not Paid';
     if (row.role_name === 'student') {
       const approved = await hasApprovedPayment(pool, {
         role: 'student',
@@ -205,7 +205,7 @@ export async function login(req, res, _next) {
         studentRecordId: row.student_record_id,
         studentId: row.student_id
       });
-      paymentStatus = approved ? 'Approved' : 'Unpaid';
+      paymentStatus = approved ? 'Approved' : 'Not Paid';
     }
     const user = formatUserRow(row, paymentStatus);
     const token = `plms-token-${row.user_id}-${Date.now()}`;
@@ -271,7 +271,7 @@ export async function getMe(req, res, next) {
       });
     }
 
-    let paymentStatus = 'Unpaid';
+    let paymentStatus = 'Not Paid';
     if (rows[0].role_name === 'student') {
       const approved = await hasApprovedPayment(pool, {
         role: 'student',
@@ -279,7 +279,7 @@ export async function getMe(req, res, next) {
         studentRecordId: rows[0].student_record_id,
         studentId: rows[0].student_id
       });
-      paymentStatus = approved ? 'Approved' : 'Unpaid';
+      paymentStatus = approved ? 'Approved' : 'Not Paid';
     }
     const user = formatUserRow(rows[0], paymentStatus);
     return res.status(200).json({
@@ -367,8 +367,8 @@ export async function register(req, res, next) {
       enrolledAt: new Date().toISOString(),
       enrollmentStatus: 'Currently Enrolled',
       subject: 'Mathematics',
-      paymentStatus: 'Unpaid',
-      nextPaymentDue: 'End of Month'
+      paymentStatus: 'Not Paid',
+      nextPaymentDue: 'Payment Required'
     };
 
     const token = `plms-token-${newUserId}-${Date.now()}`;

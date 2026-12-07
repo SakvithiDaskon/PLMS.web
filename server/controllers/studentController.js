@@ -1,7 +1,7 @@
 import { getPool } from '../config/db.js';
 import { hasApprovedPayment } from '../utils/studentAccess.js';
 
-function formatStudentRow(s, paymentStatus = 'Unpaid') {
+function formatStudentRow(s, paymentStatus = 'Not Paid') {
   const nameParts = (s.name || '').trim().split(' ');
   const firstName = s.firstName || nameParts[0] || '';
   const lastName = s.lastName || nameParts.slice(1).join(' ') || '';
@@ -24,7 +24,7 @@ function formatStudentRow(s, paymentStatus = 'Unpaid') {
     enrolledAt: s.enrollmentDate || null,
     subject: 'Mathematics',
     paymentStatus,
-    nextPaymentDue: '2026-11-15'
+    nextPaymentDue: paymentStatus === 'Approved' ? '35 Days Active' : 'Payment Required'
   };
 }
 
@@ -103,7 +103,7 @@ export async function getStudentById(req, res, next) {
       studentRecordId: s.id,
       studentId: s.studentId
     });
-    const student = formatStudentRow(s, approved ? 'Approved' : 'Unpaid');
+    const student = formatStudentRow(s, approved ? 'Approved' : 'Not Paid');
     return res.status(200).json({ success: true, student });
   } catch (err) {
     next(err);
@@ -220,7 +220,7 @@ export async function updateStudentProfile(req, res, next) {
         studentRecordId: uRow.id,
         studentId: uRow.studentId
       });
-      updatedStudent = formatStudentRow(uRow, approved ? 'Approved' : 'Unpaid');
+      updatedStudent = formatStudentRow(uRow, approved ? 'Approved' : 'Not Paid');
     }
 
     return res.status(200).json({

@@ -310,10 +310,10 @@ export const Profile = () => {
     : activeGrade.replace(/Grade\s*\d+/i, '').trim() || '(Mathematics)';
 
   // Payment status
-  const currentPaymentStatus = paymentInfo?.status || student?.paymentStatus || 'Unpaid';
-  const isPaid = /paid|approved|success/i.test(currentPaymentStatus);
+  const currentPaymentStatus = paymentInfo?.status || student?.paymentStatus || 'Not Paid';
+  const isPaid = /^(paid|approved|success)$/i.test(String(currentPaymentStatus).trim());
   const isPending = /pending/i.test(currentPaymentStatus);
-  const nextPaymentDue = paymentInfo?.nextDue || student?.nextPaymentDue || '2026-11-15';
+  const nextPaymentDue = paymentInfo?.nextDue || student?.nextPaymentDue || 'Payment Required';
 
   // Unit topics and lesson progress
   const totalLessons = topics.length > 0
@@ -921,7 +921,7 @@ export const Profile = () => {
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold bg-[#ef4444] text-white shadow-xs">
-                  <span>Unpaid</span>
+                  <span>{currentPaymentStatus === 'Declined' ? 'Declined' : 'Not Paid'}</span>
                 </span>
               )}
             </div>

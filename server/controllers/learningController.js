@@ -2,6 +2,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { getPool } from '../config/db.js';
+import { ensureStudentPaymentApproved } from '../utils/studentAccess.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadsDir = path.join(__dirname, '..', 'uploads');
@@ -51,6 +52,9 @@ export async function getCurriculumHierarchy(req, res, next) {
     }
 
     const pool = getPool();
+    if (!(await ensureStudentPaymentApproved(pool, req, res))) {
+      return;
+    }
     const userId = req.user?.userId || null;
     const gradeMatch = targetGrade.match(/(\d+)/);
     const gradeNum = gradeMatch ? gradeMatch[1] : null;
@@ -132,6 +136,9 @@ export async function getLessonResources(req, res, next) {
     const lessonIndex = parseInt(req.params.lessonIndex, 10) || 0;
     const userRole = req.user?.role || 'student';
     const pool = getPool();
+    if (!(await ensureStudentPaymentApproved(pool, req, res))) {
+      return;
+    }
 
     // 1. Fetch topic to check grade and get details
     const [topicRows] = await pool.query(`
@@ -428,6 +435,9 @@ export async function submitQuizAttempt(req, res, next) {
     const studentName = req.user?.name || 'Student';
     const studentRecordId = req.user?.studentRecordId || userId || 1;
     const pool = getPool();
+    if (!(await ensureStudentPaymentApproved(pool, req, res))) {
+      return;
+    }
 
     const [quizRows] = await pool.query(`
       SELECT quiz_id, grade, subject, topic_id, lesson_index, lesson_title, total_marks, questions, assessment_type, due_date, is_published, allow_retake, allow_review
@@ -638,6 +648,9 @@ export async function saveVideoProgress(req, res, next) {
     const userId = req.user?.userId;
     const userRole = (req.user?.role || 'student').toLowerCase();
     const pool = getPool();
+    if (!(await ensureStudentPaymentApproved(pool, req, res))) {
+      return;
+    }
 
     const [recRows] = await pool.query(
       'SELECT rec_id, grade, topic_id, lesson_index FROM lesson_youtube_recommendations WHERE rec_id = ? LIMIT 1;',
@@ -1242,6 +1255,9 @@ export async function getStudentQuizzes(req, res, next) {
     }
 
     const pool = getPool();
+    if (!(await ensureStudentPaymentApproved(pool, req, res))) {
+      return;
+    }
     const whereParts = ["q.assessment_type = 'quiz'", '(q.is_demo = 0 OR q.is_demo IS NULL)'];
     const params = [];
 
@@ -1489,6 +1505,9 @@ export async function startQuizAttempt(req, res, next) {
     const studentRecordId = req.user?.studentRecordId || userId || 1;
     const studentName = req.user?.name || 'Student';
     const pool = getPool();
+    if (!(await ensureStudentPaymentApproved(pool, req, res))) {
+      return;
+    }
 
     const [quizRows] = await pool.query(`
       SELECT quiz_id, grade, assessment_type, title, instructions, duration_minutes, total_marks,
