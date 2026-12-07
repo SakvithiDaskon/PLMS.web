@@ -282,20 +282,23 @@ export const Home = () => {
           {[
             {
               title: 'Student Portal',
-              cta: 'Login to Student Portal'
+              cta: 'Login to Student Portal',
+              role: 'student'
             },
             {
               title: 'Parent Portal',
-              cta: 'Login to Parent Portal'
+              cta: 'Login to Parent Portal',
+              role: 'parent'
             },
             {
               title: 'Admin Portal',
-              cta: 'Login to Admin Portal'
+              cta: 'Login to Admin Portal',
+              role: 'admin'
             }
           ].map((portal) => (
             <Link
               key={portal.title}
-              to="/login"
+              to={`/login?role=${portal.role}`}
               className="group relative p-7 sm:p-8 rounded-2xl bg-[#001a30]/80 hover:bg-[#002444] text-white border border-sky-400/25 hover:border-sky-300/70 shadow-lg hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between space-y-6 cursor-pointer text-left overflow-hidden animate-portal-card"
             >
               <h3 className="text-xl sm:text-2xl font-extrabold text-white group-hover:text-sky-200 transition-colors">

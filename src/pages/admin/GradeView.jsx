@@ -28,16 +28,11 @@ export const GradeView = () => {
           apiService.getAllStudents()
         ]);
         
+        const gradePattern = new RegExp(`\\bgrade\\s*${currentGradeNumber}\\b`, 'i');
         // Filter for this grade
-        const matchingGrades = (allGrades || []).filter(g => {
-          const sub = (g.subject || '').toLowerCase();
-          return sub.includes(`grade ${currentGradeNumber}`) || sub.includes(`grade ${rawNum}`);
-        });
+        const matchingGrades = (allGrades || []).filter(g => gradePattern.test(g.subject || ''));
 
-        const matchingStudents = (allStudents || []).filter(s => {
-          const gr = (s.grade || '').toLowerCase();
-          return gr.includes(`grade ${currentGradeNumber}`) || gr.includes(`grade ${rawNum}`);
-        });
+        const matchingStudents = (allStudents || []).filter(s => gradePattern.test(s.grade || ''));
 
         setGrades(matchingGrades);
         setStudents(matchingStudents);

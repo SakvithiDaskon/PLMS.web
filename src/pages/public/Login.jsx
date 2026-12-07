@@ -17,14 +17,20 @@ import {
   EyeOff
 } from 'lucide-react';
 
-export const Login = () => {
+const VALID_ROLES = ['student', 'parent', 'admin'];
+
+const LoginForm = ({ initialRole }) => {
   const { login, loading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [selectedRole, setSelectedRole] = useState('student');
-  const [identifier, setIdentifier] = useState(location?.state?.studentId || '');
-  const [password, setPassword] = useState('');
+  const [selectedRole, setSelectedRole] = useState(initialRole);
+  const [identifier, setIdentifier] = useState(() => {
+    if (initialRole === 'admin') return 'admin@plms.com';
+    if (initialRole === 'student') return location?.state?.studentId || '';
+    return '';
+  });
+  const [password, setPassword] = useState(() => (initialRole === 'admin' ? 'password123' : ''));
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successNotice, setSuccessNotice] = useState(location?.state?.message || '');
@@ -240,6 +246,15 @@ export const Login = () => {
       </div>
     </div>
   );
+};
+
+export const Login = () => {
+  const location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const requestedRole = params.get('role') || location?.state?.role || 'student';
+  const normalizedRole = VALID_ROLES.includes(requestedRole) ? requestedRole : 'student';
+
+  return <LoginForm key={normalizedRole} initialRole={normalizedRole} />;
 };
 
 export default Login;

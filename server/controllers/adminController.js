@@ -3,6 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import bcrypt from 'bcryptjs';
 import { getPool } from '../config/db.js';
+import { generateUniqueStudentId } from '../utils/studentId.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const uploadsRoot = path.join(__dirname, '..', 'uploads');
@@ -99,12 +100,112 @@ export async function getAllStudents(req, res, next) {
         ? 'Approved'
         : keys.some(k => pendingSet.has(k))
         ? 'Pending'
-        : 'Not Paid';
-      return { ...r, id: stdId, paymentStatus };
+        : 'Unpaid';
+      return { ...r, id: stdId, indexNo: r.studentId || '', paymentStatus };
     });
     return res.status(200).json({ success: true, students });
   } catch (err) {
     next(err);
+  }
+}
+
+export async function addStudent(req, res, next) {
+  const { name, email, phone, grade, password } = req.body || {};
+  if (!name || !String(name).trim() || !email || !String(email).trim()) {
+    return res.status(400).json({
+      success: false,
+      message: 'Student name and email are required.'
+    });
+  }
+
+  const cleanPhone = String(phone || '').trim();
+  if (cleanPhone && !/^\d{1,10}$/.test(cleanPhone)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Phone number must be at most 10 digits without +94.'
+    });
+  }
+
+  const effectiveGrade = String(grade || 'Grade 11 (O/L Mathematics)').trim();
+  const effectivePassword = String(password || 'password123').trim() || 'password123';
+  const cleanEmail = String(email).trim();
+
+  const pool = getPool();
+  const conn = await pool.getConnection();
+
+  try {
+    await conn.beginTransaction();
+
+    const [existing] = await conn.query(
+      'SELECT user_id FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1;',
+      [cleanEmail]
+    );
+    if (existing.length > 0) {
+      await conn.rollback();
+      return res.status(409).json({
+        success: false,
+        message: 'An account with this email address already exists.'
+      });
+    }
+
+    const [roleRows] = await conn.query("SELECT role_id FROM roles WHERE role_name = 'student' LIMIT 1;");
+    const studentRoleId = roleRows[0]?.role_id || 1;
+    const hashedPassword = bcrypt.hashSync(effectivePassword, 10);
+
+    const [userRes] = await conn.query(
+      'INSERT INTO users (email, password_hash, role_id, is_active) VALUES (?, ?, ?, TRUE);',
+      [cleanEmail, hashedPassword, studentRoleId]
+    );
+    const newUserId = userRes.insertId;
+
+    let newStudentId = '';
+    let studentRes = null;
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      newStudentId = await generateUniqueStudentId(conn, effectiveGrade);
+      try {
+        const [inserted] = await conn.query(
+          'INSERT INTO student_details (user_id, full_name, phone_number, grade, student_id) VALUES (?, ?, ?, ?, ?);',
+          [newUserId, String(name).trim(), cleanPhone, effectiveGrade, newStudentId]
+        );
+        studentRes = inserted;
+        break;
+      } catch (insertErr) {
+        if (insertErr?.code === 'ER_DUP_ENTRY' && String(insertErr?.message || '').includes('student_id') && attempt < 4) {
+          continue;
+        }
+        throw insertErr;
+      }
+    }
+
+    await conn.query(
+      "INSERT INTO student_enrollments (student_id, subject, grade) VALUES (?, 'Mathematics', ?);",
+      [studentRes.insertId, effectiveGrade]
+    );
+
+    await conn.commit();
+
+    return res.status(201).json({
+      success: true,
+      message: `Student registered successfully with ID ${newStudentId}`,
+      student: {
+        id: 'std-' + studentRes.insertId,
+        userId: newUserId,
+        name: String(name).trim(),
+        email: cleanEmail,
+        phone: cleanPhone,
+        grade: effectiveGrade,
+        studentId: newStudentId,
+        indexNo: newStudentId,
+        profilePicture: null,
+        enrollmentStatus: 'Currently Enrolled',
+        paymentStatus: 'Unpaid'
+      }
+    });
+  } catch (err) {
+    await conn.rollback();
+    next(err);
+  } finally {
+    conn.release();
   }
 }
 
@@ -445,13 +546,23 @@ export async function getStats(req, res, next) {
     const [[studentsCount]] = await pool.query('SELECT COUNT(*) as count FROM student_details;');
     const [[parentsCount]] = await pool.query('SELECT COUNT(*) as count FROM parent_details;');
     const [[classesCount]] = await pool.query('SELECT COUNT(*) as count FROM class_schedules;');
+    const [gradeRows] = await pool.query('SELECT grade, COUNT(*) as count FROM student_details GROUP BY grade;');
+
+    const gradeCounts = { '6': 0, '7': 0, '8': 0, '9': 0, '10': 0, '11': 0 };
+    for (const row of gradeRows) {
+      const m = String(row.grade || '').match(/(?:grade[\s-]*|^)(\d{1,2})\b/i);
+      if (m && Object.prototype.hasOwnProperty.call(gradeCounts, m[1])) {
+        gradeCounts[m[1]] += Number(row.count || 0);
+      }
+    }
 
     return res.status(200).json({
       success: true,
       stats: {
-        totalStudents: studentsCount.count || 0,
-        totalParents: parentsCount.count || 0,
-        totalClasses: classesCount.count || 0,
+        totalStudents: Number(studentsCount.count || 0),
+        totalParents: Number(parentsCount.count || 0),
+        totalClasses: Number(classesCount.count || 0),
+        gradeCounts,
         pendingPaymentsCount: 1,
         totalRecordings: 5
       }
@@ -461,4 +572,4 @@ export async function getStats(req, res, next) {
   }
 }
 
-export default { getAllStudents, deleteStudent, getAllParents, addParent, updateParent, deleteParent, linkParentToStudent, getStats };
+export default { getAllStudents, addStudent, deleteStudent, getAllParents, addParent, updateParent, deleteParent, linkParentToStudent, getStats };
