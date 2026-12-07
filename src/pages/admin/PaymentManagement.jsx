@@ -126,6 +126,7 @@ export const PaymentManagement = () => {
         showToast(`Accepted payment from ${payment.studentName}.`);
         setSelectedPayment(null);
         await loadPayments();
+        window.dispatchEvent(new Event('plms-payment-updated'));
       } else {
         showToast(res.message || 'Could not accept payment.', 'error');
       }
@@ -157,6 +158,7 @@ export const PaymentManagement = () => {
         setSelectedPayment(null);
         setDeclineReason('');
         await loadPayments();
+        window.dispatchEvent(new Event('plms-payment-updated'));
       } else {
         showToast(res.message || 'Could not decline payment.', 'error');
       }

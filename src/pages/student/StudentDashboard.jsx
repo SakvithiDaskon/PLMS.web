@@ -30,6 +30,7 @@ import MathematicsTopics from '../../components/student/MathematicsTopics';
 import CourseOverviewModal from '../../components/student/CourseOverviewModal';
 import LessonViewerModal from '../../components/student/LessonViewerModal';
 import StudentQuizzesTab from '../../components/student/StudentQuizzesTab';
+import PaymentLockCard from '../../components/student/PaymentLockCard';
 import { UPPER_GRADE_COURSE_META } from '../../data/grades8to11CurriculumData';
 
 import bannerIllustration from '../../assets/banner_illustration.png';
@@ -140,6 +141,7 @@ export const StudentDashboard = () => {
   const [classes, setClasses] = useState([]);
   const [paymentInfo, setPaymentInfo] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshingUnlock, setRefreshingUnlock] = useState(false);
   const [error, setError] = useState(null);
 
   // Active selected course
@@ -201,7 +203,7 @@ export const StudentDashboard = () => {
         const paymentRecord = await apiService.getStudentPaymentStatus(activeStudent?.id || activeId);
         const isPaymentApproved =
           user?.role === 'admin' ||
-          /paid|approved|success/i.test(paymentRecord?.status || '');
+          /^(paid|approved|success)$/i.test(String(paymentRecord?.status || '').trim());
 
         let gradeTopics = [];
         let studentClasses = [];
@@ -246,7 +248,7 @@ export const StudentDashboard = () => {
           setUnreadCount(data.unreadCount);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   // Fetch messages when Ask Your Teacher tab is active
@@ -328,6 +330,44 @@ export const StudentDashboard = () => {
       console.error('Failed to refresh student progress:', err);
     }
   }, [student, user]);
+
+  const handleRefreshUnlock = useCallback(async () => {
+    setRefreshingUnlock(true);
+    try {
+      const activeStudent = student || user;
+      const activeId = activeStudent?.id || user?.userId || user?.id || 'me';
+      const paymentRecord = await apiService.getStudentPaymentStatus(activeId);
+      setPaymentInfo(paymentRecord);
+      const approved =
+        user?.role === 'admin' ||
+        /^(paid|approved|success)$/i.test(String(paymentRecord?.status || '').trim());
+      if (approved) {
+        window.dispatchEvent(new Event('plms-payment-updated'));
+        const studentGrade = activeStudent?.grade || user?.grade || '';
+        const gradeNumMatch = String(studentGrade).match(/Grade\s*(\d+)/i) || String(studentGrade).match(/\b(6|7|8|9|10|11)\b/);
+        const gradeNum = gradeNumMatch ? gradeNumMatch[1] : '7';
+        const [gradeTopics, studentClasses] = await Promise.all([
+          apiService.getMathematicsTopics(`Grade ${gradeNum}`),
+          apiService.getStudentClasses(activeStudent?.id, studentGrade)
+        ]);
+        setTopics(gradeTopics);
+        setClasses(studentClasses);
+      }
+    } finally {
+      setRefreshingUnlock(false);
+    }
+  }, [student, user]);
+
+  useEffect(() => {
+    const unlocked =
+      user?.role === 'admin' ||
+      /^(paid|approved|success)$/i.test(String(paymentInfo?.status || '').trim());
+    if (loading || unlocked || user?.role !== 'student') return undefined;
+    const intervalId = setInterval(() => {
+      handleRefreshUnlock();
+    }, 15000);
+    return () => clearInterval(intervalId);
+  }, [loading, paymentInfo?.status, user?.role, handleRefreshUnlock]);
 
   // Open Lesson Handler
   const handleOpenLesson = (topic, moduleIndex, moduleTitle) => {
@@ -469,19 +509,19 @@ export const StudentDashboard = () => {
   const cleanGrade = displayGrade.includes('6')
     ? 'Grade 6'
     : displayGrade.includes('7')
-    ? 'Grade 7'
-    : displayGrade;
+      ? 'Grade 7'
+      : displayGrade;
   const displayProfilePicture = student?.profilePicture || user?.profilePicture || null;
   const displayEnrollmentDate =
     student?.enrollmentDate || student?.enrolledAt || user?.enrolledAt
       ? new Date(student?.enrollmentDate || student?.enrolledAt || user?.enrolledAt)
-          .toISOString()
-          .split('T')[0]
+        .toISOString()
+        .split('T')[0]
       : '2026-01-10';
 
   // Payment status & course access lock
-  const paymentStatus = paymentInfo?.status || 'Unpaid';
-  const isPaid = /paid|approved|success/i.test(paymentStatus);
+  const paymentStatus = paymentInfo?.status || 'Not Paid';
+  const isPaid = /^(paid|approved|success)$/i.test(String(paymentStatus).trim());
   const isPending = /pending/i.test(paymentStatus);
   const hasUnlockedAccess = user?.role === 'admin' || isPaid;
 
@@ -509,8 +549,8 @@ export const StudentDashboard = () => {
   // Determine active lesson completion status
   const isCurrentLessonCompleted = activeLesson
     ? activeLesson.topic?.progress === 100 ||
-      (Array.isArray(activeLesson.topic?.completedModules) &&
-        activeLesson.topic.completedModules.includes(activeLesson.moduleIndex))
+    (Array.isArray(activeLesson.topic?.completedModules) &&
+      activeLesson.topic.completedModules.includes(activeLesson.moduleIndex))
     : false;
 
   return (
@@ -593,12 +633,13 @@ export const StudentDashboard = () => {
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#ef4444] text-white shadow-xs">
-                  <span>{paymentStatus || 'Unpaid'}</span>
+                  <span>{paymentStatus || 'Not Paid'}</span>
                 </span>
               )}
             </div>
             <p className="text-[10px] text-slate-500 font-semibold mt-1">
-              Next due: <span className="font-bold text-slate-700">{paymentInfo?.nextDue || '-'}</span> · Click to pay
+              {isPaid ? 'Access until:' : 'Status:'}{' '}
+              <span className="font-bold text-slate-700">{paymentInfo?.nextDue || 'Payment Required'}</span> · Click to pay
             </p>
           </div>
         </Link>
@@ -708,32 +749,12 @@ export const StudentDashboard = () => {
 
           {/* Calendar & Topics Section (Locked until Admin approves payment) */}
           {!hasUnlockedAccess ? (
-            <div className="p-8 sm:p-10 rounded-2xl bg-white border-2 border-amber-200 shadow-sm text-center space-y-4">
-              <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center">
-                <Lock className="w-8 h-8" />
-              </div>
-              <div className="space-y-1.5 max-w-lg mx-auto">
-                <span className="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800">
-                  Payment Status: {paymentStatus}
-                </span>
-                <h3 className="text-xl font-extrabold text-slate-900">
-                  Courses, Lessons &amp; Zoom Classes Are Locked
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  To protect class access, newly registered and unpaid students cannot view lessons,
-                  tutorials, quizzes, or Zoom links until an administrator approves your monthly fee
-                  payment.
-                </p>
-              </div>
-              <Link
-                to="/student/payments"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-[#003153] hover:bg-[#00223d] shadow-md transition-all"
-              >
-                <CreditCard className="w-4 h-4" />
-                <span>Go to Payments &amp; Upload Fee Slip</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-            </div>
+            <PaymentLockCard
+              paymentStatus={paymentStatus}
+              sectionTitle="Courses, Lessons & Zoom Classes"
+              onRefreshStatus={handleRefreshUnlock}
+              refreshing={refreshingUnlock}
+            />
           ) : (
             <div className="flex flex-col lg:flex-row gap-6 items-start">
               {/* Calendar - Scheduled live classes */}
@@ -761,102 +782,64 @@ export const StudentDashboard = () => {
       {/* ── TAB 2: Tutorials & Recordings (Curriculum Browser) ── */}
       {activeTab === 'tutorials' && (
         !hasUnlockedAccess ? (
-          <div className="p-8 sm:p-10 rounded-2xl bg-white border-2 border-amber-200 shadow-sm text-center space-y-4">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center">
-              <Lock className="w-8 h-8" />
-            </div>
-            <div className="space-y-1.5 max-w-lg mx-auto">
-              <span className="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800">
-                Payment Status: {paymentStatus}
-              </span>
-              <h3 className="text-xl font-extrabold text-slate-900">
-                Tutorials &amp; Recordings Are Locked
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Please upload your monthly payment receipt and wait for admin approval to unlock all
-                lessons, recordings, and tutorials for your grade.
+          <PaymentLockCard
+            paymentStatus={paymentStatus}
+            sectionTitle="Tutorials & Recordings"
+            onRefreshStatus={handleRefreshUnlock}
+            refreshing={refreshingUnlock}
+          />
+        ) : (
+          <div className="space-y-6">
+            {/* Header Card explaining hierarchy */}
+            <div className="p-6 rounded-2xl bg-gradient-to-r from-[#003153] via-[#00416d] to-[#005187] text-white shadow-xl shadow-[#003153]/15 space-y-2">
+              <div className="flex items-center gap-2 text-sky-200 text-xs font-bold uppercase tracking-wider">
+                <BookOpen className="w-4 h-4 text-sky-300" />
+                <span>{isUpperGrade ? activeCourse.titleSinhala : 'Sri Lankan Mathematics Curriculum Explorer'}</span>
+              </div>
+              <h2 className="text-xl sm:text-2xl font-black">
+                {isUpperGrade ? 'නිබන්ධන, පටිගත කිරීම් සහ පාඩම් ද්‍රව්‍ය' : 'Tutorials, Recordings & Lesson Materials'}
+              </h2>
+              <p className="text-xs sm:text-sm text-sky-100/90 max-w-3xl leading-relaxed">
+                {isUpperGrade ? (
+                  'ඔබගේ ශ්‍රේණියේ විෂය නිර්දේශයට අදාළ පරිච්ඡේද සහ පාඩම් මොඩියුල තෝරාගෙන වීඩියෝ පටිගත කිරීම්, නිබන්ධන, පාඩම් සටහන් සහ ප්‍රශ්නාවලි අධ්‍යයනය කරන්න.'
+                ) : (
+                  <>
+                    Explore your grade syllabus by term and chapter. Click any lesson module below to launch the full learning viewer featuring <strong>Zoom class recordings</strong>, <strong>downloadable tutorials</strong>, <strong>detailed notes</strong>, <strong>recommended video guides</strong>, and <strong>interactive practice quizzes</strong>.
+                  </>
+                )}
               </p>
             </div>
-            <Link
-              to="/student/payments"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-[#003153] hover:bg-[#00223d] shadow-md transition-all"
-            >
-              <CreditCard className="w-4 h-4" />
-              <span>Go to Payments</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        ) : (
-        <div className="space-y-6">
-          {/* Header Card explaining hierarchy */}
-          <div className="p-6 rounded-2xl bg-gradient-to-r from-[#003153] via-[#00416d] to-[#005187] text-white shadow-xl shadow-[#003153]/15 space-y-2">
-            <div className="flex items-center gap-2 text-sky-200 text-xs font-bold uppercase tracking-wider">
-              <BookOpen className="w-4 h-4 text-sky-300" />
-              <span>{isUpperGrade ? activeCourse.titleSinhala : 'Sri Lankan Mathematics Curriculum Explorer'}</span>
-            </div>
-            <h2 className="text-xl sm:text-2xl font-black">
-              {isUpperGrade ? 'නිබන්ධන, පටිගත කිරීම් සහ පාඩම් ද්‍රව්‍ය' : 'Tutorials, Recordings & Lesson Materials'}
-            </h2>
-            <p className="text-xs sm:text-sm text-sky-100/90 max-w-3xl leading-relaxed">
-              {isUpperGrade ? (
-                'ඔබගේ ශ්‍රේණියේ විෂය නිර්දේශයට අදාළ පරිච්ඡේද සහ පාඩම් මොඩියුල තෝරාගෙන වීඩියෝ පටිගත කිරීම්, නිබන්ධන, පාඩම් සටහන් සහ ප්‍රශ්නාවලි අධ්‍යයනය කරන්න.'
-              ) : (
-                <>
-                  Explore your grade syllabus by term and chapter. Click any lesson module below to launch the full learning viewer featuring <strong>Zoom class recordings</strong>, <strong>downloadable tutorials</strong>, <strong>detailed notes</strong>, <strong>recommended video guides</strong>, and <strong>interactive practice quizzes</strong>.
-                </>
-              )}
-            </p>
-          </div>
 
-          {/* Full-width curriculum browser */}
-          <div className="bg-white rounded-2xl border border-[#c0d9ec] p-5 sm:p-6 shadow-sm">
-            <MathematicsTopics
-              topics={topics}
-              studentGrade={activeCourse.grade}
-              loading={loading}
-              error={error}
-              onOpenCourseOverview={() => setIsOverviewOpen(true)}
-              onOpenLesson={handleOpenLesson}
-              onUpdateTopicProgress={handleUpdateTopicProgress}
-            />
+            {/* Full-width curriculum browser */}
+            <div className="bg-white rounded-2xl border border-[#c0d9ec] p-5 sm:p-6 shadow-sm">
+              <MathematicsTopics
+                topics={topics}
+                studentGrade={activeCourse.grade}
+                loading={loading}
+                error={error}
+                onOpenCourseOverview={() => setIsOverviewOpen(true)}
+                onOpenLesson={handleOpenLesson}
+                onUpdateTopicProgress={handleUpdateTopicProgress}
+              />
+            </div>
           </div>
-        </div>
         )
       )}
 
       {/* ── TAB 2B: Quizzes ── */}
       {activeTab === 'quizzes' && (
         !hasUnlockedAccess ? (
-          <div className="p-8 sm:p-10 rounded-2xl bg-white border-2 border-amber-200 shadow-sm text-center space-y-4">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center">
-              <Lock className="w-8 h-8" />
-            </div>
-            <div className="space-y-1.5 max-w-lg mx-auto">
-              <span className="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800">
-                Payment Status: {paymentStatus}
-              </span>
-              <h3 className="text-xl font-extrabold text-slate-900">
-                Quizzes &amp; Assessments Are Locked
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Quizzes and assignments unlock automatically once an administrator approves your
-                monthly tuition payment.
-              </p>
-            </div>
-            <Link
-              to="/student/payments"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-[#003153] hover:bg-[#00223d] shadow-md transition-all"
-            >
-              <CreditCard className="w-4 h-4" />
-              <span>Go to Payments</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
+          <PaymentLockCard
+            paymentStatus={paymentStatus}
+            sectionTitle="Quizzes & Assessments"
+            onRefreshStatus={handleRefreshUnlock}
+            refreshing={refreshingUnlock}
+          />
         ) : (
-        <StudentQuizzesTab
-          student={student || user}
-          onProgressUpdated={handleLessonProgressUpdated}
-        />
+          <StudentQuizzesTab
+            student={student || user}
+            onProgressUpdated={handleLessonProgressUpdated}
+          />
         )
       )}
 
@@ -1038,11 +1021,10 @@ export const StudentDashboard = () => {
                 return (
                   <div
                     key={msg.message_id}
-                    className={`rounded-2xl bg-white shadow-sm transition-all border ${
-                      isAnswered
-                        ? 'border-l-4 border-l-emerald-500 border-slate-200'
-                        : 'border-l-4 border-l-amber-500 border-slate-200'
-                    }`}
+                    className={`rounded-2xl bg-white shadow-sm transition-all border ${isAnswered
+                      ? 'border-l-4 border-l-emerald-500 border-slate-200'
+                      : 'border-l-4 border-l-amber-500 border-slate-200'
+                      }`}
                   >
                     {/* Card Summary Header */}
                     <button
@@ -1060,11 +1042,10 @@ export const StudentDashboard = () => {
                             {msg.subject_line}
                           </p>
                           <span
-                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                              isAnswered
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-amber-100 text-amber-800'
-                            }`}
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${isAnswered
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : 'bg-amber-100 text-amber-800'
+                              }`}
                           >
                             {isAnswered ? 'Answered' : 'Pending Reply'}
                           </span>

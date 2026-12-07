@@ -66,16 +66,28 @@ export async function getAllStudents(req, res, next) {
     const pendingSet = new Set();
     try {
       const [payRows] = await pool.query(
-        'SELECT student_user_id, student_id, student_index_no, status FROM student_payments;'
+        `SELECT student_user_id, student_id, student_index_no, status, access_expires_at, reviewed_at, submitted_at
+         FROM student_payments;`
       );
+      const nowMs = Date.now();
       for (const p of payRows) {
         const keys = [
           p.student_user_id ? `u:${p.student_user_id}` : '',
           p.student_id || '',
           p.student_index_no || ''
         ].filter(Boolean);
-        if (p.status === 'Approved') keys.forEach(k => approvedSet.add(k));
-        else if (p.status === 'Pending') keys.forEach(k => pendingSet.add(k));
+        if (p.status === 'Approved') {
+          const expMs = p.access_expires_at
+            ? new Date(p.access_expires_at).getTime()
+            : p.reviewed_at || p.submitted_at
+            ? new Date(p.reviewed_at || p.submitted_at).getTime() + 35 * 24 * 60 * 60 * 1000
+            : 0;
+          if (expMs > nowMs) {
+            keys.forEach(k => approvedSet.add(k));
+          }
+        } else if (p.status === 'Pending') {
+          keys.forEach(k => pendingSet.add(k));
+        }
       }
     } catch (_) {
       // student_payments table might not exist yet

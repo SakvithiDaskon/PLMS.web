@@ -218,6 +218,29 @@ export async function createLearningTables() {
     await ensureColumn(pool, 'student_quiz_attempts', 'graded_at', 'graded_at DATETIME NULL');
     await ensureColumn(pool, 'student_quiz_attempts', 'graded_by', 'graded_by VARCHAR(150) NULL');
     await pool.query("ALTER TABLE student_quiz_attempts MODIFY COLUMN status ENUM('in_progress','submitted','graded') NOT NULL DEFAULT 'submitted'");
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS student_payments (
+        payment_id INT AUTO_INCREMENT PRIMARY KEY,
+        student_id VARCHAR(64) NOT NULL,
+        student_user_id INT NULL,
+        student_name VARCHAR(150) NOT NULL,
+        student_index_no VARCHAR(64) DEFAULT '',
+        grade VARCHAR(100) DEFAULT '',
+        month VARCHAR(80) NOT NULL,
+        amount DECIMAL(10, 2) NOT NULL DEFAULT 3500.00,
+        payment_method VARCHAR(80) DEFAULT 'Bank Transfer',
+        reference_no VARCHAR(120) DEFAULT '',
+        slip_url LONGTEXT NULL,
+        notes TEXT NULL,
+        status ENUM('Pending', 'Approved', 'Declined') DEFAULT 'Pending',
+        decline_reason TEXT NULL,
+        reviewed_by VARCHAR(150) NULL,
+        reviewed_at DATETIME NULL,
+        access_expires_at DATETIME NULL,
+        submitted_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+    await ensureColumn(pool, 'student_payments', 'access_expires_at', 'access_expires_at DATETIME NULL');
   } catch (err) {
     console.warn('Enhancement column migration warning:', err.message);
   }

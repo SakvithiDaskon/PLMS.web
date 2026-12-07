@@ -112,9 +112,8 @@ export const StudentPayments = () => {
       {toast && (
         <div className="fixed top-5 right-5 z-50">
           <div
-            className={`flex items-center gap-2 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold ${
-              toast.type === 'error' ? 'bg-rose-600 text-white' : 'bg-[#003153] text-white'
-            }`}
+            className={`flex items-center gap-2 px-4 py-3 rounded-2xl shadow-xl text-xs font-bold ${toast.type === 'error' ? 'bg-rose-600 text-white' : 'bg-[#003153] text-white'
+              }`}
           >
             {toast.type === 'error' ? <AlertCircle className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4 text-emerald-300" />}
             <span>{toast.message}</span>

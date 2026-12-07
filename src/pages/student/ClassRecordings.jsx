@@ -1,22 +1,34 @@
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { apiService } from '../../services/api';
 import MathRenderer from '../../components/MathRenderer';
-import { PlaySquare, Search, Play, Clock, Calendar, X, BookOpen } from 'lucide-react';
+import { PlaySquare, Search, Play, Clock, Calendar, X, BookOpen, Lock, CreditCard, ArrowRight } from 'lucide-react';
 
 export const ClassRecordings = () => {
+  const { user } = useAuth();
   const [recordings, setRecordings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [paymentStatus, setPaymentStatus] = useState('Not Paid');
+  const [isPaymentApproved, setIsPaymentApproved] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeVideo, setActiveVideo] = useState(null);
 
   useEffect(() => {
     const fetchRecs = async () => {
-      const data = await apiService.getClassRecordings();
-      setRecordings(data);
+      const paymentRecord = await apiService.getStudentPaymentStatus(user?.id || user?.userId || 'me');
+      const statusStr = paymentRecord?.status || 'Not Paid';
+      const approved = user?.role === 'admin' || /^(paid|approved|success)$/i.test(String(statusStr).trim());
+      setPaymentStatus(statusStr);
+      setIsPaymentApproved(approved);
+      if (approved) {
+        const data = await apiService.getClassRecordings();
+        setRecordings(data);
+      }
       setLoading(false);
     };
     fetchRecs();
-  }, []);
+  }, [user]);
 
   const filtered = recordings.filter(
     (r) =>
@@ -29,6 +41,35 @@ export const ClassRecordings = () => {
     return (
       <div className="flex h-64 items-center justify-center">
         <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!isPaymentApproved) {
+    return (
+      <div className="p-8 sm:p-10 rounded-2xl bg-white border-2 border-amber-200 shadow-sm text-center space-y-4">
+        <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center">
+          <Lock className="w-8 h-8" />
+        </div>
+        <div className="space-y-1.5 max-w-lg mx-auto">
+          <span className="inline-block px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800">
+            Payment Status: {paymentStatus}
+          </span>
+          <h3 className="text-xl font-extrabold text-slate-900">
+            Class Recordings Are Locked
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Class recordings unlock automatically once an administrator approves your monthly tuition payment.
+          </p>
+        </div>
+        <Link
+          to="/student/payments"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-[#003153] hover:bg-[#00223d] shadow-md transition-all"
+        >
+          <CreditCard className="w-4 h-4" />
+          <span>Go to Payments</span>
+          <ArrowRight className="w-4 h-4" />
+        </Link>
       </div>
     );
   }

@@ -1238,20 +1238,57 @@ export const apiService = {
         const data = await res.json();
         if (res.ok && data && data.success && Array.isArray(data.payments)) {
           if (data.payments.length > 0) {
+            const activeApproved = data.payments.find(p => p.status === 'Approved' && !p.isExpired);
+            if (activeApproved) {
+              const expDateStr = activeApproved.accessExpiresAt
+                ? new Date(activeApproved.accessExpiresAt).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric'
+                  })
+                : '35 Days';
+              return {
+                status: 'Approved',
+                month: activeApproved.month || '-',
+                amount: Number(activeApproved.amount) || 0,
+                nextDue: `${expDateStr} (${activeApproved.daysRemaining || 35}d left)`,
+                accessExpiresAt: activeApproved.accessExpiresAt || null,
+                daysRemaining: activeApproved.daysRemaining || 35,
+                submittedAt: activeApproved.submittedAt || null
+              };
+            }
+
             const latest = data.payments[0];
+            if (latest.status === 'Approved' && latest.isExpired) {
+              return {
+                status: 'Not Paid',
+                expired: true,
+                month: latest.month || '-',
+                amount: Number(latest.amount) || 0,
+                nextDue: '35-Day Access Expired',
+                accessExpiresAt: latest.accessExpiresAt || null,
+                daysRemaining: 0,
+                submittedAt: latest.submittedAt || null
+              };
+            }
+
             return {
               status: latest.status,
               month: latest.month || '-',
               amount: Number(latest.amount) || 0,
-              nextDue: latest.month || '-',
+              nextDue: latest.status === 'Pending' ? 'Awaiting Admin Approval' : 'Payment Required',
+              accessExpiresAt: null,
+              daysRemaining: 0,
               submittedAt: latest.submittedAt || null
             };
           }
           return {
-            status: 'Unpaid',
+            status: 'Not Paid',
             month: 'No payments yet',
             amount: 0,
-            nextDue: 'End of Month'
+            nextDue: 'Payment Required',
+            accessExpiresAt: null,
+            daysRemaining: 0
           };
         }
       }
@@ -1260,10 +1297,12 @@ export const apiService = {
     }
 
     return {
-      status: 'Unpaid',
+      status: 'Not Paid',
       month: 'No payments yet',
       amount: 0,
-      nextDue: 'End of Month'
+      nextDue: 'Payment Required',
+      accessExpiresAt: null,
+      daysRemaining: 0
     };
   },
 
@@ -1275,6 +1314,9 @@ export const apiService = {
         headers: getAuthHeaders()
       });
       const data = await response.json();
+      if (response.status === 403 || data?.code === 'PAYMENT_APPROVAL_REQUIRED') {
+        return [];
+      }
       if (data && data.success && Array.isArray(data.topics) && data.topics.length > 0) {
         return data.topics;
       }
@@ -1655,6 +1697,18 @@ export const apiService = {
         headers: token ? { 'Authorization': `Bearer ${token}` } : {}
       });
       const data = await res.json();
+      if (res.status === 403 || data?.code === 'PAYMENT_APPROVAL_REQUIRED') {
+        return {
+          success: false,
+          code: data?.code || 'PAYMENT_APPROVAL_REQUIRED',
+          message: data?.message || 'Lessons are locked until payment is approved.',
+          recordings: [],
+          tutorials: [],
+          notes: [],
+          youtube: [],
+          quizzes: []
+        };
+      }
       if (data && data.success) return data;
     } catch (e) {
       console.warn('getCurriculum error:', e.message);
@@ -1669,6 +1723,18 @@ export const apiService = {
         headers: token ? { 'Authorization': `Bearer ${token}` } : {}
       });
       const data = await res.json();
+      if (res.status === 403 || data?.code === 'PAYMENT_APPROVAL_REQUIRED') {
+        return {
+          success: false,
+          code: data?.code || 'PAYMENT_APPROVAL_REQUIRED',
+          message: data?.message || 'Lessons are locked until payment is approved.',
+          recordings: [],
+          tutorials: [],
+          notes: [],
+          youtube: [],
+          quizzes: []
+        };
+      }
       if (data && data.success) return data;
     } catch (e) {
       console.warn('getLessonResources error:', e.message);
@@ -1980,6 +2046,18 @@ export const apiService = {
         headers: token ? { 'Authorization': `Bearer ${token}` } : {}
       });
       const data = await res.json();
+      if (res.status === 403 || data?.code === 'PAYMENT_APPROVAL_REQUIRED') {
+        return {
+          success: false,
+          code: data?.code || 'PAYMENT_APPROVAL_REQUIRED',
+          message: data?.message || 'Lessons are locked until payment is approved.',
+          recordings: [],
+          tutorials: [],
+          notes: [],
+          youtube: [],
+          quizzes: []
+        };
+      }
       if (data && data.success) return data;
     } catch (e) {
       console.warn('getStudentMessages error:', e.message);
