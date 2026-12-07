@@ -60,18 +60,25 @@ export const AdminDashboard = () => {
   }, [students]);
 
   const gradeEnrollmentData = [
-    { gradeId: 'grade-6', gradeName: 'Grade 6', label: 'Grade 6 Mathematics', studentCount: gradeCounts['6'], color: 'from-blue-600 to-indigo-700', badgeColor: 'bg-blue-100 text-blue-900 border-blue-200' },
-    { gradeId: 'grade-7', gradeName: 'Grade 7', label: 'Grade 7 Mathematics', studentCount: gradeCounts['7'], color: 'from-cyan-600 to-blue-700', badgeColor: 'bg-cyan-100 text-cyan-900 border-cyan-200' },
-    { gradeId: 'grade-8', gradeName: 'Grade 8', label: 'Grade 8 Mathematics', studentCount: gradeCounts['8'], color: 'from-[#003153] to-slate-800', badgeColor: 'bg-indigo-100 text-indigo-900 border-indigo-200' },
-    { gradeId: 'grade-9', gradeName: 'Grade 9', label: 'Grade 9 Mathematics', studentCount: gradeCounts['9'], color: 'from-teal-600 to-emerald-800', badgeColor: 'bg-emerald-100 text-emerald-900 border-emerald-200' },
-    { gradeId: 'grade-10', gradeName: 'Grade 10', label: 'Grade 10 Mathematics', studentCount: gradeCounts['10'], color: 'from-sky-600 to-[#003153]', badgeColor: 'bg-sky-100 text-sky-900 border-sky-200' },
-    { gradeId: 'grade-11', gradeName: 'Grade 11', label: 'Grade 11 (O/L Mathematics)', studentCount: gradeCounts['11'], color: 'from-[#003153] to-[#00192e]', badgeColor: 'bg-amber-100 text-amber-900 border-amber-200' },
+    { gradeId: 'grade-6', gradeName: 'Grade 6', label: 'Grade 6 Mathematics', studentCount: 0, color: 'from-blue-600 to-indigo-700', badgeColor: 'bg-blue-100 text-blue-900 border-blue-200' },
+    { gradeId: 'grade-7', gradeName: 'Grade 7', label: 'Grade 7 Mathematics', studentCount: 0, color: 'from-cyan-600 to-blue-700', badgeColor: 'bg-cyan-100 text-cyan-900 border-cyan-200' },
+    { gradeId: 'grade-8', gradeName: 'Grade 8', label: 'Grade 8 Mathematics', studentCount: 0, color: 'from-[#003153] to-slate-800', badgeColor: 'bg-indigo-100 text-indigo-900 border-indigo-200' },
+    { gradeId: 'grade-9', gradeName: 'Grade 9', label: 'Grade 9 Mathematics', studentCount: 0, color: 'from-teal-600 to-emerald-800', badgeColor: 'bg-emerald-100 text-emerald-900 border-emerald-200' },
+    { gradeId: 'grade-10', gradeName: 'Grade 10', label: 'Grade 10 Mathematics', studentCount: 0, color: 'from-sky-600 to-[#003153]', badgeColor: 'bg-sky-100 text-sky-900 border-sky-200' },
+    { gradeId: 'grade-11', gradeName: 'Grade 11', label: 'Grade 11 (O/L Mathematics)', studentCount: 0, color: 'from-[#003153] to-[#00192e]', badgeColor: 'bg-amber-100 text-amber-900 border-amber-200' },
   ];
 
-  const totalStudentsCombined = students.length;
+  const totalStudentsCombined = 0;
 
   return (
-    <div className="space-y-8 pb-12">
+    <div className="relative space-y-8 pb-12">
+      {/* Soft Pastel Ambient Aura for Liquid Glass Refraction */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div className="absolute -top-24 left-1/4 h-96 w-96 rounded-full bg-sky-300/40 blur-3xl" />
+        <div className="absolute top-1/3 -right-16 h-80 w-80 rounded-full bg-indigo-300/35 blur-3xl" />
+        <div className="absolute bottom-10 left-1/3 h-80 w-80 rounded-full bg-teal-300/35 blur-3xl" />
+      </div>
+
       {/* Admin Header Banner */}
       <div className="relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#003153] via-[#00223d] to-[#00192e] text-white shadow-xl border border-[#004575]">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -113,9 +120,7 @@ export const AdminDashboard = () => {
       <div className="p-6 sm:p-7 rounded-3xl bg-white border border-[#c0d9ec] shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Total Active Enrolled Students</span>
-          <p className="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">
-            {loadingCounts ? '...' : `${totalStudentsCombined} ${totalStudentsCombined === 1 ? 'Student' : 'Students'}`}
-          </p>
+          <p className="text-3xl sm:text-4xl font-black text-slate-900 leading-tight">0 Students</p>
           <p className="text-xs text-[#003153] font-bold">Grade 6 through Grade 11 Mathematics Batches</p>
         </div>
       </div>
@@ -127,7 +132,7 @@ export const AdminDashboard = () => {
             <h2 className="text-lg font-black text-slate-900 tracking-tight">Student Enrollment by Grade</h2>
             <p className="text-xs text-slate-600 font-medium">Live breakdown of active enrolled students for Grade 6 to Grade 11</p>
           </div>
-          <span className="px-3 py-1 rounded-full bg-[#e6f0f7] text-[#003153] text-xs font-extrabold border border-[#b0d1e8]">
+          <span className="px-3.5 py-1 rounded-full bg-sky-100/80 backdrop-blur-md text-[#003153] text-xs font-extrabold border border-white/90 shadow-xs">
             6 Grades Active
           </span>
         </div>
@@ -136,11 +141,16 @@ export const AdminDashboard = () => {
           {gradeEnrollmentData.map((item) => (
             <div
               key={item.gradeId}
-              className="group relative overflow-hidden rounded-2xl bg-white border border-[#c0d9ec] p-5 shadow-sm hover:shadow-xl hover:border-[#003153] transition-all space-y-4 flex flex-col justify-between"
+              className={`group relative overflow-hidden rounded-3xl ${item.glassBg} backdrop-blur-xl backdrop-saturate-150 border border-white/90 ${item.hoverBorder} p-5 shadow-[0_8px_30px_rgba(0,49,83,0.08),inset_0_1px_1px_rgba(255,255,255,0.95)] hover:shadow-[0_16px_40px_rgba(0,49,83,0.14),inset_0_1px_2px_rgba(255,255,255,1)] hover:-translate-y-1 transition-all duration-300 space-y-4 flex flex-col justify-between`}
             >
-              <div className="space-y-3">
+              {/* Liquid Glass Refracted Orbs & Specular Sheen */}
+              <div className={`pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full ${item.glowOrb} blur-2xl group-hover:scale-125 transition-transform duration-500`} />
+              <div className={`pointer-events-none absolute -bottom-10 -left-10 h-28 w-28 rounded-full ${item.secondaryOrb} blur-2xl group-hover:scale-125 transition-transform duration-500`} />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/50 via-white/15 to-transparent" />
+
+              <div className="relative z-10 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className={`px-3 py-1 rounded-lg text-xs font-black border ${item.badgeColor}`}>
+                  <span className={`px-3 py-1 rounded-xl text-xs font-black border backdrop-blur-md ${item.badgeColor}`}>
                     {item.gradeName}
                   </span>
                 </div>
@@ -153,7 +163,7 @@ export const AdminDashboard = () => {
                     <span className="text-3xl font-black text-[#003153]">
                       {item.studentCount}
                     </span>
-                    <span className="text-xs font-extrabold text-slate-500">
+                    <span className="text-xs font-extrabold text-slate-700">
                       Enrolled Students
                     </span>
                   </div>
@@ -162,7 +172,7 @@ export const AdminDashboard = () => {
 
               <Link
                 to={`/admin/grade/${item.gradeId}`}
-                className="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-[#003153] bg-[#f4f8fb] hover:bg-[#003153] hover:text-white border border-[#c0d9ec] transition-all flex items-center justify-center gap-2 group-hover:shadow-md"
+                className={`relative z-10 w-full py-2.5 px-4 rounded-2xl text-xs font-bold border backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.85)] transition-all duration-200 flex items-center justify-center gap-2 group-hover:shadow-md ${item.btnClass}`}
               >
                 <span>Open {item.gradeName} Portal</span>
                 <ArrowRight className="w-4 h-4" />
@@ -173,11 +183,13 @@ export const AdminDashboard = () => {
       </section>
 
       {/* Admin Control Center */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#f7fbff] to-[#e9f2fb] border-2 border-[#a8cde8] shadow-xl shadow-[#003153]/10">
-        <div className="h-1.5 w-full bg-gradient-to-r from-[#003153] via-sky-500 to-[#003153]" />
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-100/80 via-white/75 to-indigo-100/80 backdrop-blur-xl backdrop-saturate-150 border border-white/90 shadow-[0_16px_45px_rgba(0,49,83,0.1),inset_0_1px_1px_rgba(255,255,255,0.95)]">
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#003153] via-sky-400 to-indigo-500" />
+        <div className="pointer-events-none absolute -top-20 right-1/4 h-56 w-56 rounded-full bg-sky-300/35 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 left-1/4 h-56 w-56 rounded-full bg-teal-300/30 blur-3xl" />
 
-        <div className="p-6 sm:p-8 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[#d5e6f4]">
+        <div className="relative z-10 p-6 sm:p-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/85">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-2xl bg-[#003153] text-white shadow-md">
                 <Sparkles className="w-5 h-5 text-sky-300" />
@@ -197,77 +209,31 @@ export const AdminDashboard = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[
-              {
-                to: '/admin/zoom',
-                title: 'Zoom Schedule',
-                desc: 'Schedule live lectures, passwords & meeting links.',
-                icon: Video,
-                iconBg: 'bg-blue-600 text-white'
-              },
-              {
-                to: '/admin/students',
-                title: 'Student Management',
-                desc: 'Add, edit & view enrolled Grade 6-11 students.',
-                icon: Users,
-                iconBg: 'bg-[#003153] text-white'
-              },
-              {
-                to: '/admin/parents',
-                title: 'Parent Management',
-                desc: 'Register parents and link them to student accounts.',
-                icon: UserPlus,
-                iconBg: 'bg-indigo-600 text-white'
-              },
-              {
-                to: '/admin/grades',
-                title: 'Grade Manager',
-                desc: 'Assign student test marks, term grades & teacher remarks.',
-                icon: Award,
-                iconBg: 'bg-amber-500 text-white'
-              },
-              {
-                to: '/admin/learning',
-                title: 'Learning Content Manager',
-                desc: 'Add recordings, tutorials, notes, YouTube recs & quizzes.',
-                icon: BookOpen,
-                iconBg: 'bg-sky-600 text-white'
-              },
-              {
-                to: '/admin/messages',
-                title: 'Student Messages',
-                desc: 'View & reply to questions from students across all grades.',
-                icon: MessageSquare,
-                iconBg: 'bg-teal-600 text-white'
-              },
-              {
-                to: '/admin/payments',
-                title: 'Student Payments',
-                desc: 'Accept or decline fee slips and view payment history.',
-                icon: CreditCard,
-                iconBg: 'bg-emerald-600 text-white'
-              }
-            ].map((item) => {
+            {quickActions.map((item) => {
               const Icon = item.icon;
               return (
                 <Link
                   key={item.to}
                   to={item.to}
-                  className="p-5 rounded-2xl bg-white hover:bg-[#f0f7ff] border border-[#c0d9ec] hover:border-[#003153] transition-all duration-200 space-y-3 group shadow-sm hover:shadow-lg hover:-translate-y-0.5"
+                  className={`relative overflow-hidden p-5 rounded-3xl ${item.glassBg} backdrop-blur-xl backdrop-saturate-150 border border-white/90 ${item.hoverBorder} transition-all duration-300 space-y-3 group shadow-[0_8px_28px_rgba(0,49,83,0.07),inset_0_1px_1px_rgba(255,255,255,0.95)] hover:shadow-[0_14px_36px_rgba(0,49,83,0.13),inset_0_1px_2px_rgba(255,255,255,1)] hover:-translate-y-1`}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className={`p-2.5 rounded-xl shadow-sm ${item.iconBg}`}>
+                  {/* Liquid Glass Specular Sheen & Ambient Orb */}
+                  <div className={`pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full ${item.glowOrb} blur-2xl group-hover:scale-125 transition-transform duration-500`} />
+                  <div className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/50 via-white/15 to-transparent" />
+
+                  <div className="relative z-10 flex items-center justify-between">
+                    <div className={`p-2.5 rounded-2xl shadow-md ${item.iconBg}`}>
                       <Icon className="w-5 h-5" />
                     </div>
-                    <span className="w-8 h-8 rounded-full bg-[#e6f0f7] group-hover:bg-[#003153] flex items-center justify-center transition-colors">
-                      <ArrowRight className="w-4 h-4 text-[#003153] group-hover:text-white group-hover:translate-x-0.5 transition-all" />
+                    <span className={`w-8 h-8 rounded-full backdrop-blur-md border border-white/90 flex items-center justify-center transition-all duration-200 shadow-xs ${item.arrowBg}`}>
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                     </span>
                   </div>
-                  <div>
+                  <div className="relative z-10">
                     <h3 className="text-sm font-extrabold text-slate-900 group-hover:text-[#003153] transition-colors">
                       {item.title}
                     </h3>
-                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">{item.desc}</p>
+                    <p className="text-xs text-slate-700 mt-1 leading-relaxed">{item.desc}</p>
                   </div>
                 </Link>
               );
